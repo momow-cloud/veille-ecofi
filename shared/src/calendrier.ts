@@ -46,21 +46,52 @@ export const CALENDRIERS_OFFICIELS: { institution: string; url: string }[] = [
   { institution: 'BLS', url: 'https://www.bls.gov/schedule/news_release/' },
 ];
 
+const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+/** Mois de référence d'une publication : celui qui précède la date (« 2027-02-05 » → « janvier »). */
+const moisPrecedent = (date: string) => MOIS_FR[(Number(date.slice(5, 7)) + 10) % 12];
+
+const verifiee = (date: string, institution: string, libelle: string, type: TypeEcheance, zone: Region): Echeance => ({ date, institution, libelle, type, zone, verifie: true });
+const decisions = (institution: string, libelle: string, zone: Region, dates: string[]) => dates.map((d) => verifiee(d, institution, libelle, 'banque-centrale', zone));
+
 /**
- * Saisies par Claude le 22/11/2026, de mémoire et par déduction des rythmes habituels :
- * TOUTES À VÉRIFIER. Seule la réunion du FOMC des 27-28 octobre 2026 est confirmée par le flux
- * de la Fed ; elle est passée et ne figure donc pas ici.
+ * Banques centrales : jour de l'annonce (second jour des réunions sur deux jours). Relevé sur les
+ * calendriers officiels le 22/11/2026. Le calendrier 2027 de la Fed s'arrête aux 16-17 novembre.
+ */
+const BANQUES_CENTRALES: Echeance[] = [
+  ...decisions('Fed', 'Décision du FOMC', 'etats-unis', ['2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-11-17']),
+  ...decisions('BCE', 'Décision de politique monétaire et conférence de presse', 'zone-euro', ['2026-12-17', '2027-02-04', '2027-03-18', '2027-04-29', '2027-06-10', '2027-07-22', '2027-09-09', '2027-10-28', '2027-12-16']),
+  ...decisions('Banque d’Angleterre', 'Décision du comité de politique monétaire', 'royaume-uni-suisse', ['2026-12-17', '2027-02-04', '2027-03-18', '2027-04-29', '2027-06-17', '2027-07-29', '2027-09-16', '2027-11-04', '2027-12-16']),
+  ...decisions('Banque du Japon', 'Décision de politique monétaire', 'japon', ['2026-12-18', '2027-01-22', '2027-03-18', '2027-04-28', '2027-06-11', '2027-07-22', '2027-09-22', '2027-10-29', '2027-12-17']),
+  ...decisions('BNS', 'Appréciation de la situation économique et monétaire', 'royaume-uni-suisse', ['2026-12-10', '2027-03-18', '2027-06-24', '2027-09-23', '2027-12-16']),
+];
+
+/** Statistiques : agendas de l'INSEE et d'Eurostat (publiés jusqu'à fin 2026 ou début 2027), du BLS (2027 entier). */
+const STATISTIQUES: Echeance[] = [
+  verifiee('2026-11-27', 'INSEE', 'Inflation de novembre (provisoire) et comptes nationaux du 3e trimestre (détaillés)', 'statistique', 'france'),
+  verifiee('2026-12-01', 'Eurostat', 'Inflation de la zone euro en novembre (estimation rapide)', 'statistique', 'zone-euro'),
+  verifiee('2026-12-02', 'Eurostat', 'Chômage de la zone euro en octobre', 'statistique', 'zone-euro'),
+  verifiee('2026-12-07', 'Eurostat', 'PIB et emploi de la zone euro au 3e trimestre', 'statistique', 'zone-euro'),
+  verifiee('2026-12-11', 'INSEE', 'Inflation de novembre (définitive)', 'statistique', 'france'),
+  verifiee('2026-12-17', 'Eurostat', 'Inflation de la zone euro en novembre (définitive)', 'statistique', 'zone-euro'),
+  verifiee('2026-12-17', 'INSEE', 'Climat des affaires de décembre', 'statistique', 'france'),
+  verifiee('2026-12-18', 'INSEE', 'Dette de Maastricht des administrations publiques au 3e trimestre', 'statistique', 'france'),
+  verifiee('2027-01-05', 'INSEE', 'Inflation de décembre (provisoire)', 'statistique', 'france'),
+  ...['2026-12-04', '2027-01-08', '2027-02-05', '2027-03-05', '2027-04-02', '2027-05-07', '2027-06-04', '2027-07-02', '2027-08-06', '2027-09-03', '2027-10-08', '2027-11-05', '2027-12-03'].map((d) =>
+    verifiee(d, 'BLS', `Emploi américain de ${moisPrecedent(d)} (Employment Situation)`, 'statistique', 'etats-unis'),
+  ),
+  ...['2026-12-10', '2027-01-13', '2027-02-11', '2027-03-10', '2027-04-13', '2027-05-12', '2027-06-10', '2027-07-14', '2027-08-11', '2027-09-14', '2027-10-14', '2027-11-10', '2027-12-10'].map((d) =>
+    verifiee(d, 'BLS', `Inflation américaine de ${moisPrecedent(d)} (CPI)`, 'statistique', 'etats-unis'),
+  ),
+];
+
+/**
+ * Banques centrales et statistiques relevées le 22/11/2026 sur les calendriers officiels
+ * (CALENDRIERS_OFFICIELS). Reste à vérifier : la saison des résultats, dont la date dépend des
+ * annonces des banques américaines (en général fin décembre).
  */
 export const ECHEANCES: Echeance[] = [
-  { date: '2026-11-27', institution: 'INSEE', libelle: 'Inflation de novembre (estimation provisoire)', type: 'statistique', zone: 'france', verifie: false },
-  { date: '2026-12-02', institution: 'Eurostat', libelle: 'Inflation de la zone euro en novembre (estimation rapide)', type: 'statistique', zone: 'zone-euro', verifie: false },
-  { date: '2026-12-04', institution: 'BLS', libelle: 'Emploi américain de novembre (Employment Situation)', type: 'statistique', zone: 'etats-unis', verifie: false },
-  { date: '2026-12-09', institution: 'Fed', libelle: 'Décision du FOMC (réunion des 8 et 9 décembre)', type: 'banque-centrale', zone: 'etats-unis', verifie: false },
-  { date: '2026-12-10', institution: 'BLS', libelle: 'Inflation américaine de novembre (CPI)', type: 'statistique', zone: 'etats-unis', verifie: false },
-  { date: '2026-12-10', institution: 'BNS', libelle: 'Appréciation trimestrielle de la situation économique et monétaire', type: 'banque-centrale', zone: 'royaume-uni-suisse', verifie: false },
-  { date: '2026-12-17', institution: 'BCE', libelle: 'Décision de politique monétaire', type: 'banque-centrale', zone: 'zone-euro', verifie: false },
-  { date: '2026-12-17', institution: 'Banque d’Angleterre', libelle: 'Décision du comité de politique monétaire', type: 'banque-centrale', zone: 'royaume-uni-suisse', verifie: false },
-  { date: '2026-12-18', institution: 'Banque du Japon', libelle: 'Décision de politique monétaire', type: 'banque-centrale', zone: 'japon', verifie: false },
+  ...BANQUES_CENTRALES,
+  ...STATISTIQUES,
   { date: '2027-01-14', institution: 'Grandes banques américaines', libelle: 'Ouverture de la saison des résultats du 4e trimestre', type: 'resultats', zone: 'etats-unis', verifie: false },
 ];
 

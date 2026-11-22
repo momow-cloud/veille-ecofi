@@ -10,12 +10,10 @@
 
 1. **À juger par MOH (proposé par Claude le 22/11)** :
    - la liste des **neuf grands dossiers** (`FRONTS`, `shared/src/catalogue.ts`) ;
-   - les **dates du calendrier** (`shared/src/calendrier.ts`) : dix échéances, toutes saisies de
-     mémoire et marquées « à vérifier ». Deux façons de les contrôler : MOH les vérifie sur les
-     calendriers officiels (liens dans l'écran Calendrier), ou il autorise Claude à lire ces pages
-     une fois pour saisir les dates (lecture manuelle pour un fichier statique, pas une collecte
-     de l'outil). Ensuite `verifie: true`, et ajouter les réunions 2027 de la BCE, de la Fed, de la
-     BoE, de la BoJ et de la BNS ;
+   - **calendrier : fait le 22/11** (voir Journal). Seule la saison des résultats du 4e trimestre
+     (14/01/2027) reste « à vérifier » : la confirmer quand JPMorgan annonce sa date (fin
+     décembre). À compléter plus tard : INSEE et Eurostat au-delà de début 2027 (leurs agendas ne
+     vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries en flux** (portail de données de la BCE sans clé, FRED avec clé gratuite sans
      carte) : non ajoutées, en attente de son accord ; elles ne sont pas du RSS.
 2. **Mise en ligne, sur demande de MOH seulement**, dans cet ordre (README, section 3) : dépôt
@@ -51,6 +49,20 @@
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 22/11/2026 (soir) — Calendrier vérifié sur les sources officielles
+
+À la demande de MOH, Claude a lu dans le navigateur les calendriers officiels (lecture ponctuelle
+pour un fichier statique, pas une collecte de l'outil) : Fed, BCE, Banque d'Angleterre, Banque du
+Japon, BNS, agenda de l'INSEE, calendrier d'Eurostat, BLS (emploi et CPI). Toutes les dates de
+`shared/src/calendrier.ts` sont désormais `verifie: true`, sauf la saison des résultats. Une erreur
+corrigée : l'estimation rapide de l'inflation de la zone euro sort le **1er** décembre, pas le 2.
+Ajouts : toutes les décisions 2027 des cinq banques centrales, emploi et CPI américains de 2027,
+chômage, PIB et inflation définitive d'Eurostat en décembre, inflation définitive, climat des
+affaires et dette de Maastricht de l’INSEE. 77 entrées. Test : une seule échéance non vérifiée, pas
+de doublon, mois de référence juste en janvier. Écran contrôlé en mobile clair et grand écran
+sombre. À savoir : la PWA garde l'ancien bundle en cache après un `build` ; en local, désinscrire le
+service worker (ou recharger deux fois) avant de juger un changement.
 
 ### 22/11/2026 — Création de la veille éco-fi à partir de la géopo
 

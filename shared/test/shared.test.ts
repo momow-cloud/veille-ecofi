@@ -719,8 +719,15 @@ describe('calendrier', () => {
     expect(fenetre.map((e) => e.institution)).toEqual(['Fed', 'BCE']);
     expect(blocEcheances(fenetre)).toBe('- 2026-12-09 · Fed : FOMC (date à vérifier)\n- 2026-12-17 · BCE : Décision');
   });
-  it('a des dates valides', () => {
+  it('a des dates valides, relevées sur les calendriers officiels', () => {
     for (const e of ECHEANCES) expect(e.date, e.libelle).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(ECHEANCES.filter((e) => !e.verifie).map((e) => e.type)).toEqual(['resultats']);
+    const cles = ECHEANCES.map((e) => `${e.date} ${e.institution} ${e.libelle}`);
+    expect(new Set(cles).size).toBe(cles.length);
+    // Le mois de référence d'une publication est celui qui précède sa date, y compris en janvier.
+    expect(ECHEANCES.find((e) => e.date === '2027-01-08')?.libelle).toBe('Emploi américain de décembre (Employment Situation)');
+    expect(ECHEANCES.find((e) => e.date === '2027-02-11')?.libelle).toBe('Inflation américaine de janvier (CPI)');
+    expect(ECHEANCES.filter((e) => e.institution === 'BCE' && e.date.startsWith('2027'))).toHaveLength(8);
   });
   it('donne les échéances au briefing, sans section dédiée', () => {
     const p = promptBriefing({ date: '2026-12-08', articles: [], dossiers: [], echeances: '- 2026-12-09 · Fed : FOMC' });
