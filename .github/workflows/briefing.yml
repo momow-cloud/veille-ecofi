@@ -1,10 +1,10 @@
-# Briefing quotidien : 5 h 20 UTC (6 h 20 à Paris en hiver, 7 h 20 en été).
+# Briefing quotidien : 5 h 35 UTC (6 h 35 à Paris en hiver, 7 h 35 en été), décalé de la veille géopolitique.
 # Pour le relancer à la main (et remplacer celui du jour) : onglet Actions > Briefing > Run workflow.
 name: Briefing
 
 on:
   schedule:
-    - cron: '20 5 * * *'
+    - cron: '35 5 * * *'
   workflow_dispatch: {}
 
 concurrency:

@@ -11,8 +11,8 @@ describe('cron du Worker', () => {
       appels.push({ url: String(url), init: init as RequestInit });
       return new Response(null, { status: 204 });
     };
-    expect(await declencherWorkflow(env, '20 5 * * *', faux)).toEqual({ lance: true, workflow: 'briefing.yml' });
-    expect(await declencherWorkflow(env, '17 */2 * * *', faux)).toEqual({ lance: true, workflow: 'collecte.yml' });
+    expect(await declencherWorkflow(env, '35 5 * * *', faux)).toEqual({ lance: true, workflow: 'briefing.yml' });
+    expect(await declencherWorkflow(env, '47 */2 * * *', faux)).toEqual({ lance: true, workflow: 'collecte.yml' });
     expect(appels[0]?.url).toBe('https://api.github.com/repos/proprio/depot/actions/workflows/briefing.yml/dispatches');
     expect(JSON.parse(String(appels[0]?.init.body))).toEqual({ ref: 'main' });
     expect((appels[0]?.init.headers as Record<string, string>).authorization).toBe('Bearer jeton-factice');
@@ -22,10 +22,10 @@ describe('cron du Worker', () => {
     const jamais: typeof fetch = async () => {
       throw new Error('ne devrait pas être appelé');
     };
-    expect((await declencherWorkflow({ GITHUB_DEPOT: 'proprio/depot' }, '20 5 * * *', jamais)).lance).toBe(false);
+    expect((await declencherWorkflow({ GITHUB_DEPOT: 'proprio/depot' }, '35 5 * * *', jamais)).lance).toBe(false);
     expect((await declencherWorkflow(env, '0 0 * * *', jamais)).lance).toBe(false);
     const refus: typeof fetch = async () => new Response('{"message":"Bad credentials"}', { status: 401 });
-    expect(await declencherWorkflow(env, '20 5 * * *', refus)).toMatchObject({ lance: false, raison: expect.stringContaining('HTTP 401') });
+    expect(await declencherWorkflow(env, '35 5 * * *', refus)).toMatchObject({ lance: false, raison: expect.stringContaining('HTTP 401') });
   });
 
   it('chaque cron de wrangler.jsonc a son workflow', () => {

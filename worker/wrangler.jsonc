@@ -29,7 +29,7 @@
   "ai": { "binding": "AI" },
 
   // Horloge de la collecte et du briefing (voir src/declencheur.ts) : plus fiable que celle de GitHub.
-  "triggers": { "crons": ["17 */2 * * *", "20 5 * * *"] },
+  "triggers": { "crons": ["47 */2 * * *", "35 5 * * *"] },
 
   "vars": {
     "GITHUB_DEPOT": "momow-cloud/veille-ecofi",

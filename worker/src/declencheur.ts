@@ -9,8 +9,8 @@ import type { Env } from './env.ts';
 
 /** Expression cron (identique à `triggers.crons` de wrangler.jsonc) → workflow à lancer. */
 export const WORKFLOWS_PAR_CRON: Record<string, string> = {
-  '17 */2 * * *': 'collecte.yml',
-  '20 5 * * *': 'briefing.yml',
+  '47 */2 * * *': 'collecte.yml',
+  '35 5 * * *': 'briefing.yml',
 };
 
 export type ResultatDeclenchement =
