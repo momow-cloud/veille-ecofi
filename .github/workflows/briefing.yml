@@ -1,0 +1,62 @@
+# Briefing quotidien : 5 h 20 UTC (6 h 20 à Paris en hiver, 7 h 20 en été).
+# Pour le relancer à la main (et remplacer celui du jour) : onglet Actions > Briefing > Run workflow.
+name: Briefing
+
+on:
+  schedule:
+    - cron: '20 5 * * *'
+  workflow_dispatch: {}
+
+concurrency:
+  group: briefing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  briefing:
+    # Le cron du Worker lance ce workflow (src/declencheur.ts). Le cron GitHub ci-dessus ne sert plus
+    # que de secours : il est ignoré quand la variable du dépôt HORLOGE vaut « worker ».
+    if: github.event_name != 'schedule' || vars.HORLOGE != 'worker'
+    runs-on: ubuntu-latest
+    # 20 min : quand Gemini est lent, « sujets » seul a pris 7 min le 17/11 et le briefing a été coupé.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --workspace=collector --workspace=shared --ignore-scripts
+      # Une collecte juste avant, pour que le briefing parte des articles les plus frais.
+      - run: npm run collecter
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}
+      # Regroupement en sujets et « ce qu'il y a de neuf » (un appel Gemini plafonné).
+      # Un échec ici ne doit pas faire échouer la collecte, déjà enregistrée.
+      - run: npm run sujets
+        continue-on-error: true
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+      # Planifié : GitHub peut le lancer avec des heures de retard (12 h 49 UTC le 15/11/2026),
+      # après qu'une collecte a déjà rattrapé le briefing. On ne l'écrase pas. À la main : forcé.
+      - run: npm run briefing -- ${{ github.event_name == 'schedule' && '--si-absent' || '' }}
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Facultatif : variable de dépôt pour changer de modèles sans toucher au code.
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+      # Chronologie des grands dossiers : un passage par jour au plus (le script le vérifie).
+      - run: npm run jalons
+        continue-on-error: true
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}

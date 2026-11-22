@@ -1,0 +1,60 @@
+# Collecte des flux RSS toutes les 2 heures, envoyée au Worker Cloudflare.
+# GitHub peut décaler l'exécution de quelques minutes à une demi-heure : sans conséquence pour une veille.
+name: Collecte
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch: {}
+
+concurrency:
+  group: collecte
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collecter:
+    # Le cron du Worker lance ce workflow (src/declencheur.ts). Le cron GitHub ci-dessus ne sert plus
+    # que de secours : il est ignoré quand la variable du dépôt HORLOGE vaut « worker ».
+    if: github.event_name != 'schedule' || vars.HORLOGE != 'worker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --workspace=collector --workspace=shared --ignore-scripts
+      - run: npm run collecter
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}
+      # Regroupement en sujets et « ce qu'il y a de neuf » (un appel Gemini plafonné).
+      # Un échec ici ne doit pas faire échouer la collecte, déjà enregistrée.
+      - run: npm run sujets
+        continue-on-error: true
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+      # Rattrapage : GitHub saute parfois le cron du briefing (15/11/2026). Ne fait rien si le
+      # briefing du jour existe déjà ou avant 6 h à Paris.
+      - run: npm run briefing -- --si-absent
+        continue-on-error: true
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+      # Chronologie des grands dossiers : un passage par jour au plus (le script le vérifie).
+      - run: npm run jalons
+        continue-on-error: true
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}

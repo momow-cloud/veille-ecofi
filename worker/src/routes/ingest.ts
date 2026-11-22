@@ -1,0 +1,91 @@
+/** Routes du collecteur GitHub Actions (jeton INGEST_TOKEN). */
+import { Hono } from 'hono';
+import { briefingEntrantSchema, histoireEntranteSchema, ingestionSchema, jalonsEntrantSchema, rattrapageEntrantSchema, sujetsEntrantSchema } from '@ecofi/shared';
+import { FRONTS } from '@ecofi/shared/catalogue';
+import { exigerJetonIngestion } from '../auth.ts';
+import { contexteBriefing, contexteSujets, enregistrerBriefing, enregistrerSujets, ingerer } from '../db/ingestion.ts';
+import { contexteJalons, enregistrerHistoire, enregistrerJalons, enregistrerRattrapage } from '../db/jalons.ts';
+import type { Contexte } from '../env.ts';
+import { demanderSecours } from '../secours.ts';
+import { z } from 'zod';
+
+export const ingest = new Hono<Contexte>();
+
+ingest.use('*', exigerJetonIngestion);
+
+ingest.post('/', async (c) => {
+  const r = ingestionSchema.safeParse(await c.req.json().catch(() => undefined));
+  if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
+  const retention = Number(c.env.RETENTION_JOURS ?? 365) || 365;
+  return c.json(await ingerer(c.env.DB, r.data, retention));
+});
+
+ingest.get('/contexte', async (c) => {
+  const heures = Math.min(Math.max(Number(c.req.query('heures') ?? 24) || 24, 1), 168);
+  return c.json(await contexteBriefing(c.env.DB, heures));
+});
+
+ingest.post('/briefing', async (c) => {
+  const r = briefingEntrantSchema.safeParse(await c.req.json().catch(() => undefined));
+  if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
+  await enregistrerBriefing(c.env.DB, r.data);
+  return c.json({ ok: true });
+});
+
+ingest.get('/sujets', async (c) => {
+  const heures = Math.min(Math.max(Number(c.req.query('heures') ?? 96) || 96, 1), 336);
+  return c.json(await contexteSujets(c.env.DB, heures));
+});
+
+ingest.post('/sujets', async (c) => {
+  const r = sujetsEntrantSchema.safeParse(await c.req.json().catch(() => undefined));
+  if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
+  return c.json(await enregistrerSujets(c.env.DB, r.data));
+});
+
+// Chronologie des grands dossiers : derniers jalons et date du dernier passage, puis enregistrement.
+ingest.get('/jalons', async (c) => c.json(await contexteJalons(c.env.DB, FRONTS.map((f) => f.id))));
+
+ingest.post('/jalons', async (c) => {
+  const r = jalonsEntrantSchema.safeParse(await c.req.json().catch(() => undefined));
+  if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
+  return c.json(await enregistrerJalons(c.env.DB, r.data, new Set(FRONTS.map((f) => f.id))));
+});
+
+// Historique d'un grand dossier, proposé de mémoire par Gemini depuis le collecteur : « à vérifier ».
+ingest.post('/jalons/histoire', async (c) => {
+  const r = histoireEntranteSchema.safeParse(await c.req.json().catch(() => undefined));
+  if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
+  if (!FRONTS.some((f) => f.id === r.data.front)) return c.json({ erreur: 'grand dossier inconnu' }, 404);
+  return c.json(await enregistrerHistoire(c.env.DB, r.data.front, r.data.jalons));
+});
+
+// Rattrapage d'un grand dossier entre la mémoire de Gemini et le début de la veille (titres de presse).
+ingest.post('/jalons/rattrapage', async (c) => {
+  const r = rattrapageEntrantSchema.safeParse(await c.req.json().catch(() => undefined));
+  if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
+  if (!FRONTS.some((f) => f.id === r.data.front)) return c.json({ erreur: 'grand dossier inconnu' }, 404);
+  return c.json(await enregistrerRattrapage(c.env.DB, r.data.front, r.data.jalons));
+});
+
+// Secours de Gemini pour le collecteur : Workers AI, par la liaison du Worker (aucun secret en plus).
+const demandeSecoursSchema = z.object({
+  systeme: z.string().min(1).max(20_000),
+  message: z.string().min(1).max(400_000),
+  temperature: z.number().min(0).max(2).optional(),
+  // Le collecteur demande ce qu'il demanderait à Gemini (jusqu'à 32 768) : `demanderSecours` le ramène
+  // au plafond de Workers AI au lieu de refuser la demande.
+  maxSortie: z.number().int().min(1).max(65_536).optional(),
+  json: z.boolean().optional(),
+});
+
+ingest.post('/ia', async (c) => {
+  const r = demandeSecoursSchema.safeParse(await c.req.json().catch(() => undefined));
+  if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
+  if (!c.env.AI) return c.json({ erreur: 'Workers AI n’est pas lié au Worker.' }, 503);
+  try {
+    return c.json(await demanderSecours(c.env.AI, r.data));
+  } catch (e) {
+    return c.json({ erreur: (e as Error).message.slice(0, 300) }, 502);
+  }
+});

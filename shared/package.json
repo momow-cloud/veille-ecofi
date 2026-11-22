@@ -1,0 +1,23 @@
+{
+  "name": "@ecofi/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./constantes": "./src/constantes.ts",
+    "./catalogue": "./src/catalogue.ts",
+    "./geo": "./src/geo.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.0"
+  },
+  "sideEffects": false
+}

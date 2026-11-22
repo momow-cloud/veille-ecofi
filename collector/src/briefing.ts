@@ -1,0 +1,112 @@
+/**
+ * Génère le briefing quotidien : lit les articles des dernières 24 h et les
+ * dossiers suivis depuis le Worker, interroge Gemini, renvoie le résultat.
+ *
+ *   npm run briefing                 (VEILLE_API_URL, VEILLE_INGEST_TOKEN, GEMINI_API_KEY)
+ *   npm run briefing -- --a-sec      → affiche le briefing sans l'enregistrer
+ *   npm run briefing -- --si-absent  → ne fait rien si le briefing du jour existe ou avant 6 h
+ *                                      (rattrapage lancé après chaque collecte, voir creneau.ts)
+ */
+import { appelerGeminiExigeant, blocRisques, SECOND_TOUR_COLLECTEUR_MS, dateParis, estTourDeLaNuit, lireModeles, promptBriefing, resoudreReferences, retirerSection } from '@ecofi/shared';
+import { configDepuisEnv, envoyerBriefing, lireContexte, secoursParWorker, type ContexteBriefing } from './api.ts';
+import { raisonDeSauter } from './creneau.ts';
+
+/** Au-delà, on garde les plus récents : le palier gratuit n'aime pas les très longs prompts. */
+const MAX_ARTICLES = 350;
+
+const config = configDepuisEnv();
+const cle = process.env.GEMINI_API_KEY;
+if (!config || !cle) {
+  console.error('VEILLE_API_URL, VEILLE_INGEST_TOKEN et GEMINI_API_KEY sont requis.');
+  process.exit(1);
+}
+const aSec = process.argv.includes('--a-sec');
+
+const contexte = await lireContexte(config, 24);
+// Deux versions : la commune (membres, avec les dossiers de MOH) et celle des visiteurs (sans).
+let faireCommun = true;
+let fairePublic = true;
+if (process.argv.includes('--si-absent')) {
+  const raison = raisonDeSauter(contexte.dernierBriefing);
+  const raisonPublic = raisonDeSauter(contexte.dernierBriefingPublic);
+  faireCommun = !raison;
+  fairePublic = !raisonPublic;
+  if (raison && raisonPublic) {
+    console.log(`Pas de briefing : ${raison} ; version visiteurs : ${raisonPublic}.`);
+    process.exit(0);
+  }
+  console.log(`Briefing du jour absent : rattrapage (${[faireCommun && 'commun', fairePublic && 'visiteurs'].filter(Boolean).join(', ')}).`);
+}
+// Le tour de la nuit de Courrier international est toujours gardé, même au-delà du plafond.
+const nuit = contexte.articles.filter(estTourDeLaNuit);
+const articles = [...nuit, ...contexte.articles.filter((a) => !estTourDeLaNuit(a))].slice(0, MAX_ARTICLES);
+if (articles.length === 0) {
+  console.log('Aucun article sur 24 h : pas de briefing.');
+  process.exit(0);
+}
+
+const date = dateParis();
+// Fiches de risque pays : notes et dates seulement (les points pèseraient sur un prompt déjà long).
+const risques = (contexte.risques ?? []).map((r) => ({ ...r, points: [] }));
+console.log(`Briefing du ${date} : ${articles.length} articles, ${contexte.dossiers.length} dossiers, ${risques.length} fiches risque pays.`);
+// Mesure : combien d'articles le plafond écarte, et la taille du prompt (le Worker en renvoie 600 au plus).
+const ecartes = contexte.articles.length - articles.length;
+if (ecartes > 0) {
+  const total = contexte.articles.length >= 600 ? '600 ou plus' : String(contexte.articles.length);
+  const coupure = articles.at(-1)?.publieLe ?? '?';
+  console.log(`Fenêtre de 24 h : ${total} articles, ${ecartes} écartés (gardés : publiés après ${coupure}).`);
+}
+
+async function generer(dossiers: ContexteBriefing['dossiers'], briefingPrecedent: string | null): Promise<{ contenu: string; modele: string }> {
+  const prompt = promptBriefing({
+    date,
+    articles,
+    dossiers,
+    briefingPrecedent,
+    risques: risques.length ? blocRisques(risques, date) : undefined,
+  });
+  console.log(`Prompt : ${(prompt.systeme.length + prompt.message.length).toLocaleString('fr-FR')} caractères.`);
+  const { texte, modele, jetons, echecs } = await appelerGeminiExigeant({
+    secondTourApresMs: SECOND_TOUR_COLLECTEUR_MS,
+    cle: cle as string,
+    modeles: lireModeles(process.env.GEMINI_MODELS),
+    secours: secoursParWorker(config!),
+    systeme: prompt.systeme,
+    message: prompt.message,
+    temperature: 0.3,
+  });
+  for (const e of echecs ?? []) console.warn(`Modèle écarté : ${e}`);
+  if (jetons) console.log(`Tokens Gemini : ${jetons.entree} en entrée, ${jetons.sortie} en sortie.`);
+  const brut = resoudreReferences(texte, prompt.refs);
+  // Garde-fou : sans dossier, le modèle a déjà inventé une section « Dossiers suivis ».
+  return {
+    contenu: dossiers.length > 0 ? brut : retirerSection(brut, 'Dossiers suivis'),
+    modele,
+  };
+}
+
+async function publier(contenu: string, modele: string, publique: boolean) {
+  const libelle = publique ? 'Briefing des visiteurs' : 'Briefing';
+  if (aSec) console.log(`\n── ${libelle} (modèle : ${modele})\n\n${contenu}`);
+  else {
+    await envoyerBriefing(config!, {
+      date,
+      modele,
+      contenu,
+      nbArticles: articles.length,
+      ...(publique ? { public: true } : {}),
+    });
+    console.log(`${libelle} enregistré (modèle : ${modele}).`);
+  }
+}
+
+let commun: { contenu: string; modele: string } | null = null;
+if (faireCommun) {
+  commun = await generer(contexte.dossiers, contexte.briefingPrecedent);
+  await publier(commun.contenu, commun.modele, false);
+}
+if (fairePublic) {
+  // Sans dossier chez MOH, la version commune est déjà neutre : pas d'appel de plus.
+  const neutre = commun && contexte.dossiers.length === 0 ? commun : await generer([], contexte.briefingPrecedentPublic ?? null);
+  await publier(neutre.contenu, neutre.modele, true);
+}
