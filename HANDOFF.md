@@ -59,6 +59,18 @@
 
 ## Journal
 
+### 22/11/2026 (nuit) — Les deux points du briefing tranchés
+
+1. **Nvidia** : le fait est exact, ce n'était pas un glissement. D1 contient une vingtaine
+   d'articles de sources distinctes : Jensen Huang a démissionné le 12/11 (RFI), le conseil exclut
+   son retour (France 24, 17/11), la SEC ouvre une enquête sur les comptes (BFM, La Tribune, Le
+   Figaro, 22/11). Point clos.
+2. **Nom des sources Google News** : MOH a choisi de faire comme la géopo, c'est-à-dire de garder
+   le nom de la recherche et de ne pas conserver l'éditeur. Aucun changement de code. À savoir :
+   les flux Google News de la géopo sont tous en `site:` (un seul éditeur par source), alors
+   qu'ici les 12 recherches `gn-*` mêlent plusieurs journaux. Deux citations de la même recherche
+   ne prouvent donc pas que deux sources sont distinctes.
+
 ### 22/11/2026 (fin d'après-midi) — Clé Gemini posée par MOH, premier briefing réel
 
 MOH a posé `GEMINI_API_KEY` (secret GitHub et secret du Worker ; présence vérifiée par le nom
@@ -94,25 +106,6 @@ de doublon, mois de référence juste en janvier. Écran contrôlé en mobile cl
 sombre. À savoir : la PWA garde l'ancien bundle en cache après un `build` ; en local, désinscrire le
 service worker (ou recharger deux fois) avant de juger un changement.
 
-### 22/11/2026 — Création de la veille éco-fi à partir de la géopo
-
-Fait : copie, renommage, LF partout ; taxonomie (9 zones, 21 thèmes en deux familles) ;
-catalogue (9 grands dossiers, banques centrales, institutions, pays, secteurs, opérations) ;
-prompts réécrits (lecteur expert éco-fi, briefing Macro / Marchés et finance, désaccord = deux
-sources distinctes, pas de surenchère ni de requalification, jamais de conseil) ; 80 sources
-vérifiées par appel réel, écartées listées en pied de `config/sources.yaml` ; filtre des titres
-Google News parasites ; calendrier tenu à la main (écran, MCP `lire_calendrier`, briefing) ;
-migrations regroupées en `0001_init.sql` ; carte, fiches risque pays Bpifrance et tour de la nuit
-retirés ; accent bleu encre et nouvelle icône ; README, CLAUDE.md, HANDOFF réécrits.
-
-Laissé en suspens : tout ce qui est en ligne ; dates du calendrier ; séries BCE/FRED ;
-jugement des grands dossiers par MOH. Points à surveiller une fois en ligne : le tri Gemini sur les
-recherches Google News (résultats, fusions, défaillances FR : beaucoup de petites entreprises
-locales) ; le grand dossier « IA » attrape large (104 articles en 7 jours au premier essai) ;
-Nikkei Asia sans date (ses articles arrivent à l'heure de collecte) ; le blog de la BCE publie
-rarement (dernier billet le 12/11) ; les minutes GitHub Actions sont partagées avec la géopo
-(2 000 par mois pour les dépôts privés du compte).
-
 ## Décisions (et pourquoi)
 
 - **Même architecture que la géopo** (Actions pour la collecte, Worker + D1, auth maison, MCP
@@ -135,6 +128,8 @@ rarement (dernier billet le 12/11) ; les minutes GitHub Actions sont partagées 
 - **Une seule migration initiale** : nouvelle base, l'historique des migrations de la géopo
   n'avait pas de raison d'être rejoué ; la suite part de `0002_….sql`.
 - **Accent bleu encre et icône courbe-barres** : distinguer les deux PWA sur le téléphone.
+- **Recherches Google News thématiques (`gn-*`) citées sous le nom de la recherche**, comme la
+  géopo : l'éditeur n'est pas gardé (choix de MOH, 22/11).
 - **Horloges décalées de 30 min** : ne pas lancer les deux collectes à la même minute.
 
 ## Faits vérifiés (22/11/2026)
