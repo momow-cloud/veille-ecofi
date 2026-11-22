@@ -8,7 +8,7 @@
 
 **En ligne depuis le 22/11 (accord de MOH).** Restent trois gestes de MOH, puis les dossiers.
 
-1. **Clé Gemini (MOH, maintenant)**, créée sur un autre compte Google que celle de la géopo,
+1. **Clé Gemini : posée par MOH le 22/11.** Pour mémoire,, créée sur un autre compte Google que celle de la géopo,
    à poser à trois endroits : `cd worker && npx wrangler secret put GEMINI_API_KEY` ; secret
    GitHub `GEMINI_API_KEY` du dépôt `momow-cloud/veille-ecofi` ; `worker/.dev.vars` (ligne prévue
    en commentaire). Sans elle : ni tri, ni « neuf », ni jalons ; le briefing passerait par le
@@ -58,6 +58,26 @@
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 22/11/2026 (fin d'après-midi) — Clé Gemini posée par MOH, premier briefing réel
+
+MOH a posé `GEMINI_API_KEY` (secret GitHub et secret du Worker ; présence vérifiée par le nom
+seulement). Collecte relancée (run 45040377848, succès) : tri par `gemini-3.5-flash-lite`,
+200 articles jugés, 35 hors champ ; étape « neuf » des sujets en échec (les trois modèles en
+HTTP 503 « high demand »), elle sera retentée au passage suivant ; briefing commun et visiteurs
+écrits par `gemini-3.8-flash` (350 articles, 250 écartés par le plafond, 67 614 caractères de
+prompt) ; jalons : 4 retenus, 11 jalons antérieurs proposés pour `f-taux`.
+
+Briefing du 22/11 relu par Claude : structure respectée (L'essentiel, Macro, Marchés et finance,
+signaux faibles, désaccords, angles), aucun conseil ni objectif de cours. Deux défauts :
+1. **Désaccords entre sources** : les deux camps citent surtout « Recherche – Introductions en
+   bourse (EN) ». Les recherches Google News ciblées portent le nom de la recherche, pas celui du
+   journal, donc deux citations de la même recherche peuvent venir du même journal, ou de deux
+   journaux différents, sans qu'on le sache. Remède proposé (non fait, à décider) : pour les
+   recherches `gn-*`, garder l'éditeur que Google News met en fin de titre comme nom de source
+   affiché et cité.
+2. **Fait à vérifier** : « après le départ de Jensen Huang » (Nvidia), cité à trois sources
+   françaises ; possible glissement, à contrôler par MOH.
 
 ### 22/11/2026 (soir) — Calendrier vérifié sur les sources officielles
 
