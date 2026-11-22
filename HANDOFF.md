@@ -11,10 +11,10 @@
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
    en local. Premier passage complet réussi (voir Journal).
-2. **Phrase de passe admin** : la première, copiée le 22/11, a été perdue ; Claude en a régénéré
-   une le 22/11 au soir (29 caractères, sans affichage), posée dans le Worker, copiée dans le
-   presse-papiers de MOH, connexion en ligne vérifiée (200). À ranger dans son gestionnaire de
-   mots de passe. Si elle est perdue : en régénérer une (`npx wrangler secret put APP_PASSPHRASE`).
+2. **Phrase de passe admin** : choisie par MOH le 22/11 au soir (12 caractères, le minimum),
+   posée dans le Worker, connexion en ligne vérifiée (200). Elle a été écrite dans le chat ;
+   Claude a conseillé une phrase plus longue. Pour la changer : `npx wrangler secret put
+   APP_PASSPHRASE` dans `worker/`.
 3. **Connecteur MCP `veille-ecofi`** dans Claude Desktop : URL `…/mcp/<MCP_TOKEN>` copiée dans
    le presse-papiers à la demande de MOH (le jeton n'est gardé nulle part en clair ; s'il est
    perdu, en régénérer un). **Horloge du Worker** : il faut un `GITHUB_DISPATCH_TOKEN` (jeton à
