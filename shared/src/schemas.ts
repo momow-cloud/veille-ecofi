@@ -163,7 +163,7 @@ export const sujetsEntrantSchema = z.object({
     )
     .max(1000)
     .default([]),
-  /** Tri géopolitique : horsChamp = faits divers, sport, culture… (masqué du fil, jamais supprimé). */
+  /** Tri économique et financier : horsChamp = faits divers, sport, culture… (masqué du fil, jamais supprimé). */
   tri: z
     .array(z.object({ articleId: z.string().length(16), horsChamp: z.boolean() }))
     .max(1000)

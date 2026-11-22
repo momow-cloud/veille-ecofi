@@ -92,15 +92,6 @@ export interface ContexteBriefing {
   /** Version des visiteurs (sans dossiers) ; absentes d'un Worker antérieur au 17/11/2026. */
   briefingPrecedentPublic?: string | null;
   dernierBriefingPublic?: string | null;
-  /** Fiches de risque pays ; absentes d'un Worker antérieur au 16/11/2026. */
-  risques?: {
-    nom: string;
-    organisme: string;
-    dateFiche: string;
-    notes: { libelle: string; valeur: string }[];
-    tendance: string;
-    points: string[];
-  }[];
 }
 
 export function lireContexte(config: ConfigApi, heures: number): Promise<ContexteBriefing> {

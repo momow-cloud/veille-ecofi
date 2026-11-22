@@ -1,5 +1,5 @@
 /** Structure de l'app : barre d'onglets en bas sur téléphone, colonne latérale sur grand écran. */
-import { Activity, CalendarRange, Crosshair, FileText, FolderKanban, Globe, Hourglass, House, KeyRound, LogOut, Newspaper, PenLine, Users } from 'lucide-react';
+import { Activity, CalendarRange, Crosshair, FileText, FolderKanban, Hourglass, House, KeyRound, LogOut, Newspaper, PenLine, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useDroits, useSession, type Role } from '@/stores';
@@ -65,13 +65,6 @@ const ONGLETS: {
     actif: (p) => p.startsWith('/autres'),
   },
   {
-    href: '/carte',
-    libelle: 'Carte',
-    icone: Globe,
-    mobile: ['visiteur'],
-    actif: (p) => p === '/carte',
-  },
-  {
     href: '/catalogue',
     libelle: 'Catalogue',
     icone: Crosshair,
@@ -122,8 +115,8 @@ export function Coquille({ children }: { children: ReactNode }) {
   const serree = barre.length > 5;
   // L'accueil et l'éditeur d'analyse profitent de toute la largeur sur grand écran.
   const large = chemin === '/' || chemin.startsWith('/semaine') || /^\/atelier\/(?!carnet$)[^/]+$/.test(chemin);
-  // Le fil, le catalogue et la carte, en mode terminal, occupent tout l'écran.
-  const pleinEcran = chemin === '/fil' || chemin === '/catalogue' || chemin === '/carte';
+  // Le fil et le catalogue, en mode terminal, occupent tout l'écran.
+  const pleinEcran = chemin === '/fil' || chemin === '/catalogue';
   return (
     <div className="min-h-dvh lg:flex lg:pt-8">
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-2">

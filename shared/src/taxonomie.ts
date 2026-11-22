@@ -15,155 +15,202 @@ export { LIBELLES_REGIONS, LIBELLES_THEMES } from './constantes.ts';
 import { replierAccents } from './texte.ts';
 
 const MOTS_REGIONS: Record<Region, string[]> = {
-  europe: [
-    'europe*', 'union europeenne', 'ue', 'eu', 'bruxelles', 'brussels', 'commission europeenne',
-    'european commission', 'otan', 'nato', 'france', 'francais*', 'french', 'paris', 'macron',
-    'allemagne', 'german*', 'allemand*', 'berlin', 'merz', 'royaume-uni', 'uk', 'britanni*', 'british',
-    'londres', 'london', 'italie', 'ital*', 'rome', 'espagne', 'espagnol*', 'spain', 'spanish',
-    'madrid', 'pologne', 'polonais*', 'poland', 'polish', 'varsovie', 'warsaw', 'hongrie',
-    'hongrois*', 'hungar*', 'orban', 'roumanie', 'roumain*', 'romania*', 'serbie', 'serb*',
-    'kosovo', 'bosnie', 'bosnia*', 'balkans', 'grece', 'greece', 'grec*', 'greek', 'pays-bas',
-    'netherlands', 'dutch', 'belgique', 'belgium', 'suede', 'sweden', 'swedish', 'finlande',
-    'finland', 'finnish', 'norvege', 'norway', 'danemark', 'denmark', 'baltes', 'baltic',
-    'estonie', 'estonia*', 'lettonie', 'latvia*', 'lituanie', 'lithuania*', 'moldavie', 'moldova',
-    'slovaquie', 'slovakia', 'tchequie', 'czech', 'autriche', 'austria*', 'suisse',
-    'switzerland', 'swiss', 'irlande', 'ireland', 'portugal', 'chypre', 'cyprus',
+  'zone-euro': [
+    'zone euro', 'eurozone', 'euro area', 'euro', 'euros', 'bce', 'ecb', 'lagarde', 'eurogroupe', 'eurogroup',
+    'union europeenne', 'ue', 'eu', 'commission europeenne', 'european commission', 'bruxelles', 'brussels',
+    'mes', 'esm', 'eurostat', 'esma', 'eba', 'eiopa', 'mecanisme europeen de stabilite', 'union bancaire',
+    'banking union', 'italie', 'ital*', 'btp', 'espagne', 'spain', 'spanish', 'pays-bas', 'netherlands',
+    'dutch', 'belgique', 'belgium', 'autriche', 'austria*', 'portugal', 'grece', 'greece', 'greek',
+    'irlande', 'ireland', 'finlande', 'finland', 'croatie', 'croatia',
   ],
-  'russie-eurasie': [
-    'russie', 'russe', 'russes', 'russia', 'russian*', 'moscou', 'moscow', 'kremlin', 'poutine', 'putin', 'ukrain*', 'kyiv', 'kiev',
-    'zelensky*', 'donbass', 'donbas', 'crimee', 'crimea', 'bielorussie', 'belarus*',
-    'loukachenko', 'lukashenko', 'georgie', 'tbilissi', 'tbilisi', 'armenie',
-    'armenia*', 'azerbaidjan', 'azerbaijan*', 'caucase', 'caucasus', 'kazakhstan', 'ouzbekistan',
-    'uzbekistan', 'kirghizstan', 'kyrgyzstan', 'tadjikistan', 'tajikistan', 'turkmenistan',
-    'asie centrale', 'central asia',
+  france: [
+    'france', 'francais*', 'french', 'paris', 'bercy', 'banque de france', 'bank of france', 'villeroy',
+    'insee', 'acpr', 'amf', 'cac 40', 'cac40', 'oat', 'oats', 'matignon', 'elysee', 'assemblee nationale',
+    'cour des comptes', 'haut conseil des finances publiques', 'urssaf', 'macron',
   ],
-  'moyen-orient': [
-    'moyen-orient', 'proche-orient', 'middle east', 'israel*', 'gaza', 'cisjordanie',
-    'west bank', 'palestin*', 'hamas', 'hezbollah', 'liban', 'leban*', 'beyrouth', 'beirut',
-    'syrie', 'syria*', 'damas', 'damascus', 'irak', 'iraq*', 'bagdad', 'baghdad', 'iran*',
-    'teheran', 'tehran', 'arabie saoudite', 'saudi*', 'riyad', 'riyadh', 'emirats', 'emirati*',
-    'uae', 'qatar*', 'doha', 'yemen*', 'houthi*', 'oman', 'koweit', 'kuwait', 'bahrein',
-    'bahrain', 'jordanie', 'jordan', 'turquie', 'turkey', 'turkiye', 'turc', 'turque', 'turkish',
-    'erdogan', 'ankara', 'kurde*', 'kurd*', 'netanyahou', 'netanyahu', 'golfe persique',
-    'persian gulf',
+  allemagne: [
+    'allemagne', 'german*', 'allemand*', 'berlin', 'francfort', 'frankfurt', 'bundesbank', 'bund', 'bunds',
+    'dax', 'merz', 'ifo', 'zew', 'bafin', 'destatis', 'schuldenbremse', 'frein a l endettement', 'debt brake',
   ],
-  maghreb: [
-    'maghreb', 'maroc', 'morocc*', 'marocain*', 'rabat', 'algerie', 'algeria*', 'algerien*',
-    'alger', 'algiers', 'tunisie', 'tunisia*', 'tunisien*', 'tunis', 'libye', 'libya*', 'tripoli',
-    'egypte', 'egypt*', 'le caire', 'cairo', 'sahara occidental', 'western sahara', 'mauritanie',
-    'mauritania',
+  'royaume-uni-suisse': [
+    'royaume-uni', 'uk', 'britanni*', 'british', 'londres', 'london', 'city de londres', 'bank of england',
+    'banque d angleterre', 'boe', 'bailey', 'gilt', 'gilts', 'ftse', 'sterling', 'livre sterling',
+    'reeves', 'fca', 'pra', 'suisse', 'switzerland', 'swiss', 'bns', 'snb', 'franc suisse', 'swiss franc',
+    'zurich', 'finma', 'ubs',
   ],
-  afrique: [
-    'afrique', 'africa*', 'sahel', 'mali', 'malien*', 'bamako', 'burkina', 'niger', 'niamey', 'tchad',
-    'chad', 'soudan', 'sudan*', 'khartoum', 'ethiopie', 'ethiopia*', 'erythree', 'eritrea',
-    'somalie', 'somalia*', 'kenya*', 'nigeria*', 'senegal*', 'dakar', 'cote d ivoire',
-    'ivory coast', 'cameroun', 'cameroon', 'congo*', 'rdc', 'drc', 'kinshasa', 'rwanda*',
-    'burundi', 'ouganda', 'uganda', 'tanzanie', 'tanzania', 'mozambique', 'angola',
-    'afrique du sud', 'south africa*', 'zimbabwe', 'madagascar', 'centrafrique',
-    'central african republic', 'gabon', 'ghana', 'guinee', 'guinea', 'togo', 'benin',
-    'wagner', 'africa corps', 'union africaine', 'african union', 'cedeao', 'ecowas',
+  'etats-unis': [
+    'etats-unis', 'etats unis', 'united states', 'us', 'americain*', 'american*', 'usa', 'u.s', 'washington',
+    'maison blanche', 'white house', 'trump', 'congres', 'congress', 'fed', 'federal reserve',
+    'reserve federale', 'powell', 'fomc', 'treasury', 'treasuries', 'tresor americain', 'bessent',
+    'wall street', 's&p 500', 'sp500', 'nasdaq', 'dow jones', 'sec', 'cftc', 'fdic', 'bls',
+    'nonfarm payrolls', 'payrolls', 'canada', 'canadien*', 'canadian*', 'mexique', 'mexico',
   ],
-  'asie-est': [
-    'chine', 'china', 'chinois*', 'chinese', 'pekin', 'beijing', 'xi jinping', 'taiwan*',
-    'taipei', 'hong kong', 'xinjiang', 'tibet', 'japon', 'japan*', 'japonais*', 'tokyo',
-    'coree', 'korea*', 'coreen*', 'seoul', 'pyongyang', 'kim jong*', 'mongolie', 'mongolia',
+  chine: [
+    'chine', 'china', 'chinois*', 'chinese', 'pekin', 'beijing', 'xi jinping', 'pboc', 'banque populaire de chine',
+    'people s bank of china', 'yuan', 'renminbi', 'rmb', 'shanghai', 'shenzhen', 'hong kong', 'evergrande',
+    'country garden', 'hang seng', 'csrc',
   ],
-  'asie-sud': [
-    'inde', 'india', 'indian', 'indians', 'indien*', 'new delhi', 'delhi', 'modi', 'pakistan*', 'islamabad',
-    'afghanistan', 'afghan*', 'kaboul', 'kabul', 'taliban*', 'talibans', 'bangladesh*', 'sri lanka',
-    'nepal', 'cachemire', 'kashmir', 'maldives',
+  japon: [
+    'japon', 'japan*', 'japonais*', 'tokyo', 'boj', 'bank of japan', 'banque du japon', 'ueda', 'yen',
+    'nikkei', 'topix', 'jgb', 'jgbs', 'takaichi',
   ],
-  'asie-sud-est': [
-    'asean', 'vietnam*', 'hanoi', 'philippin*', 'manille', 'manila', 'indonesi*', 'jakarta',
-    'malaisie', 'malaysia*', 'singapour', 'singapore', 'thailand*', 'thailande', 'bangkok',
-    'birmanie', 'myanmar', 'cambodge', 'cambodia', 'laos', 'mer de chine', 'south china sea',
+  emergents: [
+    'emergent*', 'emerging market*', 'pays emergents', 'inde', 'india', 'indian', 'indien*', 'rbi', 'roupie', 'rupee',
+    'bresil', 'brazil*', 'bresilien*', 'turquie', 'turkey', 'turkiye', 'turkish', 'livre turque', 'argentin*', 'milei',
+    'afrique du sud', 'south africa*', 'indonesi*', 'arabie saoudite', 'saudi*', 'emirats', 'uae', 'qatar*',
+    'monarchies du golfe', 'gulf states', 'nigeria*', 'egypte', 'egypt*', 'vietnam*', 'coree du sud', 'south korea*',
+    'taiwan*', 'tsmc', 'russie', 'russia*', 'brics', 'pologne', 'poland', 'hongrie', 'hungary', 'afrique', 'africa*',
+    'amerique latine', 'latin america*',
   ],
-  oceanie: [
-    'australie', 'australia*', 'canberra', 'nouvelle-zelande', 'new zealand', 'pacifique sud',
-    'south pacific', 'nouvelle-caledonie', 'new caledonia', 'papouasie', 'papua', 'fidji', 'fiji',
-    'iles salomon', 'solomon islands', 'aukus', 'indo-pacifique', 'indo-pacific',
-  ],
-  'amerique-nord': [
-    'etats-unis', 'etats unis', 'united states', 'us', 'americain*', 'american*', 'usa', 'u.s',
-    'washington', 'maison blanche', 'white house', 'pentagone', 'pentagon', 'trump', 'congres',
-    'congress', 'canada', 'canadien*', 'canadian*', 'ottawa', 'groenland', 'greenland',
-  ],
-  'amerique-latine': [
-    'amerique latine', 'latin america*', 'mexique', 'mexico', 'mexic*', 'bresil', 'brazil*',
-    'bresilien*', 'lula', 'argentin*', 'buenos aires', 'milei', 'venezuela*', 'maduro',
-    'colombie', 'colombia*', 'cuba*', 'chili', 'chile*', 'perou', 'peru*', 'bolivie', 'bolivia*',
-    'equateur', 'ecuador*', 'haiti*', 'nicaragua*', 'panama', 'guatemala', 'honduras',
-    'salvador', 'uruguay', 'paraguay',
-  ],
-  poles: [
-    'arctique', 'arctic', 'antarctique', 'antarctic*', 'pole nord', 'north pole', 'svalbard',
-    'route maritime du nord', 'northern sea route',
+  monde: [
+    'fmi', 'imf', 'georgieva', 'banque mondiale', 'world bank', 'ocde', 'oecd', 'bri', 'bis',
+    'banque des reglements internationaux', 'bank for international settlements', 'fsb',
+    'conseil de stabilite financiere', 'financial stability board', 'comite de bale', 'basel committee',
+    'bale iii', 'basel iii', 'g7', 'g20', 'omc', 'wto', 'opep', 'opec', 'davos', 'economie mondiale',
+    'global economy', 'world economy', 'commerce mondial', 'global trade',
   ],
 };
 
 const MOTS_THEMES: Record<Theme, string[]> = {
-  'conflits-defense': [
-    'guerre*', 'war', 'wars', 'conflit*', 'conflict*', 'armee*', 'army', 'militaire*',
-    'military', 'frappe*', 'strike*', 'missile*', 'drone*', 'offensive*', 'bombard*', 'shelling',
-    'troupes', 'troops', 'defense', 'defence', 'armement*', 'weapon*', 'arms',
-    'cessez-le-feu', 'ceasefire', 'cease-fire', 'otan', 'nato', 'invasion', 'coup d etat', 'coup attempt',
-    'putsch', 'milice*', 'militia*', 'rebelle*', 'rebel*', 'insurrection', 'insurgen*',
+  'politique-monetaire': [
+    'politique monetaire', 'monetary policy', 'taux directeur*', 'policy rate', 'key rate', 'interest rate*',
+    'taux d interet', 'baisse des taux', 'hausse des taux', 'rate cut*', 'rate hike*', 'banque* central*',
+    'central bank*', 'fed', 'fomc', 'bce', 'ecb', 'boe', 'boj', 'bns', 'snb', 'pboc', 'powell', 'lagarde',
+    'bailey', 'ueda', 'schnabel', 'philip lane', 'waller', 'forward guidance', 'assouplissement quantitatif',
+    'quantitative easing', 'quantitative tightening', 'resserrement quantitatif', 'dot plot', 'hawkish', 'dovish',
   ],
-  diplomatie: [
-    'diplomat*', 'negociation*', 'negotiat*', 'sommet', 'summit', 'accord*', 'agreement*',
-    'traite', 'treaty', 'ambassad*', 'embass*', 'ministre des affaires etrangeres',
-    'foreign minister', 'secretary of state', 'pourparlers', 'talks', 'mediation', 'mediat*',
-    'g7', 'g20', 'brics', 'visite officielle', 'state visit', 'rapprochement', 'normalisation',
-    'normalization',
+  inflation: [
+    'inflation', 'inflationniste', 'inflationary', 'desinflation', 'disinflation', 'deflation*', 'ipc', 'cpi',
+    'pce', 'ipch', 'hicp', 'prix a la consommation', 'consumer price*', 'core inflation', 'inflation sous-jacente',
+    'prix a la production', 'producer price*', 'ppi', 'breakeven*', 'point mort d inflation',
   ],
-  'economie-sanctions': [
-    'sanction*', 'embargo', 'tarif*', 'tariff*', 'droits de douane', 'douane*', 'commerce',
-    'trade', 'exportation*', 'exports', 'importations', 'imports', 'pib', 'gdp', 'inflation',
-    'dette', 'debt', 'fmi', 'imf', 'banque mondiale', 'world bank', 'omc', 'wto', 'croissance',
-    'recession', 'monnaie', 'currency', 'dollar', 'yuan', 'investissement*', 'investment*',
-    'chaines d approvisionnement', 'supply chain*', 'semi-conducteur*', 'semiconductor*',
+  croissance: [
+    'croissance', 'growth', 'pib', 'gdp', 'recession*', 'conjoncture', 'activite economique', 'economic activity',
+    'pmi', 'ism', 'ifo', 'zew', 'climat des affaires', 'business climate', 'consommation des menages',
+    'consumer spending', 'consumer confidence', 'confiance des menages', 'productivite', 'productivity',
+    'previsions economiques', 'economic outlook', 'perspectives economiques', 'stagflation', 'soft landing',
+    'atterrissage en douceur', 'ralentissement economique', 'economic slowdown',
   ],
-  'energie-ressources': [
-    'energie', 'energy', 'petrole', 'oil', 'gaz', 'gas', 'gnl', 'lng', 'opep', 'opec',
-    'pipeline', 'gazoduc', 'oleoduc', 'nord stream', 'electricite', 'electricity', 'charbon',
-    'coal', 'uranium', 'lithium', 'terres rares', 'rare earth*', 'mineraux critiques',
-    'critical minerals', 'cobalt', 'cuivre', 'copper', 'ble', 'wheat', 'cereales', 'grain',
+  emploi: [
+    'emploi', 'emplois', 'chomage', 'unemployment', 'jobless', 'payrolls', 'nonfarm', 'marche du travail',
+    'labor market', 'labour market', 'salaire*', 'wage*', 'jolts', 'creations d emplois', 'job creation',
+    'job growth', 'licenciement*', 'layoff*', 'france travail', 'smic', 'minimum wage',
   ],
-  nucleaire: [
-    'nucleaire', 'nuclear', 'atomique', 'atomic', 'aiea', 'iaea', 'enrichissement',
-    'enrichment', 'ogive*', 'warhead*', 'dissuasion', 'deterrence', 'tnp', 'npt', 'new start',
+  'finances-publiques': [
+    'deficit*', 'dette publique', 'public debt', 'government debt', 'dette souveraine', 'sovereign debt',
+    'budget', 'budgetaire*', 'budgetary', 'loi de finances', 'plf', 'plfss', 'finances publiques', 'public finances',
+    'fiscal deficit', 'fiscal policy', 'politique budgetaire', 'agence france tresor', 'shutdown',
+    'plafond de la dette', 'debt ceiling', 'notation souveraine', 'sovereign rating*', 'moody s', 'fitch',
+    'standard & poor s', 'degradation de la note', 'downgrade*', 'austerite', 'austerity', 'regles budgetaires',
+    'fiscal rules', 'pacte de stabilite', 'stability pact',
   ],
-  'tech-cyber-espace': [
-    'cyber*', 'piratage', 'hack*', 'intelligence artificielle', 'artificial intelligence', 'ia',
-    'ai', 'puce*', 'chip', 'chips', 'satellite*', 'spatial', 'space force', 'starlink', 'desinformation',
-    'disinformation', 'ingerence*', 'interference', 'espionnage', 'espionage', 'surveillance',
-    'cable sous-marin', 'undersea cable*', 'subsea cable*', 'quantique', 'quantum',
+  commerce: [
+    'droits de douane', 'tarif*', 'tariff*', 'douane*', 'customs', 'guerre commerciale', 'trade war', 'treve commerciale', 'trade truce', 'tensions commerciales', 'trade tensions',
+    'accord commercial', 'trade deal', 'trade agreement', 'balance commerciale', 'trade balance', 'trade deficit',
+    'deficit commercial', 'exportation*', 'exports', 'importations', 'imports', 'omc', 'wto', 'protectionnis*',
+    'protectionism', 'mercosur', 'section 232', 'section 301', 'ieepa', 'controle* des exportations',
+    'export control*', 'sanction*', 'embargo', 'antidumping', 'anti-dumping', 'surcapacite*', 'overcapacity',
   ],
-  climat: [
-    'climat*', 'climate', 'cop2*', 'cop3*', 'rechauffement', 'warming', 'emissions', 'carbone',
-    'carbon', 'secheresse', 'drought', 'inondation*', 'flood*', 'canicule', 'heatwave',
-    'transition energetique', 'energy transition',
+  'energie-matieres': [
+    'petrole', 'oil', 'brent', 'wti', 'baril', 'barrel*', 'opep', 'opec', 'gaz', 'gas', 'gnl', 'lng', 'ttf',
+    'electricite', 'electricity', 'prix de l energie', 'energy price*', 'energie', 'energy', 'charbon', 'coal',
+    'matieres premieres', 'commodit*', 'cours de l or', 'prix de l or', 'gold', 'silver', 'cuivre', 'copper',
+    'lithium', 'nickel', 'aluminium', 'aluminum', 'minerai de fer', 'iron ore', 'terres rares', 'rare earth*',
+    'metaux critiques', 'critical minerals', 'ble', 'wheat', 'cacao', 'cocoa', 'uranium',
   ],
-  migrations: [
-    'migra*', 'refugie*', 'refugee*', 'asile', 'asylum', 'frontiere*', 'border*', 'exil*',
-    'deplaces', 'deplacees', 'displaced', 'passeur*', 'smuggl*', 'frontex',
+  industrie: [
+    'industrie*', 'industrial', 'industry', 'manufactur*', 'production industrielle', 'industrial production',
+    'usine*', 'factory', 'factories', 'chaine* de valeur', 'value chain*', 'chaine* d approvisionnement',
+    'supply chain*', 'semi-conducteur*', 'semiconductor*', 'puce*', 'chips', 'automobile*', 'automaker*',
+    'carmaker*', 'vehicules electriques', 'electric vehicle*', 'aeronautique', 'aerospace', 'acier', 'steel',
+    'chimie', 'chemical*', 'reindustrialisation', 'reshoring', 'relocalisation*', 'politique industrielle',
+    'industrial policy', 'subvention*', 'subsid*', 'chips act', 'ira',
   ],
-  'politique-interieure': [
-    'election*', 'electoral*', 'scrutin', 'vote', 'votes', 'referendum', 'parlement',
-    'parliament', 'gouvernement', 'government', 'premier ministre', 'prime minister',
-    'opposition', 'manifestation*', 'protest*', 'coalition', 'destitution',
-    'impeachment', 'constitution*', 'corruption', 'populis*', 'extreme droite', 'far right',
+  fiscalite: [
+    'fiscalite', 'impot*', 'tax', 'taxes', 'taxation', 'taxe*', 'tva', 'vat', 'impot sur les societes',
+    'corporate tax', 'impot minimum mondial', 'global minimum tax', 'pilier 2', 'pillar two', 'taxe zucman',
+    'zucman', 'niche* fiscale*', 'tax break*', 'credit d impot', 'tax credit', 'evasion fiscale', 'tax evasion',
+    'optimisation fiscale', 'tax avoidance', 'paradis fiscal', 'tax haven*', 'prelevements obligatoires',
   ],
-  'droit-onu': [
-    'onu', 'un', 'nations unies', 'united nations', 'conseil de securite', 'security council',
-    'cpi', 'icc', 'cij', 'icj', 'cour penale internationale', 'international criminal court',
-    'cour internationale de justice', 'international court of justice', 'droit international',
-    'international law', 'droits de l homme', 'human rights', 'crime* de guerre', 'war crime*',
-    'genocide', 'humanitaire', 'humanitarian',
+  immobilier: [
+    'immobilier', 'real estate', 'property market', 'housing', 'logement*', 'prix des logements', 'house price*',
+    'home price*', 'credit immobilier', 'mortgage*', 'hypothecaire*', 'promoteur* immobilier*', 'property developer*',
+    'immobilier commercial', 'commercial real estate', 'cre', 'reit*', 'fonciere*', 'scpi', 'mises en chantier',
+    'housing starts', 'permis de construire',
   ],
-  terrorisme: [
-    'terroris*', 'jihad*', 'djihad*', 'etat islamique', 'islamic state', 'isis', 'daech', 'daesh',
-    'al-qaida', 'al-qaeda', 'al qaeda', 'attentat*', 'jnim', 'shebab', 'al-shabaab', 'boko haram',
+  actions: [
+    'bourse*', 'stock market*', 'stocks', 'equities', 'equity market*', 'marche* actions', 'actions europeennes',
+    'actions americaines', 'shares', 'cac 40', 'cac40', 'dax', 'ftse', 's&p 500', 'sp500', 'nasdaq', 'dow jones',
+    'nikkei', 'topix', 'hang seng', 'stoxx', 'msci', 'indice boursier', 'stock index', 'capitalisation boursiere',
+    'market cap*', 'valorisation*', 'valuation*', 'rachat* d actions', 'buyback*', 'dividende*', 'dividend*',
+    'krach', 'sell-off', 'selloff', 'correction boursiere', 'volatilite', 'volatility', 'vix', 'bulle', 'bubble',
+    'magnificent seven', 'sept magnifiques',
+  ],
+  'taux-obligations': [
+    'obligation*', 'bond', 'bonds', 'oat', 'oats', 'bund', 'bunds', 'gilt', 'gilts', 'treasuries', 'btp', 'jgb', 'jgbs',
+    'taux a 10 ans', '10-year yield', '10 year yield', 'rendement*', 'yield', 'yields', 'courbe des taux',
+    'yield curve', 'spread*', 'ecart de taux', 'marche obligataire', 'bond market*', 'emission* obligataire*',
+    'bond issu*', 'adjudication*', 'term premium', 'prime de terme', 'investment grade', 'obligations vertes',
+    'green bond*',
+  ],
+  credit: [
+    'credit', 'credits', 'dette privee', 'private credit', 'private debt', 'pret*', 'loan*', 'leveraged loan*',
+    'clo', 'defaut* de paiement', 'default*', 'faillite*', 'bankrupt*', 'chapter 11', 'redressement judiciaire',
+    'insolvab*', 'insolvency', 'restructuration de dette', 'debt restructuring', 'spread* de credit', 'credit spread*',
+    'cds', 'high yield', 'junk bond*', 'agence* de notation', 'rating agenc*', 'refinancement', 'refinancing',
+    'mur de la dette', 'maturity wall', 'conditions de credit', 'lending standards', 'direct lending', 'bdc',
+  ],
+  change: [
+    'taux de change', 'exchange rate*', 'marche des changes', 'forex', 'fx', 'devise*', 'currenc*', 'dollar',
+    'euro-dollar', 'eur/usd', 'yen', 'yuan', 'renminbi', 'livre sterling', 'franc suisse', 'swiss franc',
+    'roupie', 'rupee', 'peso', 'lira', 'livre turque', 'real bresilien', 'rand sud-africain', 'devaluation*',
+    'depreciation', 'appreciation du dollar', 'intervention sur le change', 'currency intervention', 'carry trade',
+    'reserves de change', 'fx reserves', 'dollar index', 'dxy', 'dedollarisation', 'de-dollarization', 'dedollarization',
+  ],
+  banques: [
+    'banque*', 'bank', 'banks', 'banking', 'bancaire*', 'banker*', 'banquier*', 'stabilite financiere',
+    'financial stability', 'risque systemique', 'systemic risk', 'fonds propres', 'capital requirement*',
+    'ratio de solvabilite', 'cet1', 'stress test*', 'test* de resistance', 'liquidite', 'liquidity',
+    'ruee bancaire', 'bank run', 'bnp paribas', 'societe generale', 'credit agricole', 'bpce', 'jpmorgan',
+    'goldman sachs', 'morgan stanley', 'citigroup', 'bank of america', 'hsbc', 'barclays', 'deutsche bank',
+    'santander', 'unicredit', 'ubs', 'shadow banking', 'non-bank*', 'nbfi', 'non bancaire*',
+  ],
+  assurance: [
+    'assurance*', 'assureur*', 'insurance', 'insurer*', 'reassurance', 'reinsurance', 'reassureur*', 'reinsurer*',
+    'solvabilite ii', 'solvency ii', 'eiopa', 'axa', 'allianz', 'generali', 'swiss re', 'munich re', 'scor',
+    'lloyd s', 'catastrophe* naturelle*', 'cat bond*', 'sinistre*', 'assurance vie', 'life insurance',
+  ],
+  'gestion-actifs': [
+    'gestion d actifs', 'asset manag*', 'gerant*', 'fund manager*', 'fonds', 'fund', 'funds', 'etf', 'etfs',
+    'private equity', 'capital-investissement', 'capital investissement', 'lbo', 'buyout*', 'venture capital',
+    'capital-risque', 'levee* de fonds', 'fundraising', 'fonds souverain*', 'sovereign wealth fund*',
+    'fonds de pension', 'pension fund*', 'hedge fund*', 'fonds speculatif*', 'blackrock', 'vanguard',
+    'blackstone', 'kkr', 'apollo', 'carlyle', 'ardian', 'eurazeo', 'tikehau', 'amundi', 'encours', 'aum',
+    'assets under management', 'decollecte', 'outflow*', 'inflow*', 'private markets', 'marches prives',
+  ],
+  'fusions-ipo': [
+    'fusion*', 'merger*', 'acquisition*', 'rachat*', 'takeover*', 'opa', 'ope', 'offre publique', 'tender offer',
+    'm&a', 'introduction* en bourse', 'ipo', 'ipos', 'cotation', 'listing', 'spac*', 'cession*', 'divestiture',
+    'spin-off', 'scission', 'offre hostile', 'hostile bid', 'prise de participation',
+  ],
+  resultats: [
+    'resultats annuels', 'resultats trimestriels', 'resultats semestriels', 'resultats du trimestre',
+    'quarterly results', 'annual results', 'earnings', 'benefice*', 'profit*', 'chiffre d affaires', 'revenue*',
+    'perte nette', 'net loss', 'marge*', 'margin*', 'trimestre', 'trimestriel*', 'quarter', 'quarterly', 'q1', 'q2',
+    'q3', 'q4', 'semestriel*', 'guidance', 'avertissement sur resultats', 'profit warning', 'eps', 'bpa',
+  ],
+  regulation: [
+    'regulat*', 'reglementation', 'regulateur*', 'superviseur*', 'supervisor*', 'supervision', 'prudentiel*',
+    'prudential', 'amf', 'esma', 'eba', 'eiopa', 'acpr', 'sec', 'cftc', 'fca', 'pra', 'finma', 'bafin', 'fsb',
+    'comite de bale', 'basel committee', 'bale iii', 'basel iii', 'basel endgame', 'mifid', 'mica', 'dora', 'emir',
+    'sfdr', 'csrd', 'amende*', 'fined', 'enforcement', 'conformite', 'compliance', 'blanchiment', 'money laundering',
+    'aml', 'lcb-ft', 'antitrust', 'autorite de la concurrence', 'competition authority', 'union des marches de capitaux',
+    'capital markets union', 'union de l epargne', 'savings and investment union',
+  ],
+  'crypto-mnbc': [
+    'crypto*', 'bitcoin*', 'ethereum', 'stablecoin*', 'tether', 'usdc', 'blockchain', 'tokenisation', 'tokenization',
+    'defi', 'euro numerique', 'digital euro', 'mnbc', 'cbdc*', 'monnaie numerique de banque centrale',
+    'central bank digital currenc*', 'e-cny', 'genius act', 'mica', 'coinbase', 'binance',
   ],
 };
 
@@ -186,18 +233,27 @@ const REGEX_THEMES = Object.entries(MOTS_THEMES).map(
 );
 
 /**
- * Les sigles courts et ambigus (UE, UN, IA, US…) ne sont fiables qu'en
- * majuscules dans le texte d'origine : « un » est d'abord un article.
+ * Sigles courts et ambigus : fiables seulement en majuscules dans le texte d'origine
+ * (« mes » est un possessif, « sec » un adjectif, « us » un pronom anglais).
  */
-const SIGLES_SENSIBLES = new Set(['ue', 'eu', 'un', 'ia', 'ai', 'us', 'uk', 'usa', 'u.s', 'rdc', 'drc', 'cpi', 'cij']);
+const SIGLES_SENSIBLES = new Set([
+  'ue', 'eu', 'us', 'uk', 'usa', 'u.s', 'mes', 'esm', 'bis', 'bri', 'sec', 'cpi', 'ppi', 'pce', 'ipc',
+  'bns', 'snb', 'fca', 'pra', 'oat', 'ira', 'cre', 'ope', 'opa', 'ipo', 'fx', 'eps', 'bpa', 'cds', 'clo', 'mica',
+  'dora', 'emir', 'aml', 'bdc', 'ism', 'pmi', 'ttf', 'etf', 'aum', 'rbi', 'rmb', 'vix', 'dxy', 'plf', 'bce', 'ecb',
+  'eba', 'amf', 'fsb', 'kkr', 'q1', 'q2', 'q3', 'q4', 'jgb', 'btp', 'wti', 'lng', 'gnl', 'lbo', 'ubs', 'axa', 'defi',
+]);
+
+/** Noms propres ambigus : fiables seulement avec une majuscule initiale (« Fed », « Ifo », « Bund »). */
+const NOMS_SENSIBLES = new Set(['fed', 'boe', 'boj', 'ifo', 'bund', 'bunds', 'apollo', 'vanguard', 'tether', 'fitch', 'ueda', 'bailey', 'reeves', 'waller']);
 
 function nettoyerFauxPositifs(texteOriginal: string, texteReplie: string): string {
   // Remplace par des espaces les sigles en minuscules du texte d'origine,
   // pour qu'ils ne déclenchent rien. Les longueurs restent identiques.
-  return texteReplie.replace(/[a-z.]+/g, (mot, index: number) => {
-    if (!SIGLES_SENSIBLES.has(mot)) return mot;
+  return texteReplie.replace(/[a-z0-9.]+/g, (mot, index: number) => {
     const original = texteOriginal.slice(index, index + mot.length);
-    return original === original.toUpperCase() ? mot : ' '.repeat(mot.length);
+    if (SIGLES_SENSIBLES.has(mot)) return original === original.toUpperCase() ? mot : ' '.repeat(mot.length);
+    if (NOMS_SENSIBLES.has(mot)) return /^[A-Z]/.test(original) ? mot : ' '.repeat(mot.length);
+    return mot;
   });
 }
 

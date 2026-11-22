@@ -110,7 +110,7 @@ export const exigerSession: MiddlewareHandler<Contexte> = async (c, suite) => {
  * Chemins sans le préfixe /api.
  */
 const PERMIS_VISITEUR: [string, RegExp][] = [
-  ['GET', /^\/(articles|articles\/par-ids|jalons\/comptes|hebdo|risques|sources|etat|briefings|briefings\/[^/]+)$/],
+  ['GET', /^\/(articles|articles\/par-ids|jalons\/comptes|hebdo|sources|etat|briefings|briefings\/[^/]+)$/],
   ['GET', /^\/sujets\/[^/]+(\/precedents)?$/],
   ['GET', /^\/fronts\/[^/]+\/(jalons|page)$/],
   ['POST', /^\/(catalogue\/comptes|traductions|hebdo)$/],

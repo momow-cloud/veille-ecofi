@@ -1,5 +1,5 @@
 /**
- * Catalogue de cibles : des sujets prêts à viser (pays, géoéconomie, énergie, climat…).
+ * Catalogue de cibles : des sujets prêts à viser (banques centrales, institutions, pays, secteurs, opérations…).
  *
  * Sans dépendance : le front l'importe via « @ecofi/shared/catalogue ».
  *
@@ -15,14 +15,12 @@ import { replierAccents } from './texte.ts';
 
 export const FAMILLES = [
   { id: 'fronts', libelle: 'Grands dossiers en cours' },
-  { id: 'regions', libelle: 'Régions' },
+  { id: 'regions', libelle: 'Zones' },
+  { id: 'banques-centrales', libelle: 'Banques centrales' },
+  { id: 'institutions', libelle: 'Institutions & régulateurs' },
   { id: 'pays', libelle: 'Pays' },
-  { id: 'organisations', libelle: 'Organisations' },
-  { id: 'geoeconomie', libelle: 'Géoéconomie' },
-  { id: 'energie', libelle: 'Énergie & ressources' },
-  { id: 'ecologie', libelle: 'Écologie & climat' },
-  { id: 'securite', libelle: 'Sécurité & puissance' },
-  { id: 'tech', libelle: 'Tech & normes' },
+  { id: 'secteurs', libelle: 'Secteurs' },
+  { id: 'operations', libelle: 'Opérations & événements de crédit' },
   { id: 'themes', libelle: 'Thèmes du classement' },
   { id: 'perso', libelle: 'Mes cibles' },
 ] as const;
@@ -34,124 +32,84 @@ export interface Cible {
   libelle: string;
   /** Au moins un de ces mots-clés (titre + extrait). */
   mots?: string[];
-  /** Ou une région / un thème du classement. */
+  /** Ou une zone / un thème du classement. */
   region?: string;
   theme?: string;
-  /** Grands dossiers : depuis quand l'affaire dure (affiché tel quel, ex. « février 2022 »). */
+  /** Grands dossiers : depuis quand le dossier dure (affiché tel quel, ex. « juillet 2022 »). */
   depuis?: string;
 }
 
 const m = (famille: Famille, id: string, libelle: string, mots: string[]): Cible => ({ id, famille, libelle, mots });
 
 /**
- * Grands dossiers en cours : les guerres et rivalités structurantes qui durent.
- * Mots-clés précis (lieux, acteurs), pas de termes génériques seuls. À tenir à jour à la main.
+ * Grands dossiers en cours : les cycles et les crises qui structurent l'économie et la finance.
+ * Mots-clés précis (institutions, instruments, acteurs), pas de termes génériques seuls.
+ * Liste proposée par Claude le 22/11/2026, à tenir à jour à la main.
  */
 const f = (id: string, libelle: string, depuis: string, mots: string[]): Cible => ({ id, famille: 'fronts', libelle, depuis, mots });
 
 export const FRONTS: Cible[] = [
-  f('f-ukraine', 'Guerre en Ukraine', 'février 2022', ['ukrain', 'kyiv', 'kiev', 'zelensk', 'donbas', 'zaporij', 'zaporizh']),
-  f('f-gaza', 'Gaza et Proche-Orient', 'octobre 2023', ['gaza', 'hamas', 'cisjordanie', 'west bank', 'hezbollah', 'netanyahou', 'netanyahu']),
-  f('f-iran', 'Iran : nucléaire, Golfe, Houthis', '2018', ['"iran"', 'iranien', 'iranian', 'teheran', 'tehran', 'ormuz', 'hormuz', 'houthi']),
-  f('f-chine-usa', 'Chine – États-Unis : commerce et technologies', '2018', ['semi-conducteur', 'semiconductor', 'chipmaker', 'export control', 'controle des exportations', 'terres rares', 'rare earth', 'guerre commerciale', 'trade war']),
-  f('f-taiwan', 'Taïwan et mer de Chine', '2022', ['taiwan', 'taipei', 'mer de chine', 'south china sea', 'spratly', 'scarborough']),
-  f('f-russie-otan', 'Russie – OTAN : réarmement, guerre hybride', '2022', ['otan', '"nato"', 'rearmement', 'rearmament', 'flotte fantome', 'shadow fleet', 'guerre hybride', 'hybrid warfare']),
-  f('f-soudan', 'Guerre au Soudan', 'avril 2023', ['soudan', 'sudan', 'darfour', 'darfur', 'fasher', 'forces de soutien rapide', 'rapid support forces']),
-  f('f-rdc', 'Est de la RDC : M23 et Rwanda', '2021', ['"rdc"', '"drc"', 'kivu', 'goma', '"m23"', 'kinshasa']),
-  f('f-sahel', 'Sahel : juntes et djihadisme', '2012', ['sahel', '"mali"', 'malien', 'burkina', '"niger"', 'bamako', 'ouagadougou', 'niamey', 'africa corps']),
-  f('f-coree-nord', 'Corée du Nord : missiles et nucléaire', '2006', ['coree du nord', 'north korea', 'nord-coreen', 'north korean', 'pyongyang', 'kim jong']),
-  f('f-birmanie', 'Birmanie : guerre civile', 'février 2021', ['birmanie', 'myanmar', 'junte birmane', 'naypyidaw']),
+  f('f-taux', 'Cycle de taux de la Fed et de la BCE', 'juillet 2022', ['taux directeur', 'taux directeurs', 'policy rate', 'baisse des taux', 'hausse des taux', 'rate cut', 'rate cuts', 'rate hike', '"fomc"', 'conseil des gouverneurs', 'governing council']),
+  f('f-dette-france', 'Dette et budget de la France', 'juin 2024', ['dette francaise', 'dette de la france', 'french debt', 'deficit public', 'deficit de la france', 'french deficit', 'french budget', 'budget de la france', 'loi de finances', '"plf"', '"oat"', 'note de la france', 'france s credit rating', 'agence france tresor']),
+  f('f-tarifs', 'Droits de douane américains', 'février 2025', ['droits de douane', 'tariff', 'guerre commerciale', 'trade war', 'section 232', '"ieepa"', 'trade deal', 'accord commercial']),
+  f('f-chine', 'Chine : déflation, immobilier, surcapacités', 'août 2021', ['economie chinoise', 'chinese economy', 'china s economy', 'immobilier chinois', 'china property', 'evergrande', 'country garden', 'deflation en chine', 'china deflation', 'surcapacite', 'overcapacity', '"pboc"', 'banque populaire de chine']),
+  f('f-credit-prive', 'Crédit privé et finance non bancaire', 'mars 2023', ['private credit', 'credit prive', 'dette privee', 'private debt', 'direct lending', 'shadow banking', 'non-bank', '"nbfi"', 'leveraged loan', 'pret a effet de levier', 'finance non bancaire']),
+  f('f-ia', 'IA : investissements et valorisations', 'novembre 2022', ['intelligence artificielle', 'artificial intelligence', 'data center', 'centre de donnees', 'centres de donnees', 'nvidia', 'openai', 'hyperscaler', 'bulle de l ia', 'ai bubble', 'ai spending', 'ai capex']),
+  f('f-japon', 'Japon : sortie des taux bas', 'mars 2024', ['"boj"', 'bank of japan', 'banque du japon', '"ueda"', '"jgb"', '"jgbs"', '"yen"', 'carry trade']),
+  f('f-energie', 'Pétrole et gaz', 'février 2022', ['petrole', '"oil"', '"brent"', '"wti"', '"opep"', '"opec"', '"gnl"', '"lng"', 'prix du gaz', 'gas price', 'gas prices', '"ttf"']),
+  f('f-fed', 'Indépendance de la Fed', 'janvier 2025', ['independance de la fed', 'fed independence', 'federal reserve', 'reserve federale', 'fed chair', 'president de la fed', 'powell', 'gouverneur de la fed', 'fed governor']),
 ];
 
 export const CATALOGUE: Cible[] = [
   ...FRONTS,
   ...REGIONS.map((r) => ({ id: `r-${r}`, famille: 'regions' as const, libelle: LIBELLES_REGIONS[r], region: r })),
 
-  m('pays', 'etats-unis', 'États-Unis', ['etats-unis', 'americain', 'washington', 'maison blanche', 'white house', 'trump', 'pentagon', 'pentagone', 'united states']),
-  m('pays', 'chine', 'Chine', ['chine', 'chinois', 'china', 'chinese', 'pekin', 'beijing', 'xi jinping']),
-  m('pays', 'russie', 'Russie', ['russie', 'russe', 'russia', 'russian', 'kremlin', 'poutine', 'putin', 'moscou', 'moscow']),
-  m('pays', 'ukraine', 'Ukraine', ['ukrain', 'kyiv', 'kiev', 'zelensky']),
-  m('pays', 'israel', 'Israël & Palestine', ['israel', 'gaza', 'cisjordanie', 'west bank', 'palestin', 'hamas', 'netanyahou', 'netanyahu']),
-  m('pays', 'iran', 'Iran', ['"iran"', 'iranien', 'iranian', 'teheran', 'tehran', 'khamenei']),
-  m('pays', 'turquie', 'Turquie', ['turquie', 'turkey', 'turkiye', 'turc', 'turque', 'turkish', 'erdogan', 'ankara']),
-  m('pays', 'golfe', 'Monarchies du Golfe', ['arabie saoudite', 'saudi', 'riyad', 'riyadh', 'emirats', 'emirati', '"uae"', 'qatar', 'doha', 'koweit', 'kuwait', 'oman', 'bahrein', 'bahrain']),
-  m('pays', 'egypte', 'Égypte', ['egypte', 'egypt', 'le caire', 'cairo', '"sissi"', '"sisi"']),
-  m('pays', 'maghreb', 'Algérie & Maroc', ['algerie', 'algeria', 'algerien', 'maroc', 'morocc', 'marocain', 'sahara occidental', 'western sahara', 'tebboune']),
-  m('pays', 'inde', 'Inde', ['"inde"', '"india"', 'indien', 'indian', 'new delhi', 'modi']),
-  m('pays', 'pakistan', 'Pakistan & Afghanistan', ['pakistan', 'islamabad', 'afghanistan', 'afghan', 'taliban', 'kaboul', 'kabul']),
-  m('pays', 'japon', 'Japon', ['japon', 'japan', 'japonais', 'japanese', 'tokyo']),
-  m('pays', 'corees', 'Corées', ['coree', 'korea', 'coreen', 'korean', 'seoul', 'pyongyang', 'kim jong']),
-  m('pays', 'taiwan', 'Taïwan', ['taiwan', 'taipei', 'lai ching-te', 'detroit de taiwan', 'taiwan strait']),
-  m('pays', 'asean', 'Asie du Sud-Est', ['vietnam', 'philippin', 'indonesi', 'malaisie', 'malaysia', 'singapour', 'singapore', 'thailand', 'thailande', 'birmanie', 'myanmar', 'cambodge', 'cambodia']),
-  m('pays', 'australie', 'Australie & Pacifique', ['australi', 'canberra', 'nouvelle-zelande', 'new zealand', 'pacifique sud', 'south pacific', 'nouvelle-caledonie', 'new caledonia', 'aukus']),
-  m('pays', 'bresil', 'Brésil', ['bresil', 'brazil', 'bresilien', 'brazilian', 'lula', 'brasilia']),
-  m('pays', 'mexique', 'Mexique', ['mexique', 'mexico', 'mexicain', 'mexican', 'sheinbaum']),
-  m('pays', 'venezuela', 'Venezuela & Caraïbes', ['venezuela', 'maduro', 'caracas', 'cuba', 'cubain', 'cuban', 'haiti', 'haitien', 'haitian']),
-  m('pays', 'argentine', 'Argentine & Cône Sud', ['argentin', 'milei', 'buenos aires', '"chili"', '"chile"', 'paraguay', 'uruguay']),
-  m('pays', 'sahel', 'Sahel', ['sahel', '"mali"', 'malien', 'burkina', '"niger"', 'nigerien', 'tchad', '"chad"', 'africa corps', 'wagner', '"aes"']),
-  m('pays', 'rdc', 'RDC & Grands Lacs', ['"rdc"', '"drc"', 'congo', 'kinshasa', 'rwanda', 'm23', 'burundi', 'ouganda', 'uganda', 'goma']),
-  m('pays', 'corne', 'Corne de l’Afrique & Soudan', ['soudan', 'sudan', 'ethiopie', 'ethiopia', 'somalie', 'somalia', 'erythree', 'eritrea', 'djibouti', 'khartoum']),
-  m('pays', 'nigeria', 'Nigeria & Afrique de l’Ouest', ['nigeria', 'abuja', 'senegal', 'cote d ivoire', 'ivory coast', 'ghana', 'cedeao', 'ecowas']),
-  m('pays', 'afrique-sud', 'Afrique du Sud', ['afrique du sud', 'south africa', 'pretoria', 'ramaphosa', 'johannesburg']),
-  m('pays', 'france', 'France', ['france', 'francais', 'french', 'macron', 'elysee', 'quai d orsay']),
-  m('pays', 'allemagne', 'Allemagne', ['allemagne', 'allemand', 'germany', 'german', 'berlin', 'merz', 'bundeswehr']),
-  m('pays', 'royaume-uni', 'Royaume-Uni', ['royaume-uni', '"uk"', 'britanni', 'british', 'londres', 'london', 'starmer', 'brexit']),
-  m('pays', 'europe-centrale', 'Europe centrale & Balkans', ['pologne', 'poland', 'polish', 'hongrie', 'hungar', 'orban', 'slovaquie', 'slovakia', 'tchequie', 'czech', 'serbie', 'serbia', 'kosovo', 'bosnie', 'bosnia', 'balkans', 'roumanie', 'romania', 'moldavie', 'moldova']),
-  m('pays', 'caucase', 'Caucase & Asie centrale', ['georgie', 'georgia', 'armenie', 'armenia', 'azerbaidjan', 'azerbaijan', 'caucase', 'caucasus', 'kazakhstan', 'ouzbekistan', 'uzbekistan', 'asie centrale', 'central asia']),
+  m('banques-centrales', 'bce', 'BCE', ['"bce"', '"ecb"', 'banque centrale europeenne', 'european central bank', 'lagarde', 'schnabel', 'philip lane']),
+  m('banques-centrales', 'fed', 'Réserve fédérale', ['"fed"', 'federal reserve', 'reserve federale', '"fomc"', 'powell']),
+  m('banques-centrales', 'boe', 'Banque d’Angleterre', ['bank of england', 'banque d angleterre', '"boe"', 'andrew bailey']),
+  m('banques-centrales', 'boj', 'Banque du Japon', ['bank of japan', 'banque du japon', '"boj"', '"ueda"']),
+  m('banques-centrales', 'bns', 'Banque nationale suisse', ['banque nationale suisse', 'swiss national bank', '"bns"', '"snb"']),
+  m('banques-centrales', 'pboc', 'Banque populaire de Chine', ['banque populaire de chine', 'people s bank of china', '"pboc"']),
+  m('banques-centrales', 'bdf', 'Banque de France', ['banque de france', 'bank of france', 'villeroy']),
 
-  m('organisations', 'ue', 'Union européenne', ['union europeenne', 'european union', 'commission europeenne', 'european commission', 'bruxelles', 'brussels', 'von der leyen', 'parlement europeen', 'european parliament', '"ue"', ]),
-  m('organisations', 'otan', 'OTAN', ['otan', 'nato', 'rutte', 'alliance atlantique', 'atlantic alliance']),
-  m('organisations', 'onu', 'ONU & Conseil de sécurité', ['"onu"', 'nations unies', 'united nations', 'conseil de securite', 'security council', 'guterres']),
-  m('organisations', 'brics', 'BRICS & Sud global', ['brics', 'sud global', 'global south', 'organisation de cooperation de shanghai', 'shanghai cooperation', '"ocs"', '"sco"']),
-  m('organisations', 'g7', 'G7 & G20', ['"g7"', '"g20"']),
-  m('organisations', 'opep', 'OPEP+', ['opep', 'opec']),
-  m('organisations', 'fmi', 'FMI & Banque mondiale', ['"fmi"', '"imf"', 'fonds monetaire', 'monetary fund', 'banque mondiale', 'world bank']),
-  m('organisations', 'omc', 'OMC', ['"omc"', '"wto"', 'organisation mondiale du commerce', 'world trade organization']),
-  m('organisations', 'ua', 'Union africaine', ['union africaine', 'african union']),
-  m('organisations', 'cpi', 'CPI & justice internationale', ['cour penale internationale', 'international criminal court', '"cpi"', '"icc"', 'cour internationale de justice', 'international court of justice', '"cij"', '"icj"']),
+  m('institutions', 'fmi', 'FMI', ['"fmi"', '"imf"', 'fonds monetaire international', 'international monetary fund', 'georgieva']),
+  m('institutions', 'ocde', 'OCDE', ['"ocde"', '"oecd"']),
+  m('institutions', 'bri', 'BRI & Comité de Bâle', ['"bri"', 'bank for international settlements', 'banque des reglements internationaux', 'comite de bale', 'basel committee', 'bale iii', 'basel iii']),
+  m('institutions', 'fsb', 'Conseil de stabilité financière', ['"fsb"', 'financial stability board', 'conseil de stabilite financiere']),
+  m('institutions', 'banque-mondiale', 'Banque mondiale', ['banque mondiale', 'world bank']),
+  m('institutions', 'regulateurs-ue', 'Régulateurs européens (ESMA, EBA, EIOPA)', ['"esma"', '"eba"', '"eiopa"', 'autorite bancaire europeenne', 'european banking authority']),
+  m('institutions', 'regulateurs-fr', 'AMF & ACPR', ['"amf"', 'autorite des marches financiers', '"acpr"', 'autorite de controle prudentiel']),
+  m('institutions', 'sec', 'SEC & CFTC', ['"sec"', 'securities and exchange commission', '"cftc"']),
+  m('institutions', 'statistiques', 'INSEE & Eurostat', ['"insee"', 'eurostat']),
 
-  m('geoeconomie', 'commerce', 'Commerce & droits de douane', ['droits de douane', 'tarif', 'tariff', 'guerre commerciale', 'trade war', 'accord commercial', 'trade deal', 'trade agreement', 'libre-echange', 'free trade', 'protectionnis', 'mercosur', 'exportation', 'export', 'importation']),
-  m('geoeconomie', 'sanctions', 'Sanctions & contrôle des exports', ['sanction', 'embargo', 'gel des avoirs', 'asset freeze', 'controle des exportations', 'export control', 'liste noire', 'blacklist', 'entity list', 'ofac']),
-  m('geoeconomie', 'monnaies', 'Monnaies & dollar', ['dollar', 'dedollaris', 'de-dollar', '"yuan"', 'renminbi', '"euro"', '"yen"', 'devise', 'currency', 'taux de change', 'exchange rate', 'monnaie numerique', 'digital currency', 'swift']),
-  m('geoeconomie', 'dette', 'Dette & finance', ['dette', 'debt', 'obligations souveraines', 'sovereign bond', 'defaut de paiement', '"default"', 'restructuration', 'bond market', 'marche obligataire', 'agence de notation', 'credit rating']),
-  m('geoeconomie', 'banques-centrales', 'Banques centrales & inflation', ['banque centrale', 'central bank', 'reserve federale', 'federal reserve', '"fed"', '"bce"', '"ecb"', 'taux directeur', 'interest rate', 'inflation']),
-  m('geoeconomie', 'semi-conducteurs', 'Semi-conducteurs', ['semi-conducteur', 'semiconductor', 'semiconducteur', '"puce"', '"puces"', '"chip"', '"chips"', 'nvidia', 'tsmc', 'asml', 'samsung electronics', 'fonderie']),
-  m('geoeconomie', 'minerais', 'Terres rares & minerais critiques', ['terres rares', 'rare earth', 'minerais critiques', 'critical minerals', 'lithium', 'cobalt', 'nickel', 'cuivre', 'copper', 'graphite', 'gallium', 'germanium', 'uranium', 'mines', 'mining']),
-  m('geoeconomie', 'chaines', 'Chaînes d’approvisionnement', ['chaine d approvisionnement', 'chaines d approvisionnement', 'supply chain', 'relocalisation', 'reshoring', 'friend-shoring', 'friendshoring', 'derisking', 'de-risking', 'decouplage', 'decoupling', 'penurie', 'shortage']),
-  m('geoeconomie', 'maritime', 'Routes maritimes & détroits', ['detroit', 'strait', 'canal de suez', 'suez canal', 'canal de panama', 'panama canal', 'ormuz', 'hormuz', 'bab el-mandeb', 'mer rouge', 'red sea', 'malacca', 'fret maritime', 'shipping', 'porte-conteneurs', 'container ship', 'flotte fantome', 'shadow fleet']),
-  m('geoeconomie', 'investissements', 'Investissements & routes de la soie', ['investissement', 'investment', 'routes de la soie', 'belt and road', 'nouvelles routes', 'fonds souverain', 'sovereign wealth', 'rachat', 'acquisition', 'filtrage des investissements', 'investment screening', 'cfius']),
-  m('geoeconomie', 'politique-industrielle', 'Politique industrielle & subventions', ['politique industrielle', 'industrial policy', 'subvention', 'subsid', 'aides d etat', 'state aid', 'chips act', 'inflation reduction act', 'souverainete economique', 'economic security', 'securite economique']),
-  m('geoeconomie', 'croissance', 'Croissance & conjoncture', ['croissance', 'economic growth', '"pib"', '"gdp"', 'recession', 'conjoncture', 'chomage', 'unemployment', 'marches financiers', 'stock market', 'bourse']),
-  m('geoeconomie', 'aide', 'Aide au développement', ['aide au developpement', 'development aid', 'aide publique', 'foreign aid', 'usaid', 'aide humanitaire', 'humanitarian aid', 'bailleur', 'donor']),
+  m('pays', 'italie', 'Italie', ['italie', 'italy', 'italien', 'italian', '"btp"', 'meloni']),
+  m('pays', 'espagne', 'Espagne', ['espagne', 'spain', 'espagnol', 'spanish']),
+  m('pays', 'inde', 'Inde', ['"inde"', '"india"', 'indien', 'indian', 'reserve bank of india', '"rbi"', 'roupie', 'rupee']),
+  m('pays', 'bresil', 'Brésil', ['bresil', 'brazil', 'bresilien', 'brazilian', 'lula', 'real bresilien']),
+  m('pays', 'turquie', 'Turquie', ['turquie', 'turkey', 'turkiye', 'turkish', 'livre turque', '"lira"']),
+  m('pays', 'golfe', 'Monarchies du Golfe', ['arabie saoudite', 'saudi', 'emirats', 'emirati', '"uae"', 'qatar', 'koweit', 'kuwait', 'fonds souverain', 'sovereign wealth fund']),
+  m('pays', 'argentine', 'Argentine', ['argentin', 'milei', 'buenos aires']),
+  m('pays', 'asie-tech', 'Corée du Sud & Taïwan', ['coree du sud', 'south korea', 'taiwan', 'tsmc', 'samsung']),
+  m('pays', 'russie', 'Russie : économie et sanctions', ['russie', 'russia', 'russian economy', 'economie russe', 'sanctions contre la russie', 'avoirs russes', 'russian assets']),
+  m('pays', 'amerique-nord', 'Canada & Mexique', ['canada', 'canadian', 'canadien', 'mexique', 'mexico', 'mexican', 'mexicain', 'usmca', 'aceum']),
 
-  m('energie', 'petrole', 'Pétrole', ['petrole', '"oil"', 'brent', 'baril', 'barrel', 'crude', '"brut"', 'raffinerie', 'refinery', 'oleoduc', 'pipeline']),
-  m('energie', 'gaz', 'Gaz & GNL', ['"gaz"', '"gas"', '"gnl"', '"lng"', 'gazoduc', 'gazprom', 'gaz naturel', 'natural gas']),
-  m('energie', 'nucleaire-civil', 'Nucléaire civil', ['centrale nucleaire', 'nuclear plant', 'nuclear power', 'reacteur', 'reactor', '"edf"', 'rosatom', 'aiea', 'iaea', '"smr"', 'enrichissement', 'enrichment']),
-  m('energie', 'renouvelables', 'Renouvelables & électricité', ['renouvelable', 'renewable', 'solaire', 'solar', 'eolien', 'wind power', 'wind farm', 'hydrogene', 'hydrogen', 'reseau electrique', 'power grid', 'electricite', 'electricity', 'batterie', 'battery']),
-  m('energie', 'eau', 'Eau', ['ressources en eau', 'water', 'barrage', '"dam"', 'fleuve', 'secheresse', 'drought', '"nil"', '"nile"', 'mekong', '"indus"', 'stress hydrique', 'water stress']),
-  m('energie', 'alimentation', 'Alimentation & agriculture', ['"ble"', 'wheat', 'cereale', 'grain', 'engrais', 'fertili', 'securite alimentaire', 'food security', 'famine', 'faim', 'hunger', 'agricult', '"riz"', '"rice"', 'soja', '"soybean"']),
-  m('energie', 'peche-mers', 'Pêche & fonds marins', ['peche', 'fishing', 'fisheries', 'fonds marins', 'seabed', 'deep sea', 'grands fonds', 'zone economique exclusive', 'exclusive economic zone', '"zee"']),
+  m('secteurs', 'banques-fr', 'Banques françaises', ['bnp paribas', 'societe generale', 'credit agricole', '"bpce"', 'credit mutuel', 'la banque postale']),
+  m('secteurs', 'banques-us', 'Grandes banques américaines', ['jpmorgan', 'goldman sachs', 'morgan stanley', 'citigroup', 'bank of america', 'wells fargo']),
+  m('secteurs', 'majors', 'Majors pétrolières', ['totalenergies', 'exxon', 'chevron', 'shell', '"bp"', 'aramco']),
+  m('secteurs', 'luxe', 'Luxe', ['luxe', 'luxury', '"lvmh"', 'hermes', 'kering', 'chanel', 'richemont']),
+  m('secteurs', 'automobile', 'Automobile', ['automobile', 'automaker', 'carmaker', 'stellantis', 'renault', 'volkswagen', 'tesla', '"byd"', 'toyota']),
+  m('secteurs', 'semi', 'Semi-conducteurs', ['semi-conducteur', 'semiconductor', 'chipmaker', 'nvidia', 'tsmc', 'asml', 'intel']),
+  m('secteurs', 'big-tech', 'Grandes technologiques américaines', ['microsoft', '"apple"', 'alphabet', 'google', '"amazon"', '"meta"', 'nvidia', 'magnificent seven', 'sept magnifiques']),
+  m('secteurs', 'defense', 'Industrie de défense', ['industrie de defense', 'defense industry', 'rheinmetall', 'thales', 'dassault', 'safran', 'lockheed', 'rearmement', 'rearmament']),
+  m('secteurs', 'assureurs', 'Assureurs', ['"axa"', 'allianz', 'generali', 'swiss re', 'munich re', '"scor"']),
 
-  m('ecologie', 'cop', 'Négociations climat (COP)', ['"cop30"', '"cop31"', '"cop"', 'ccnucc', 'unfccc', 'accord de paris', 'paris agreement', 'negociations climatiques', 'climate talks', 'finance climat', 'climate finance']),
-  m('ecologie', 'transition', 'Transition & décarbonation', ['transition energetique', 'energy transition', 'decarbon', 'neutralite carbone', 'net zero', 'net-zero', 'marche carbone', 'carbon market', 'taxe carbone', 'carbon tax', 'mecanisme d ajustement carbone', 'cbam', 'emissions']),
-  m('ecologie', 'rechauffement', 'Réchauffement & catastrophes', ['rechauffement', 'global warming', 'climate change', 'changement climatique', 'canicule', 'heatwave', 'inondation', 'flood', 'cyclone', 'ouragan', 'hurricane', 'typhon', 'typhoon', 'incendie', 'wildfire', 'catastrophe naturelle']),
-  m('ecologie', 'biodiversite', 'Biodiversité & forêts', ['biodiversite', 'biodiversity', 'deforestation', 'foret', 'forest', 'amazonie', 'amazon rainforest', 'oceans', 'pollution', 'plastique', 'plastic']),
-  m('ecologie', 'arctique', 'Arctique & pôles', ['arctique', 'arctic', 'groenland', 'greenland', 'antarctique', 'antarctica', 'route du nord', 'northern sea route', 'banquise', 'sea ice']),
-  m('ecologie', 'climat-securite', 'Climat & sécurité', ['refugies climatiques', 'climate refugees', 'migrations climatiques', 'climate migration', 'climat et securite', 'climate security']),
-
-  m('securite', 'defense', 'Défense & armement', ['defense', 'armee', 'military', 'militaire', 'armement', 'arms', 'weapons', 'budget de defense', 'defense spending', 'industrie de defense', 'defence industry', 'missile', 'drone', '"tank"', '"tanks"', 'munitions']),
-  m('securite', 'nucleaire-militaire', 'Nucléaire militaire & prolifération', ['arme nucleaire', 'nuclear weapon', 'dissuasion', 'deterrence', 'proliferation', 'tnp', '"npt"', 'ogive', 'warhead', 'essai nucleaire', 'nuclear test', 'new start']),
-  m('securite', 'cyber', 'Cyber & guerre informationnelle', ['cyber', 'piratage', 'hack', 'rancongiciel', 'ransomware', 'desinformation', 'disinformation', 'ingerence', 'interference', 'propagande', 'propaganda', 'influence']),
-  m('securite', 'espace', 'Espace', ['spatial', 'space', 'satellite', 'starlink', 'orbite', 'orbit', 'lanceur', 'launcher', 'nasa', '"esa"', 'spacex']),
-  m('securite', 'renseignement', 'Renseignement', ['renseignement', 'intelligence', 'espion', 'spy', 'espionnage', '"cia"', 'mossad', '"dgse"', '"fsb"', '"mi6"']),
-  m('securite', 'terrorisme', 'Terrorisme & djihadisme', ['terroris', 'djihad', 'jihad', 'etat islamique', 'islamic state', 'daech', '"isis"', 'al-qaida', 'al qaeda', 'attentat', 'jnim']),
-  m('securite', 'migrations', 'Migrations & frontières', ['migrant', 'migration', 'refugie', 'refugee', 'asile', 'asylum', 'frontiere', 'border', 'expulsion', 'deportation']),
-  m('securite', 'paix', 'Cessez-le-feu & négociations de paix', ['cessez-le-feu', 'ceasefire', 'cease-fire', 'treve', 'truce', 'negociations de paix', 'peace talks', 'accord de paix', 'peace deal', 'mediation']),
-
-  m('tech', 'ia', 'Intelligence artificielle', ['intelligence artificielle', 'artificial intelligence', '"ia"', 'openai', 'anthropic', 'deepseek', 'data center', 'centre de donnees']),
-  m('tech', 'telecoms', 'Télécoms, 5G & câbles', ['5g', '6g', 'huawei', 'telecom', 'cable sous-marin', 'undersea cable', 'submarine cable']),
-  m('tech', 'plateformes', 'Plateformes & données', ['tiktok', '"meta"', 'google', '"apple"', '"amazon"', 'microsoft', 'musk', 'donnees personnelles', 'personal data', '"dma"', '"dsa"', 'regulation numerique', 'big tech']),
-  m('tech', 'normes', 'Normes & gouvernance technologique', ['normes', 'gouvernance de l internet', 'internet governance', 'souverainete numerique', 'digital sovereignty', 'reglement', 'regulation']),
+  m('operations', 'ipo', 'Introductions en bourse', ['introduction en bourse', 'introductions en bourse', '"ipo"', '"ipos"', 'mise en bourse', 'listing']),
+  m('operations', 'fusions', 'Fusions-acquisitions', ['fusion', 'merger', 'acquisition', 'takeover', '"opa"', 'offre publique', 'tender offer']),
+  m('operations', 'private-equity', 'Private equity', ['private equity', 'capital-investissement', 'capital investissement', '"lbo"', 'buyout', 'kkr', 'blackstone', 'apollo', 'carlyle', 'ardian']),
+  m('operations', 'defauts', 'Défauts & restructurations', ['defaut de paiement', 'default', 'faillite', 'bankruptcy', 'chapter 11', 'redressement judiciaire', 'restructuration de dette', 'debt restructuring', 'insolvency']),
+  m('operations', 'notations', 'Notations souveraines', ['note souveraine', 'notation souveraine', 'sovereign rating', 'credit rating', 'moody s', 'fitch', 's p global', 'standard poor s', 'degrade la note', 'downgrade']),
+  m('operations', 'or', 'Or', ['"gold"', 'cours de l or', 'prix de l or', 'gold price']),
+  m('operations', 'stablecoins', 'Stablecoins & euro numérique', ['stablecoin', 'tether', '"usdc"', 'euro numerique', 'digital euro', '"cbdc"', 'genius act']),
 
   ...THEMES.map((t) => ({ id: `t-${t}`, famille: 'themes' as const, libelle: LIBELLES_THEMES[t], theme: t })),
 ];

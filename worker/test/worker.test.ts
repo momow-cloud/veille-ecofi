@@ -57,9 +57,9 @@ async function jeuDeDonnees(): Promise<Ingestion> {
       { sourceId: 'bbc', ok: false, erreur: 'HTTP 403', nbArticles: 0, dureeMs: 80, le: ilYa(0) },
     ],
     articles: [
-      await article('https://rfi.fr/a1', { titre: 'Pékin et Taïwan : manœuvres en mer', regions: ['asie-est'], themes: ['conflits-defense'], publieLe: ilYa(3) }),
-      await article('https://rfi.fr/a2', { titre: 'Le Sahel après Wagner', resume: 'Africa Corps se déploie au Mali.', regions: ['afrique'], publieLe: ilYa(2) }),
-      await article('https://rfi.fr/a3', { titre: 'Sanctions européennes contre la Russie', regions: ['europe', 'russie-eurasie'], themes: ['economie-sanctions'], publieLe: ilYa(1) }),
+      await article('https://rfi.fr/a1', { titre: 'Pékin et Taïwan : manœuvres en mer', regions: ['chine'], themes: ['politique-monetaire'], publieLe: ilYa(3) }),
+      await article('https://rfi.fr/a2', { titre: 'Le Sahel après Wagner', resume: 'Africa Corps se déploie au Mali.', regions: ['emergents'], publieLe: ilYa(2) }),
+      await article('https://rfi.fr/a3', { titre: 'Sanctions européennes contre la Russie', regions: ['zone-euro', 'france'], themes: ['commerce'], publieLe: ilYa(1) }),
     ],
   };
 }
@@ -263,12 +263,12 @@ describe('comptes', () => {
       ['GET', '/comptes'],
       ['PUT', '/avis'],
       ['POST', '/articles/x/favori'],
-      ['POST', '/fronts/f-ukraine/essentiel'],
+      ['POST', '/fronts/f-energie/essentiel'],
       ['DELETE', '/jalons/1'],
     ] as const) {
       expect((await en(visiteur, chemin, { method: methode })).statut, `${methode} ${chemin}`).toBe(403);
     }
-    const page = await en(visiteur, '/fronts/f-ukraine/page');
+    const page = await en(visiteur, '/fronts/f-energie/page');
     expect(page.statut).toBe(200);
     expect(page.corps.lecture).toEqual([]);
   });
@@ -355,10 +355,10 @@ describe('fil d’articles', () => {
     await ingerer(await jeuDeDonnees());
     const tous = (await api('/articles')).corps.articles;
     expect(tous.map((a: any) => a.titre)[0]).toMatch(/Sanctions/);
-    expect(tous[0]).toMatchObject({ sourceNom: 'RFI', regions: ['europe', 'russie-eurasie'] });
-    expect((await api('/articles?regions=afrique')).corps.articles).toHaveLength(1);
-    expect((await api('/articles?regions=afrique,asie-est')).corps.articles).toHaveLength(2);
-    expect((await api('/articles?themes=economie-sanctions')).corps.articles).toHaveLength(1);
+    expect(tous[0]).toMatchObject({ sourceNom: 'RFI', regions: ['zone-euro', 'france'] });
+    expect((await api('/articles?regions=emergents')).corps.articles).toHaveLength(1);
+    expect((await api('/articles?regions=emergents,chine')).corps.articles).toHaveLength(2);
+    expect((await api('/articles?themes=commerce')).corps.articles).toHaveLength(1);
     expect((await api('/articles?sources=bbc')).corps.articles).toHaveLength(0);
   });
 
@@ -378,13 +378,13 @@ describe('fil d’articles', () => {
     expect(await titres('/articles?mots=taiwan|wagner')).toHaveLength(2);
     expect(await titres(`/articles?mots=${encodeURIComponent('pekin|russie')}&mots=sanction`)).toEqual(['Sanctions européennes contre la Russie']);
     expect(await titres(`/articles?mots=${encodeURIComponent('"mal"')}`)).toHaveLength(0); // exact : « mal » n'attrape pas « Mali »
-    expect(await titres('/articles?mots=mali&regions=afrique')).toEqual(['Le Sahel après Wagner']);
+    expect(await titres('/articles?mots=mali&regions=emergents')).toEqual(['Le Sahel après Wagner']);
     const { statut, corps } = await api(
       '/catalogue/comptes',
-      json('POST', { cibles: [{ id: 'chine', mots: ['pekin', 'chine'] }, { id: 'afrique', regions: ['afrique'] }, { id: 'vide', mots: ['groenland'] }, { id: 'eco', themes: ['economie-sanctions'] }] }),
+      json('POST', { cibles: [{ id: 'chine', mots: ['pekin', 'chine'] }, { id: 'emergents', regions: ['emergents'] }, { id: 'vide', mots: ['groenland'] }, { id: 'eco', themes: ['commerce'] }] }),
     );
     expect(statut).toBe(200);
-    expect(corps.comptes).toEqual({ chine: 1, afrique: 1, vide: 0, eco: 1 });
+    expect(corps.comptes).toEqual({ chine: 1, emergents: 1, vide: 0, eco: 1 });
     expect((await api('/catalogue/comptes', json('POST', {}))).statut).toBe(400);
     // Fenêtre réglable (la carte compare 24 h et 7 jours).
     await ingerer({ sources: [], sante: [], articles: [await article('https://rfi.fr/pekin-avant-hier', { titre: 'Pékin hausse le ton', publieLe: ilYa(50) })] });
@@ -511,8 +511,8 @@ describe('état général', () => {
     await api('/dossiers', json('POST', { titre: 'Taïwan', motsCles: ['taiwan'] }));
     const { corps } = await api('/etat');
     expect(corps.articles24h).toBe(3);
-    expect(corps.regions24h).toMatchObject({ afrique: 1, 'asie-est': 1, europe: 1, maghreb: 0 });
-    expect(corps.themes24h['economie-sanctions']).toBe(1);
+    expect(corps.regions24h).toMatchObject({ emergents: 1, chine: 1, 'zone-euro': 1, japon: 0 });
+    expect(corps.themes24h['commerce']).toBe(1);
     expect(corps.sources).toEqual({ ok: 1, vide: 0, limite: 0, panne: 1 });
     expect(corps.dossiers).toEqual([expect.objectContaining({ titre: 'Taïwan', nouveaux24h: 1 })]);
     expect(corps.briefingDuJour).toBeNull();
@@ -561,7 +561,7 @@ describe('MCP', () => {
     expect(noms).toEqual(expect.arrayContaining(['rechercher_articles', 'ajouter_note', 'lister_dossiers', 'creer_dossier', 'modifier_dossier', 'supprimer_dossier', 'lire_briefing', 'etat_des_sources']));
     const recherche = liste.result.tools.find((t: any) => t.name === 'rechercher_articles');
     expect(recherche.inputSchema.type).toBe('object');
-    expect(recherche.inputSchema.properties.regions.items.enum).toContain('afrique');
+    expect(recherche.inputSchema.properties.regions.items.enum).toContain('emergents');
   });
 
   it('cherche des articles et écrit une note visible dans l’app', async () => {
@@ -600,13 +600,13 @@ describe('MCP', () => {
     const veille = await appel('modifier_dossier', { id, etat: 'Nouvelle thèse.', actif: false });
     expect(veille.structuredContent.dossier).toMatchObject({ etat: 'Nouvelle thèse.', actif: false, motsCles: ['Donbass', 'Kushner'] });
 
-    const lecture = await appel('modifier_dossier', { id, these: 'Gel du front.', indicateurs: ['Cessez-le-feu signé'], front_id: 'f-ukraine' });
-    expect(lecture.structuredContent.dossier).toMatchObject({ these: 'Gel du front.', indicateurs: ['Cessez-le-feu signé'], frontId: 'f-ukraine', etat: 'Nouvelle thèse.' });
-    expect((await appel('modifier_dossier', { id, actif: true })).structuredContent.dossier.frontId).toBe('f-ukraine');
+    const lecture = await appel('modifier_dossier', { id, these: 'Gel du front.', indicateurs: ['Cessez-le-feu signé'], front_id: 'f-energie' });
+    expect(lecture.structuredContent.dossier).toMatchObject({ these: 'Gel du front.', indicateurs: ['Cessez-le-feu signé'], frontId: 'f-energie', etat: 'Nouvelle thèse.' });
+    expect((await appel('modifier_dossier', { id, actif: true })).structuredContent.dossier.frontId).toBe('f-energie');
     expect((await appel('modifier_dossier', { id, front_id: null })).structuredContent.dossier.frontId).toBeNull();
     expect((await appel('modifier_dossier', { id, front_id: 'f-inconnu' })).isError).toBe(true);
-    expect((await appel('creer_dossier', { titre: 'Soudan', mots_cles: ['soudan'], front_id: 'f-soudan', indicateurs: ['Prise d’El-Obeid'] })).structuredContent.dossier).toMatchObject({
-      frontId: 'f-soudan',
+    expect((await appel('creer_dossier', { titre: 'Soudan', mots_cles: ['soudan'], front_id: 'f-japon', indicateurs: ['Prise d’El-Obeid'] })).structuredContent.dossier).toMatchObject({
+      frontId: 'f-japon',
       indicateurs: ['Prise d’El-Obeid'],
     });
 
@@ -725,7 +725,7 @@ describe('sujets', () => {
     // Affaire en cours : trois articles de deux sources sur trois jours.
     const ancien = await article('https://rfi.fr/m1', { titre: 'Mali : la junte et Africa Corps', publieLe: ilYa(80) });
     const milieu = await article('https://bbc.co.uk/m2', { sourceId: 'bbc', titre: 'Mali junta and Africa Corps', publieLe: ilYa(30) });
-    const recent = await article('https://rfi.fr/m3', { titre: 'Mali : nouveaux combats', regions: ['afrique'], publieLe: ilYa(4) });
+    const recent = await article('https://rfi.fr/m3', { titre: 'Mali : nouveaux combats', regions: ['emergents'], publieLe: ilYa(4) });
     // Sujet voisin : deux articles, trop petit pour « du moment ».
     const v1 = await article('https://rfi.fr/v1', { titre: 'Wagner au Niger', publieLe: ilYa(50) });
     const v2 = await article('https://bbc.co.uk/v2', { sourceId: 'bbc', titre: 'Wagner in Niger', publieLe: ilYa(49) });
@@ -752,8 +752,8 @@ describe('sujets', () => {
     expect(moment.articles).toHaveLength(1);
     expect(moment.articles[0]).toMatchObject({ id: recent.id, sujet: { id: ancien.id, titre: 'Mali, la junte et Moscou', nbArticles: 3, nbSources: 2, recents: 2, dernierApport: 'Combats près de Kidal' } });
     // Les filtres s'appliquent aux articles récents du sujet.
-    expect((await api('/articles?vue=moment&regions=afrique')).corps.articles).toHaveLength(1);
-    expect((await api('/articles?vue=moment&regions=europe')).corps.articles).toHaveLength(0);
+    expect((await api('/articles?vue=moment&regions=emergents')).corps.articles).toHaveLength(1);
+    expect((await api('/articles?vue=moment&regions=zone-euro')).corps.articles).toHaveLength(0);
 
     // Sujets liés : les disparus et soi-même sont écartés.
     const detail = (await api(`/sujets/${ancien.id}`)).corps;
@@ -801,7 +801,7 @@ describe('chronologie des grands dossiers et précédents', () => {
   it('le collecteur lit le contexte, enregistre les jalons et le passage', async () => {
     const vide = (await (await requete('/api/ingest/jalons', { headers: auth })).json()) as any;
     expect(vide).toMatchObject({ dernierPassage: null, recents: {}, dejaJalonnes: [] });
-    expect(vide.sansHistoire).toContain('f-ukraine');
+    expect(vide.sansHistoire).toContain('f-energie');
 
     const r = await requete(
       '/api/ingest/jalons',
@@ -810,7 +810,7 @@ describe('chronologie des grands dossiers et précédents', () => {
         {
           passage: '2026-11-15T07:00:00.000Z',
           jalons: [
-            { front: 'f-ukraine', date: '2026-11-14', texte: 'Accord de cessez-le-feu partiel', portee: 'Première trêve', sujetId: 'sujet-1' },
+            { front: 'f-energie', date: '2026-11-14', texte: 'Accord de cessez-le-feu partiel', portee: 'Première trêve', sujetId: 'sujet-1' },
             { front: 'f-inconnu', date: '2026-11-14', texte: 'Ignoré', sujetId: null },
           ],
         },
@@ -820,26 +820,26 @@ describe('chronologie des grands dossiers et précédents', () => {
     expect(((await r.json()) as any).inseres).toBe(1);
     const ctx = (await (await requete('/api/ingest/jalons', { headers: auth })).json()) as any;
     expect(ctx.dernierPassage).toBe('2026-11-15T07:00:00.000Z');
-    expect(ctx.recents['f-ukraine']).toEqual([{ date: '2026-11-14', texte: 'Accord de cessez-le-feu partiel', aVerifier: false }]);
-    expect(ctx.dejaJalonnes).toEqual(['f-ukraine:sujet-1']);
-    expect((await requete('/api/ingest/jalons', json('POST', { passage: 'x', jalons: [{ front: 'f-ukraine', date: '14/11', texte: 'abc' }] }, auth))).status).toBe(400);
+    expect(ctx.recents['f-energie']).toEqual([{ date: '2026-11-14', texte: 'Accord de cessez-le-feu partiel', aVerifier: false }]);
+    expect(ctx.dejaJalonnes).toEqual(['f-energie:sujet-1']);
+    expect((await requete('/api/ingest/jalons', json('POST', { passage: 'x', jalons: [{ front: 'f-energie', date: '14/11', texte: 'abc' }] }, auth))).status).toBe(400);
   });
 
   it("le collecteur remplit l'historique d'un grand dossier, une seule fois, « à vérifier »", async () => {
     const avant = (await (await requete('/api/ingest/jalons', { headers: auth })).json()) as any;
-    expect(avant.sansHistoire).toContain('f-gaza');
+    expect(avant.sansHistoire).toContain('f-chine');
     const r = await requete(
       '/api/ingest/jalons/histoire',
-      json('POST', { front: 'f-gaza', jalons: [{ date: '2023-10-07', texte: 'Attaque du Hamas en Israël', portee: 'Ouverture de la guerre', majeur: true }] }, auth),
+      json('POST', { front: 'f-chine', jalons: [{ date: '2023-10-07', texte: 'Attaque du Hamas en Israël', portee: 'Ouverture de la guerre', majeur: true }] }, auth),
     );
     expect(((await r.json()) as any).ajoutes).toBe(1);
     const apres = (await (await requete('/api/ingest/jalons', { headers: auth })).json()) as any;
-    expect(apres.sansHistoire).not.toContain('f-gaza');
-    const liste = (await api('/fronts/f-gaza/jalons')).corps.jalons;
+    expect(apres.sansHistoire).not.toContain('f-chine');
+    const liste = (await api('/fronts/f-chine/jalons')).corps.jalons;
     expect(liste[0]).toMatchObject({ origine: 'modele', aVerifier: true, majeur: true });
     // Une réponse vide compte aussi : le dossier n'est pas relancé à chaque collecte.
-    await requete('/api/ingest/jalons/histoire', json('POST', { front: 'f-taiwan', jalons: [] }, auth));
-    expect(((await (await requete('/api/ingest/jalons', { headers: auth })).json()) as any).sansHistoire).not.toContain('f-taiwan');
+    await requete('/api/ingest/jalons/histoire', json('POST', { front: 'f-tarifs', jalons: [] }, auth));
+    expect(((await (await requete('/api/ingest/jalons', { headers: auth })).json()) as any).sansHistoire).not.toContain('f-tarifs');
     expect((await requete('/api/ingest/jalons/histoire', json('POST', { front: 'f-nulle-part', jalons: [] }, auth))).status).toBe(404);
   });
 
@@ -853,31 +853,31 @@ describe('chronologie des grands dossiers et précédents', () => {
 
   it('le collecteur rattrape une période par la presse : origine « presse », lien, une seule fois', async () => {
     const avant = (await (await requete('/api/ingest/jalons', { headers: auth })).json()) as any;
-    expect(avant.sansRattrapage).toContain('f-soudan');
+    expect(avant.sansRattrapage).toContain('f-japon');
     const r = await requete(
       '/api/ingest/jalons/rattrapage',
-      json('POST', { front: 'f-soudan', jalons: [{ date: '2025-10', texte: 'Les FSR prennent El-Fasher', portee: 'Le Darfour leur échappe plus', majeur: true, lien: 'https://news.google.com/x' }] }, auth),
+      json('POST', { front: 'f-japon', jalons: [{ date: '2025-10', texte: 'Les FSR prennent El-Fasher', portee: 'Le Darfour leur échappe plus', majeur: true, lien: 'https://news.google.com/x' }] }, auth),
     );
     expect(((await r.json()) as any).ajoutes).toBe(1);
     const apres = (await (await requete('/api/ingest/jalons', { headers: auth })).json()) as any;
-    expect(apres.sansRattrapage).not.toContain('f-soudan');
-    expect(apres.sansHistoire).toContain('f-soudan');
-    const [jalon] = (await api('/fronts/f-soudan/jalons')).corps.jalons;
+    expect(apres.sansRattrapage).not.toContain('f-japon');
+    expect(apres.sansHistoire).toContain('f-japon');
+    const [jalon] = (await api('/fronts/f-japon/jalons')).corps.jalons;
     expect(jalon).toMatchObject({ origine: 'presse', aVerifier: true, majeur: true, lien: 'https://news.google.com/x' });
-    expect((await requete('/api/ingest/jalons/rattrapage', json('POST', { front: 'f-soudan', jalons: [{ date: '2025', texte: 'abc', lien: 'pas une url' }] }, auth))).status).toBe(400);
+    expect((await requete('/api/ingest/jalons/rattrapage', json('POST', { front: 'f-japon', jalons: [{ date: '2025', texte: 'abc', lien: 'pas une url' }] }, auth))).status).toBe(400);
   });
 
   it('ajoute, valide, modifie et supprime des jalons ; les propositions restent à vérifier', async () => {
     expect((await api('/fronts/f-nimporte/jalons')).statut).toBe(404);
-    const cree = await api('/fronts/f-ukraine/jalons', json('POST', { date: '2014-03', texte: 'Annexion de la Crimée' }));
+    const cree = await api('/fronts/f-energie/jalons', json('POST', { date: '2014-03', texte: 'Annexion de la Crimée' }));
     expect(cree.statut).toBe(201);
     expect(cree.corps.jalon).toMatchObject({ origine: 'moh', aVerifier: false, date: '2014-03' });
-    expect((await api('/fronts/f-ukraine/jalons', json('POST', { date: 'mars 2014', texte: 'Annexion' }))).statut).toBe(400);
+    expect((await api('/fronts/f-energie/jalons', json('POST', { date: 'mars 2014', texte: 'Annexion' }))).statut).toBe(400);
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
       reponseGemini('{"jalons":[{"date":"2022-02-24","texte":"Invasion à grande échelle","portee":"Fin de la guerre limitée au Donbass","majeur":true},{"date":"vers 2015","texte":"illisible"}]}'),
     );
-    const propose = await api('/fronts/f-ukraine/jalons/proposer', json('POST', {}));
+    const propose = await api('/fronts/f-energie/jalons/proposer', json('POST', {}));
     expect(propose.statut).toBe(200);
     expect(propose.corps.ajoutes).toBe(1);
     expect(propose.corps.jalons.map((j: any) => j.date)).toEqual(['2022-02-24', '2014-03']);
@@ -889,46 +889,46 @@ describe('chronologie des grands dossiers et précédents', () => {
     expect(valide.corps.jalon).toMatchObject({ aVerifier: false, majeur: true });
     const retire = await api(`/jalons/${invasion.id}`, json('PUT', { date: '2022-02-24', texte: invasion.texte, portee: invasion.portee }));
     expect(retire.corps.jalon.majeur).toBe(false);
-    expect((await api('/jalons/comptes')).corps.comptes).toEqual({ 'f-ukraine': 2 });
+    expect((await api('/jalons/comptes')).corps.comptes).toEqual({ 'f-energie': 2 });
     expect((await api(`/jalons/${invasion.id}`, { method: 'DELETE' })).statut).toBe(200);
-    expect((await api('/fronts/f-ukraine/jalons')).corps.jalons).toHaveLength(1);
+    expect((await api('/fronts/f-energie/jalons')).corps.jalons).toHaveLength(1);
   });
 
   it('page d’un grand dossier : affaires, analyses de fond, favoris, et « L’essentiel » en cache', async () => {
     expect((await api('/fronts/f-nimporte/page')).statut).toBe(404);
     const donnees = await jeuDeDonnees();
     donnees.sources.push({ id: 'ifri', nom: 'IFRI', url: 'https://ifri.org/rss', langue: 'fr', type: 'think-tank', payant: false, regions: [], actif: true });
-    const a = await article('https://rfi.fr/zelensky', { titre: 'Zelensky reçoit l’émissaire américain', resume: 'Négociations à Kyiv.' });
+    const a = await article('https://rfi.fr/zelensky', { titre: 'Zelensky reçoit l’émissaire américain', resume: 'Négociations à Brent.' });
     const b = await article('https://bbc.co.uk/zelensky', { sourceId: 'bbc', titre: 'Zelensky meets US envoy', publieLe: ilYa(0.5) });
-    const c = await article('https://rfi.fr/kyiv-2', { titre: 'Kyiv : le plan en 20 points', publieLe: ilYa(1) });
-    const fond = await article('https://ifri.org/ukraine', { sourceId: 'ifri', titre: 'Ukraine : la négociation impossible ?', publieLe: ilYa(24 * 20) });
+    const c = await article('https://rfi.fr/brent-2', { titre: 'Brent : le plan en 20 points', publieLe: ilYa(1) });
+    const fond = await article('https://ifri.org/ukraine', { sourceId: 'ifri', titre: 'Pétrole : la négociation impossible ?', publieLe: ilYa(24 * 20) });
     const horsSujet = await article('https://rfi.fr/peru', { titre: 'Élections au Pérou' });
     await ingerer({ ...donnees, articles: [a, b, c, fond, horsSujet] });
     await requete(
       '/api/ingest/sujets',
-      json('POST', { sujets: [{ id: a.id, titre: 'Pourparlers à Kyiv' }], attributions: [a, b, c].map((x) => ({ articleId: x.id, sujetId: a.id })) }, auth),
+      json('POST', { sujets: [{ id: a.id, titre: 'Pourparlers à Brent' }], attributions: [a, b, c].map((x) => ({ articleId: x.id, sujetId: a.id })) }, auth),
     );
     await api(`/articles/${c.id}/favori`, json('POST', { favori: true }));
 
-    expect((await api('/fronts/f-ukraine/page')).corps.lecture).toEqual([]);
+    expect((await api('/fronts/f-energie/page')).corps.lecture).toEqual([]);
     expect((await api('/dossiers', json('POST', { titre: 'X', motsCles: ['x'], frontId: 'f-inconnu' }))).statut).toBe(400);
     await api(
       '/dossiers',
-      json('POST', { titre: 'Ukraine : négociations', motsCles: ['kyiv'], frontId: 'f-ukraine', these: 'Gel du front sans accord.', indicateurs: ['Moscou accepte une force européenne'] }),
+      json('POST', { titre: 'Ukraine : négociations', motsCles: ['brent'], frontId: 'f-energie', these: 'Gel du front sans accord.', indicateurs: ['Moscou accepte une force européenne'] }),
     );
-    await api('/dossiers', json('POST', { titre: 'En sommeil', motsCles: ['kyiv'], frontId: 'f-ukraine', actif: false }));
+    await api('/dossiers', json('POST', { titre: 'En sommeil', motsCles: ['brent'], frontId: 'f-energie', actif: false }));
 
-    const page = await api('/fronts/f-ukraine/page');
+    const page = await api('/fronts/f-energie/page');
     expect(page.statut).toBe(200);
     expect(page.corps.essentiel).toBeNull();
-    expect(page.corps.lecture).toEqual([expect.objectContaining({ titre: 'Ukraine : négociations', these: 'Gel du front sans accord.', frontId: 'f-ukraine' })]);
-    expect(page.corps.affaires.map((x: any) => x.sujet.titre)).toEqual(['Pourparlers à Kyiv']);
+    expect(page.corps.lecture).toEqual([expect.objectContaining({ titre: 'Ukraine : négociations', these: 'Gel du front sans accord.', frontId: 'f-energie' })]);
+    expect(page.corps.affaires.map((x: any) => x.sujet.titre)).toEqual(['Pourparlers à Brent']);
     expect(page.corps.analyses.map((x: any) => x.id)).toEqual([fond.id]);
     expect(page.corps.favoris.map((x: any) => x.id)).toEqual([c.id]);
 
     const espion = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_e, init) => {
       const corps = JSON.stringify(JSON.parse(String(init?.body)));
-      expect(corps).toContain('Pourparlers à Kyiv');
+      expect(corps).toContain('Pourparlers à Brent');
       expect(corps).toContain('la négociation impossible');
       expect(corps).not.toContain('Pérou');
       expect(corps).toContain('Face à ta lecture');
@@ -937,33 +937,33 @@ describe('chronologie des grands dossiers et précédents', () => {
       expect(corps).not.toContain('En sommeil');
       return reponseGemini('## Où on en est\n- Pourparlers relancés [a1]');
     });
-    const genere = await api('/fronts/f-ukraine/essentiel', json('POST', {}));
+    const genere = await api('/fronts/f-energie/essentiel', json('POST', {}));
     expect(genere.statut).toBe(200);
     expect(genere.corps.essentiel.contenu).toContain('Pourparlers relancés');
     expect(genere.corps.essentiel.contenu).toMatch(/\]\(https:\/\//);
-    expect((await api('/fronts/f-ukraine/page')).corps.essentiel.contenu).toContain('Pourparlers relancés');
+    expect((await api('/fronts/f-energie/page')).corps.essentiel.contenu).toContain('Pourparlers relancés');
     expect(espion).toHaveBeenCalledTimes(1);
-    expect((await api('/fronts/f-soudan/essentiel', json('POST', {}))).statut).toBe(409);
+    expect((await api('/fronts/f-japon/essentiel', json('POST', {}))).statut).toBe(409);
 
     // « Le fond » : analyses de fond d'abord, actualité ensuite, en cache, lisible par le MCP.
     expect(page.corps.fond).toBeNull();
     espion.mockImplementation(async (_e, init) => {
       const corps = JSON.stringify(JSON.parse(String(init?.body)));
       expect(corps).toContain('N.B. historiques');
-      expect(corps).toMatch(/Analyses de fond.*\[a1\][^\[]*la négociation impossible.*Actualité récente.*Pourparlers à Kyiv/s);
+      expect(corps).toMatch(/Analyses de fond.*\[a1\][^\[]*la négociation impossible.*Actualité récente.*Pourparlers à Brent/s);
       expect(corps).not.toContain('Pérou');
-      return reponseGemini('## Les acteurs\n### Kyiv\n- **Veut** : des garanties [a1]\n## N.B. historiques\n- **N.B. (1994) — Budapest.** Garanties. *Aujourd’hui :* défiance. (mémoire)');
+      return reponseGemini('## Les acteurs\n### Brent\n- **Veut** : des garanties [a1]\n## N.B. historiques\n- **N.B. (1994) — Budapest.** Garanties. *Aujourd’hui :* défiance. (mémoire)');
     });
-    const fondGenere = await api('/fronts/f-ukraine/fond', json('POST', {}));
+    const fondGenere = await api('/fronts/f-energie/fond', json('POST', {}));
     expect(fondGenere.statut).toBe(200);
     expect(fondGenere.corps.fond.contenu).toMatch(/des garanties \[.*\]\(https:\/\/ifri\.org\/ukraine\)/);
-    expect((await api('/fronts/f-ukraine/page')).corps.fond.contenu).toContain('N.B. (1994)');
-    expect((await api('/fronts/f-soudan/fond', json('POST', {}))).statut).toBe(409);
+    expect((await api('/fronts/f-energie/page')).corps.fond.contenu).toContain('N.B. (1994)');
+    expect((await api('/fronts/f-japon/fond', json('POST', {}))).statut).toBe(409);
     expect((await api('/fronts/f-nimporte/fond', json('POST', {}))).statut).toBe(404);
 
-    const mcp = await requete('/mcp', json('POST', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'lire_grand_dossier', arguments: { id: 'f-ukraine' } } }, { authorization: `Bearer ${JETON_MCP}`, accept: 'application/json, text/event-stream' }));
+    const mcp = await requete('/mcp', json('POST', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'lire_grand_dossier', arguments: { id: 'f-energie' } } }, { authorization: `Bearer ${JETON_MCP}`, accept: 'application/json, text/event-stream' }));
     const lu = ((await mcp.json()) as any).result.structuredContent;
-    expect(lu).toMatchObject({ libelle: 'Guerre en Ukraine', fond: { contenu: expect.stringContaining('Budapest') }, essentiel: { contenu: expect.stringContaining('Pourparlers') } });
+    expect(lu).toMatchObject({ libelle: 'Pétrole et gaz', fond: { contenu: expect.stringContaining('Budapest') }, essentiel: { contenu: expect.stringContaining('Pourparlers') } });
   });
 
   it('lecture de la semaine : relie la semaine, met en cache, change un angle en idée une seule fois', async () => {
@@ -1012,13 +1012,13 @@ describe('chronologie des grands dossiers et précédents', () => {
   });
 
   it('avis sur les sorties de l’IA : enregistrés par version, bilan, suppression, export', async () => {
-    const cle = 'essentiel:f-ukraine:2026-11-16T08:00:00.000Z';
+    const cle = 'essentiel:f-energie:2026-11-16T08:00:00.000Z';
     expect((await api(`/avis?cles=${encodeURIComponent(cle)}`)).corps.avis).toEqual({});
-    const premier = await api('/avis', json('PUT', { cle, type: 'essentiel', detail: 'f-ukraine', verdict: -1, motifs: ['generique', 'generique'], modele: 'gemini-x', contenu: '## Où on en est' }));
+    const premier = await api('/avis', json('PUT', { cle, type: 'essentiel', detail: 'f-energie', verdict: -1, motifs: ['generique', 'generique'], modele: 'gemini-x', contenu: '## Où on en est' }));
     expect(premier.statut).toBe(200);
     expect(premier.corps.avis).toMatchObject({ cle, verdict: -1, motifs: ['generique'] });
     // Ajouter un commentaire sans renvoyer le contenu ne l'efface pas.
-    await api('/avis', json('PUT', { cle, type: 'essentiel', detail: 'f-ukraine', verdict: -1, motifs: ['generique', 'deja-su'], commentaire: ' Rien que je ne sache. ' }));
+    await api('/avis', json('PUT', { cle, type: 'essentiel', detail: 'f-energie', verdict: -1, motifs: ['generique', 'deja-su'], commentaire: ' Rien que je ne sache. ' }));
     await api('/avis', json('PUT', { cle: 'atelier:12', type: 'atelier', detail: 'contradiction', verdict: 1, motifs: ['fait-reviser'] }));
 
     const lus = (await api(`/avis?cles=${encodeURIComponent(cle)},atelier:12,inconnu:1`)).corps.avis;
@@ -1044,14 +1044,14 @@ describe('chronologie des grands dossiers et précédents', () => {
   });
 
   it('rattache un sujet à ses grands dossiers et met ses précédents en cache', async () => {
-    const a = await article('https://rfi.fr/kyiv', { titre: 'Frappes massives sur Kyiv', resume: 'Le réseau électrique visé.' });
-    const b = await article('https://bbc.co.uk/kyiv', { sourceId: 'bbc', titre: 'Kyiv hit by drones', publieLe: ilYa(0.5) });
+    const a = await article('https://rfi.fr/brent', { titre: 'Frappes massives sur Brent', resume: 'Le réseau électrique visé.' });
+    const b = await article('https://bbc.co.uk/brent', { sourceId: 'bbc', titre: 'Brent hit by drones', publieLe: ilYa(0.5) });
     const donnees = await jeuDeDonnees();
     await ingerer({ ...donnees, articles: [a, b] });
-    await requete('/api/ingest/sujets', json('POST', { sujets: [{ id: a.id, titre: 'Frappes sur Kyiv' }], attributions: [{ articleId: a.id, sujetId: a.id }, { articleId: b.id, sujetId: a.id }] }, auth));
-    await api('/fronts/f-ukraine/jalons', json('POST', { date: '2022-10', texte: 'Première campagne contre le réseau électrique' }));
+    await requete('/api/ingest/sujets', json('POST', { sujets: [{ id: a.id, titre: 'Frappes sur Brent' }], attributions: [{ articleId: a.id, sujetId: a.id }, { articleId: b.id, sujetId: a.id }] }, auth));
+    await api('/fronts/f-energie/jalons', json('POST', { date: '2022-10', texte: 'Première campagne contre le réseau électrique' }));
 
-    expect((await api(`/sujets/${a.id}`)).corps.fronts).toEqual([{ id: 'f-ukraine', libelle: 'Guerre en Ukraine' }]);
+    expect((await api(`/sujets/${a.id}`)).corps.fronts).toEqual([{ id: 'f-energie', libelle: 'Pétrole et gaz' }]);
     expect((await api(`/sujets/${a.id}/precedents`)).corps.precedents).toBeNull();
 
     const espion = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_e, init) => {
@@ -1063,77 +1063,9 @@ describe('chronologie des grands dossiers et précédents', () => {
     const genere = await api(`/sujets/${a.id}/precedents`, json('POST', {}));
     expect(genere.statut).toBe(200);
     expect(genere.corps.precedents.contenu).toContain('Blitz');
-    expect(genere.corps.precedents.contenu).toContain('(https://rfi.fr/kyiv)');
+    expect(genere.corps.precedents.contenu).toContain('(https://rfi.fr/brent)');
     expect((await api(`/sujets/${a.id}/precedents`)).corps.precedents.contenu).toContain('Blitz');
     expect(espion).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('risque pays', () => {
-  const reponseGemini = (texte: string) => Response.json({ candidates: [{ content: { parts: [{ text: texte }] } }] });
-  const PDF = btoa('%PDF-1.7\n' + 'x'.repeat(200));
-  const FICHE = JSON.stringify({
-    pays: 'ukr',
-    nom: 'Ukraine',
-    organisme: 'Bpifrance Assurance Export',
-    dateFiche: '2025-03',
-    notes: [{ libelle: 'Classification OCDE', valeur: '7/7' }],
-    tendance: 'stable',
-    points: ['Dépendance aux financements extérieurs.', 'Frappes sur le réseau électrique.'],
-  });
-  const mcp = (nom: string, args: unknown) =>
-    requete(
-      '/mcp',
-      json('POST', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: nom, arguments: args } }, { authorization: `Bearer ${JETON_MCP}`, accept: 'application/json, text/event-stream' }),
-    );
-
-  afterEach(() => vi.restoreAllMocks());
-
-  it('dépôt d’un PDF : envoyé à Gemini, fiche gardée sans le PDF, servie au grand dossier, à « L’essentiel » et au MCP', async () => {
-    const espion = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_e, init) => {
-      const corps = JSON.parse(String(init?.body));
-      expect(corps.contents[0].parts[0]).toEqual({ inlineData: { mimeType: 'application/pdf', data: PDF } });
-      return reponseGemini(FICHE);
-    });
-    const depot = await api('/risques', json('POST', { pdf: PDF, lien: 'https://www.bpifrance.fr/ukraine.pdf' }));
-    expect(depot.statut).toBe(200);
-    expect(depot.corps.fiche).toMatchObject({ pays: 'UKR', nom: 'Ukraine', dateFiche: '2025-03', lien: 'https://www.bpifrance.fr/ukraine.pdf', notes: [{ libelle: 'Classification OCDE', valeur: '7/7' }] });
-    expect(espion).toHaveBeenCalledTimes(1);
-    const brut = await env.DB.prepare('SELECT * FROM risques_pays').all();
-    expect(JSON.stringify(brut.results)).not.toContain(PDF.slice(0, 20));
-
-    // Nouveau dépôt sans lien : le lien précédent est gardé.
-    await api('/risques', json('POST', { pdf: PDF }));
-    expect((await api('/risques')).corps.risques).toEqual([expect.objectContaining({ pays: 'UKR', lien: 'https://www.bpifrance.fr/ukraine.pdf' })]);
-
-    expect((await api('/fronts/f-ukraine/page')).corps.risques.map((f: any) => f.pays)).toEqual(['UKR']);
-    expect((await api('/fronts/f-soudan/page')).corps.risques).toEqual([]);
-    // La Turquie n'est pas sur la carte de l'Ukraine, mais sa fiche est confrontée au dossier.
-    espion.mockImplementation(async () => reponseGemini(FICHE.replace('"ukr"', '"tur"').replace('"Ukraine"', '"Turquie"')));
-    await api('/risques', json('POST', { pdf: PDF }));
-    expect((await api('/fronts/f-ukraine/page')).corps.risques.map((f: any) => f.pays)).toEqual(['TUR', 'UKR']);
-    expect((await api('/fronts/f-soudan/page')).corps.risques).toEqual([]);
-    await api('/risques/TUR', { method: 'DELETE' });
-
-    const lu = ((await (await mcp('lire_risques_pays', { pays: ['ukr'] })).json()) as any).result.structuredContent;
-    expect(lu.fiches[0]).toMatchObject({ nom: 'Ukraine', date_fiche: '2025-03' });
-
-    const auth = { authorization: `Bearer ${JETON_INGEST}` };
-    const contexte = (await (await requete('/api/ingest/contexte?heures=24', { headers: auth })).json()) as any;
-    expect(contexte.risques).toEqual([expect.objectContaining({ nom: 'Ukraine', notes: [{ libelle: 'Classification OCDE', valeur: '7/7' }] })]);
-
-    expect((await api('/risques/UKR', { method: 'DELETE' })).statut).toBe(200);
-    expect((await api('/risques')).corps.risques).toEqual([]);
-    expect((await api('/risques/UKR', { method: 'DELETE' })).statut).toBe(404);
-  });
-
-  it('refuse ce qui n’est pas un PDF ou pas une fiche risque', async () => {
-    const espion = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => reponseGemini('{"erreur": "un rapport annuel"}'));
-    expect((await api('/risques', json('POST', { pdf: btoa('<html>' + 'x'.repeat(200)) }))).statut).toBe(400);
-    expect(espion).not.toHaveBeenCalled();
-    const r = await api('/risques', json('POST', { pdf: PDF }));
-    expect(r.statut).toBe(422);
-    expect(r.corps.erreur).toContain('rapport annuel');
-    expect((await api('/risques')).corps.risques).toEqual([]);
-  });
-});

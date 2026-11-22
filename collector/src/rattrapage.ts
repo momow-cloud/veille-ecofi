@@ -15,17 +15,15 @@ const TITRES_PAR_MOIS_ET_LANGUE = 20;
 
 /** Requêtes Google News par grand dossier (opérateurs OR et guillemets acceptés). */
 export const REQUETES: Record<string, { fr: string; en: string }> = {
-  'f-ukraine': { fr: 'guerre Ukraine Russie', en: 'Ukraine war Russia' },
-  'f-gaza': { fr: 'Gaza Israël Hamas', en: 'Gaza Israel Hamas' },
-  'f-iran': { fr: 'Iran nucléaire OR Houthis OR Ormuz', en: 'Iran nuclear OR Houthis OR Hormuz' },
-  'f-chine-usa': { fr: 'Chine États-Unis droits de douane OR semi-conducteurs', en: 'China US tariffs OR chips export controls' },
-  'f-taiwan': { fr: 'Taïwan Chine OR "mer de Chine méridionale"', en: 'Taiwan China military OR "South China Sea"' },
-  'f-russie-otan': { fr: 'OTAN Russie réarmement OR sabotage', en: 'NATO Russia rearmament OR sabotage' },
-  'f-soudan': { fr: 'Soudan guerre FSR', en: 'Sudan war RSF' },
-  'f-rdc': { fr: 'RDC M23 Rwanda', en: 'Congo M23 Rwanda' },
-  'f-sahel': { fr: 'Sahel junte OR Mali OR Burkina OR Niger djihadistes', en: 'Sahel junta OR Mali OR Burkina Faso OR Niger jihadists' },
-  'f-coree-nord': { fr: 'Corée du Nord missile OR nucléaire', en: 'North Korea missile OR nuclear' },
-  'f-birmanie': { fr: 'Birmanie junte guerre', en: 'Myanmar junta war' },
+  'f-taux': { fr: 'BCE OR Fed taux directeurs', en: 'Fed OR ECB interest rate decision' },
+  'f-dette-france': { fr: 'dette France OR "déficit public" OR budget OAT', en: 'France debt OR deficit OR budget OAT' },
+  'f-tarifs': { fr: 'Trump droits de douane', en: 'Trump tariffs' },
+  'f-chine': { fr: 'Chine économie déflation OR immobilier', en: 'China economy deflation OR property' },
+  'f-credit-prive': { fr: '"crédit privé" OR "dette privée"', en: '"private credit"' },
+  'f-ia': { fr: 'intelligence artificielle investissements OR "data centers" OR Nvidia', en: 'AI capex OR "data centers" OR Nvidia valuation' },
+  'f-japon': { fr: '"Banque du Japon" OR yen taux', en: '"Bank of Japan" OR yen rates' },
+  'f-energie': { fr: 'pétrole OPEP OR Brent OR "prix du gaz"', en: 'oil OPEC OR Brent OR "gas prices"' },
+  'f-fed': { fr: 'Fed Powell Trump indépendance', en: 'Fed independence Powell Trump' },
 };
 
 /** Mois AAAA-MM de `debut` à `fin` inclus. */

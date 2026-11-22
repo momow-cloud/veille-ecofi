@@ -122,7 +122,7 @@ export interface EtatGeneral {
   derniereCollecte: string | null;
   sources: { ok: number; vide: number; limite: number; panne: number };
   articles24h: number;
-  /** Articles écartés par le tri géopolitique ces dernières 24 h. */
+  /** Articles écartés par le tri économique et financier ces dernières 24 h. */
   ecartes24h: number;
   briefingDuJour: string | null;
   regions24h: Record<string, number>;

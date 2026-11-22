@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { acceleration, LIEUX_STRATEGIQUES, PAYS_RISQUE, POINTS_CHAUDS, ZONES } from '../src/geo.ts';
-import { FRONTS } from '../src/catalogue.ts';
 import {
   lienArchive,
   nettoyerUrl,
@@ -13,7 +11,6 @@ import {
   idArticle,
   normaliserUrl,
   promptBriefing,
-  estTourDeLaNuit,
   promptAtelier,
   promptEssentiel,
   promptFond,
@@ -60,27 +57,34 @@ describe('extrait', () => {
 });
 
 describe('classer', () => {
-  it('reconnaît régions et thèmes en français et en anglais', () => {
-    const c = classer('Frappes de drones russes sur Kyiv, l’OTAN réunie à Bruxelles');
-    expect(c.regions).toEqual(expect.arrayContaining(['russie-eurasie', 'europe']));
-    expect(c.themes).toEqual(expect.arrayContaining(['conflits-defense']));
-    const d = classer('IAEA says Iran expanded uranium enrichment at Fordow');
-    expect(d.regions).toContain('moyen-orient');
-    expect(d.themes).toEqual(expect.arrayContaining(['nucleaire', 'energie-ressources']));
+  it('reconnaît zones et thèmes en français et en anglais', () => {
+    const c = classer('La BCE maintient ses taux directeurs, Lagarde prudente sur l’inflation');
+    expect(c.regions).toEqual(['zone-euro']);
+    expect(c.themes).toEqual(expect.arrayContaining(['politique-monetaire', 'inflation']));
+    const d = classer('Fed’s Powell signals rate cut as US payrolls slow');
+    expect(d.regions).toContain('etats-unis');
+    expect(d.themes).toEqual(expect.arrayContaining(['politique-monetaire', 'emploi']));
+    const e = classer('Moody’s dégrade la note de la France, les OAT sous pression');
+    expect(e.regions).toContain('france');
+    expect(e.themes).toEqual(expect.arrayContaining(['finances-publiques', 'taux-obligations']));
   });
-  it('ne confond pas « un » article et l’ONU, ni « eu » participe et l’UE', () => {
-    const c = classer('Il a eu un entretien avec un ami');
+  it('ne confond pas « mes » possessif et le MES, ni « sec » et la SEC', () => {
+    const c = classer('Mes amis trouvent le vin trop sec');
     expect(c.regions).toEqual([]);
-    expect(c.themes).not.toContain('droit-onu');
-    expect(classer('Le Conseil de sécurité de l’ONU et l’UE').themes).toContain('droit-onu');
-    expect(classer('Sommet UE-Chine').regions).toEqual(expect.arrayContaining(['europe', 'asie-est']));
+    expect(c.themes).toEqual([]);
+    expect(classer('Le MES et la SEC').regions).toEqual(expect.arrayContaining(['zone-euro', 'etats-unis']));
+    expect(classer('La SEC ouvre une enquête').themes).toContain('regulation');
+  });
+  it('ne prend « Fed » et « BoJ » qu’avec leur majuscule', () => {
+    expect(classer('He fed the cat').regions).toEqual([]);
+    expect(classer('Le yen chute, la BoJ intervient').themes).toEqual(expect.arrayContaining(['politique-monetaire', 'change']));
   });
   it('n’attrape pas un mot qui commence pareil', () => {
-    expect(classer('Les importantes réformes du Mali').themes).not.toContain('economie-sanctions');
-    expect(classer('A malicious actor in Indiana').regions).toEqual([]);
+    expect(classer('Une bourse d’études pour les étudiants').themes).toContain('actions');
+    expect(classer('Les bananes du marché').themes).not.toContain('banques');
   });
-  it('ajoute les régions imposées par la source', () => {
-    expect(classer('Analyse hebdomadaire', ['afrique']).regions).toEqual(['afrique']);
+  it('ajoute les zones imposées par la source', () => {
+    expect(classer('Analyse hebdomadaire', ['france']).regions).toEqual(['france']);
   });
 });
 
@@ -107,28 +111,13 @@ describe('prompts', () => {
   });
 });
 
-describe('tour de la nuit de Courrier international', () => {
-  const nuit = {
-    id: 'n',
-    source: 'Courrier international',
-    url: 'https://www.courrierinternational.com/article/pendant-que-vous-dormiez-israel-yemen-les-informations-de-la-nuit_287400',
-    titre: 'Israël, Yémen, Vulcan : les informations de la nuit',
-    resume: 'Les principales actualités de ces dernières heures vues par la presse internationale',
-    publieLe: '2026-11-16T03:03:59Z',
-  };
-  const autre = { id: 'x', source: 'Courrier international', url: 'https://www.courrierinternational.com/article/autre_1', titre: 'Autre chose', resume: '', publieLe: '2026-11-16T05:00:00Z' };
-  it('reconnaît le tour de la nuit et lui seul', () => {
-    expect(estTourDeLaNuit(nuit)).toBe(true);
-    expect(estTourDeLaNuit(autre)).toBe(false);
-  });
-  it('donne ses sujets au prompt comme liste de contrôle', () => {
-    const p = promptBriefing({ date: '2026-11-16', articles: [autre, nuit], dossiers: [] });
-    expect(p.message).toContain('## Le tour de la nuit');
-    expect(p.message).toContain('[a2] Israël, Yémen, Vulcan\n');
-    expect(p.systeme).toContain('liste de contrôle');
-    const sans = promptBriefing({ date: '2026-11-16', articles: [autre], dossiers: [] });
-    expect(sans.message).not.toContain('tour de la nuit');
-    expect(sans.systeme).not.toContain('liste de contrôle');
+describe('briefing économique et financier', () => {
+  it('sépare macro et marchés, exige deux sources pour un désaccord et interdit le conseil', () => {
+    const p = promptBriefing({ date: '2026-11-16', articles: [], dossiers: [] });
+    for (const section of ['## Macro', '## Marchés et finance', '## Désaccords entre sources', 'au moins DEUX sources distinctes', 'jamais de recommandation', 'objectif de cours']) {
+      expect(p.systeme).toContain(section);
+    }
+    expect(p.systeme).not.toMatch(/géopoliti/i);
   });
 });
 
@@ -189,17 +178,17 @@ describe('thèse et indicateurs', () => {
     expect(p.systeme).toContain('⚑ Indicateur');
   });
 
-  it('« Le fond » demande acteurs, enjeux et N.B. historiques, et trace la mémoire du modèle', () => {
+  it('« Le fond » demande acteurs, mécanismes et N.B. historiques, et trace la mémoire du modèle', () => {
     const p = promptFond({
-      front: { libelle: 'Guerre en Ukraine', depuis: 'février 2022' },
+      front: { libelle: 'Cycle de taux de la BCE', depuis: 'juillet 2022' },
       analyses: articles,
       affaires: [{ ...articles[0]!, id: '2', url: 'https://rfi.fr/2', titre: 'Pourparlers' }],
-      chronologie: [{ date: '2022-02-24', texte: 'Invasion à grande échelle', majeur: true }],
+      chronologie: [{ date: '2022-07-21', texte: 'Première hausse des taux depuis 2011', majeur: true }],
       aujourdhui: '2026-11-16',
     });
-    for (const section of ['## Les acteurs', '**Ligne rouge**', '## Les enjeux', '## N.B. historiques', '*Aujourd\'hui :*', '(mémoire)']) expect(p.systeme).toContain(section);
+    for (const section of ['## Les acteurs', '**Fonction de réaction**', '## Les mécanismes', '## N.B. historiques', '*Aujourd\'hui :*', '(mémoire)']) expect(p.systeme).toContain(section);
     expect(p.message).toMatch(/## Analyses de fond[^#]*\[a1\][^#]*## Actualité récente[^#]*\[a2\] .*Pourparlers/s);
-    expect(p.message).toContain('2022-02-24 : Invasion à grande échelle (grand moment)');
+    expect(p.message).toContain('2022-07-21 : Première hausse des taux depuis 2011 (grand moment)');
     expect([...p.refs.keys()]).toEqual(['a1', 'a2']);
   });
 
@@ -228,7 +217,7 @@ describe('thèse et indicateurs', () => {
     expect(couverture).toContain('aucun : revue, think-tank, institution');
     expect(decrireCouverture([])).toBe('Aucun article sélectionné.');
     const p = promptAtelier({ action: 'oublis', titre: 'Kyiv', these: 'x', brouillon: '', notes: [], articles, couverture, dossiers: [dossier] });
-    expect(p.systeme).toContain('Politique intérieure et opinions');
+    expect(p.systeme).toContain('Mécanismes de transmission');
     expect(p.systeme).toContain("## À combler d'abord");
     expect(p.message).toContain('## Couverture de sa sélection');
     expect(p.message).toContain('Gel sans accord.');
@@ -366,7 +355,7 @@ describe('appelerGemini', () => {
 
 describe('sigles anglais', () => {
   it('« US » en majuscules compte, « us » pronom non', () => {
-    expect(classer('Migrant caravan heads to US from Mexico').regions).toContain('amerique-nord');
+    expect(classer('Tariffs on US imports from Mexico').regions).toContain('etats-unis');
     expect(classer('Let us talk about it').regions).toEqual([]);
   });
 });
@@ -554,12 +543,12 @@ describe('catalogue', () => {
   it('croise les familles (ET) et additionne dans une famille (OU)', async () => {
     const { CATALOGUE, filtresSelection } = await import('../src/catalogue.ts');
     const prendre = (...ids: string[]) => CATALOGUE.filter((c) => ids.includes(c.id));
-    const f = filtresSelection(prendre('chine', 'taiwan', 'semi-conducteurs', 'r-europe', 't-climat'));
-    expect(f.regions).toEqual(['europe']);
-    expect(f.themes).toEqual(['climat']);
+    const f = filtresSelection(prendre('italie', 'espagne', 'banques-fr', 'r-zone-euro', 't-credit'));
+    expect(f.regions).toEqual(['zone-euro']);
+    expect(f.themes).toEqual(['credit']);
     expect(f.mots).toHaveLength(2);
-    expect(f.mots[0]).toContain('taipei');
-    expect(f.mots[1]).toContain('nvidia');
+    expect(f.mots[0]).toEqual(expect.arrayContaining(['meloni', 'spain']));
+    expect(f.mots[1]).toContain('bnp paribas');
   });
 
   it('a des identifiants uniques et des mots-clés valides pour la recherche', async () => {
@@ -597,9 +586,9 @@ describe('profondeur historique', async () => {
     expect(correspondMots('La flotte fantôme russe', ['flotte fantome'])).toBe(true);
     expect(correspondMots('Les semi-conducteurs chinois', ['semi-conducteur'])).toBe(true);
     expect(correspondMots('La flotte russe, fantôme', ['flotte fantome'])).toBe(false);
-    expect(frontsDe(['Frappes sur Kyiv']).map((f) => f.id)).toEqual(['f-ukraine']);
-    // Un seul extrait qui cite l'Ukraine en passant ne suffit pas.
-    expect(frontsDe(['Sommet du G20'], ['Il a aussi parlé de l’Ukraine.'])).toEqual([]);
+    expect(frontsDe(['Le Brent recule sous 60 dollars']).map((f) => f.id)).toEqual(['f-energie']);
+    // Un seul extrait qui cite le pétrole en passant ne suffit pas.
+    expect(frontsDe(['Sommet du G20'], ['Il a aussi parlé du pétrole.'])).toEqual([]);
   });
 
   it('rattrapage : jalons ancrés sur les titres cités, sans titre connu écartés', () => {
@@ -650,13 +639,11 @@ describe('lienArchive', () => {
   const instantane = (url: string) => `https://archive.ph/newest/${url}`;
   it('garde l’adresse publiée, sans paramètres', () => {
     expect(lienArchive('https://www.ft.com/content/675941c1?syn-25a6b1a6=1')).toBe(instantane('https://www.ft.com/content/675941c1'));
-    expect(lienArchive('https://asia.nikkei.com/economy/x')).toBe(instantane('https://asia.nikkei.com/economy/x'));
     expect(lienArchive('https://www.washingtonpost.com/world/2026/11/16/x/')).toBe(instantane('https://www.washingtonpost.com/world/2026/11/16/x/'));
   });
   it('rétablit le www et le slash final perdus par les anciennes collectes', () => {
     expect(lienArchive('https://nytimes.com/2026/11/16/world/x.html')).toBe(instantane('https://www.nytimes.com/2026/11/16/world/x.html'));
     expect(lienArchive('https://washingtonpost.com/world/2026/11/16/x')).toBe(instantane('https://www.washingtonpost.com/world/2026/11/16/x/'));
-    expect(lienArchive('https://foreignpolicy.com/2026/11/16/x')).toBe(instantane('https://foreignpolicy.com/2026/11/16/x/'));
   });
 });
 
@@ -671,48 +658,6 @@ describe('lienArchive : sites retenus seulement', () => {
 describe('nettoyerUrl', () => {
   it('retire le pistage mais garde le www et le slash final', () => {
     expect(nettoyerUrl('http://www.Liberation.fr/a/b/?utm_source=rss#x')).toBe('https://www.liberation.fr/a/b/');
-  });
-});
-
-describe('géographie des grands dossiers', () => {
-  it('donne une zone à chaque grand dossier, sans doublon', () => {
-    expect(ZONES.map((z) => z.id).sort()).toEqual(FRONTS.map((f) => f.id).sort());
-    for (const z of ZONES) {
-      expect(z.pays.length).toBeGreaterThan(0);
-      expect(Math.abs(z.centre[0])).toBeLessThanOrEqual(180);
-      expect(Math.abs(z.centre[1])).toBeLessThanOrEqual(90);
-    }
-  });
-
-  it('points chauds : identifiants uniques, distincts des grands dossiers, coordonnées et mots valides', () => {
-    const ids = POINTS_CHAUDS.map((p) => p.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const p of POINTS_CHAUDS) {
-      expect(ZONES.some((z) => z.id === p.id), p.id).toBe(false);
-      expect(Math.abs(p.point[0])).toBeLessThanOrEqual(180);
-      expect(Math.abs(p.point[1])).toBeLessThanOrEqual(90);
-      expect(p.mots.length, p.id).toBeGreaterThan(0);
-      expect(['guerre', 'tension']).toContain(p.niveau);
-    }
-  });
-
-  it('lieux stratégiques : identifiants uniques, distincts des autres, coordonnées et mots valides', () => {
-    const autres = new Set([...ZONES.map((z) => z.id), ...POINTS_CHAUDS.map((p) => p.id)]);
-    const ids = LIEUX_STRATEGIQUES.map((l) => l.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const l of LIEUX_STRATEGIQUES) {
-      expect(autres.has(l.id), l.id).toBe(false);
-      expect(Math.abs(l.point[0])).toBeLessThanOrEqual(180);
-      expect(Math.abs(l.point[1])).toBeLessThanOrEqual(90);
-      expect(l.mots.length, l.id).toBeGreaterThan(0);
-      expect(l.enjeu.length, l.id).toBeGreaterThan(0);
-    }
-  });
-
-  it('mesure l’accélération contre la moyenne quotidienne de la semaine', () => {
-    expect(acceleration(6, 14)).toBe(3);
-    expect(acceleration(2, 14)).toBe(1);
-    expect(acceleration(3, 6)).toBeNull(); // semaine trop maigre pour conclure
   });
 });
 
@@ -761,60 +706,3 @@ describe('lecture de la semaine', () => {
   });
 });
 
-import { ageFiche, blocRisques, lireReponseRisque, plafonnerPoints, promptAtelier as promptAtelierR, promptBriefing as promptBriefingR, promptEssentiel as promptEssentielR } from '../src/index.ts';
-
-describe('risque pays', () => {
-  it('lit la fiche, normalise le code et refuse ce qui n’est pas une fiche', () => {
-    const r = lireReponseRisque('```json\n{"pays":"irn","nom":"Iran","dateFiche":"2025-13","notes":[{"libelle":"OCDE","valeur":"7/7"},{"libelle":"","valeur":"x"}],"points":["a"]}\n```');
-    expect(r).toEqual({ ok: true, fiche: { pays: 'IRN', nom: 'Iran', organisme: 'Bpifrance', dateFiche: '', notes: [{ libelle: 'OCDE', valeur: '7/7' }], tendance: '', points: ['a'] } });
-    expect(lireReponseRisque('{"erreur":"un menu de restaurant"}')).toMatchObject({ ok: false, erreur: expect.stringContaining('menu') });
-    expect(lireReponseRisque('{"pays":"Iran"}').ok).toBe(false);
-    expect(lireReponseRisque('pas du json').ok).toBe(false);
-  });
-
-  it('plafonne les points à 600 caractères en tout', () => {
-    const points = plafonnerPoints(Array.from({ length: 5 }, () => 'x'.repeat(250)));
-    expect(points.join('').length).toBeLessThanOrEqual(600);
-    expect(points.at(-1)).toMatch(/…$/);
-  });
-
-  it('âge de la fiche et mention « ANCIENNE » dans les prompts', () => {
-    expect(ageFiche('2026-11', '2026-11-16')).toBe(15);
-    expect(ageFiche('', '2026-11-16')).toBeNull();
-    const fiche = { nom: 'Iran', organisme: 'Bpifrance', dateFiche: '2025-01', notes: [{ libelle: 'OCDE', valeur: '7/7' }], tendance: '', points: ['Sanctions.'] };
-    const bloc = blocRisques([fiche], '2026-11-16');
-    expect(bloc).toContain('ANCIENNE');
-    expect(bloc).toContain('OCDE : 7/7');
-
-    const brief = promptBriefingR({ date: '2026-11-16', articles: [], dossiers: [], risques: bloc });
-    expect(brief.message).toContain('Évaluations de risque pays');
-    expect(brief.systeme).toContain('pas une source de faits');
-    expect(promptBriefingR({ date: '2026-11-16', articles: [], dossiers: [] }).systeme).not.toContain('risque pays');
-
-    const ess = promptEssentielR({ front: { libelle: 'Iran' }, affaires: [], analyses: [], chronologie: [], aujourdhui: '2026-11-16', risques: bloc });
-    expect(ess.systeme).toContain('## Face au risque pays');
-    expect(promptEssentielR({ front: { libelle: 'Iran' }, affaires: [], analyses: [], chronologie: [], aujourdhui: '2026-11-16' }).systeme).not.toContain('Face au risque');
-
-    const at = promptAtelierR({ action: 'oublis', titre: 't', these: '', brouillon: '', notes: [], articles: [], risques: bloc });
-    expect(at.message).toContain('Iran (Bpifrance');
-  });
-});
-
-describe('risque pays : réponse imparfaite', () => {
-  it('accepte une virgule finale et signale un JSON tronqué', () => {
-    expect(lireReponseRisque('{"pays":"DZA","nom":"Algérie","points":["a",],}').ok).toBe(true);
-    const r = lireReponseRisque('{"pays":"DZA","nom":"Algérie","points":["a"');
-    expect(r).toMatchObject({ ok: false, erreur: expect.stringContaining('tronqué') });
-  });
-});
-
-describe('pays des fiches risque par grand dossier', () => {
-  it('chaque entrée vise une zone de la carte, en codes ISO alpha-3, sans doublon avec le théâtre', () => {
-    for (const [id, pays] of Object.entries(PAYS_RISQUE)) {
-      const zone = ZONES.find((z) => z.id === id);
-      expect(zone, id).toBeDefined();
-      for (const p of pays) expect(p).toMatch(/^[A-Z]{3}$/);
-      expect(pays.filter((p) => zone!.pays.includes(p)), id).toEqual([]);
-    }
-  });
-});

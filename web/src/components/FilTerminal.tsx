@@ -1,6 +1,6 @@
 /**
  * Fil en mode terminal (grand écran) : trois colonnes.
- *   gauche  : dossiers, régions, thèmes avec le volume des dernières 24 h
+ *   gauche  : dossiers, zones, thèmes avec le volume des dernières 24 h
  *   centre  : une ligne par sujet, avec ce qu'il y a de neuf
  *   droite  : le sujet sélectionné, ses articles (seul le neuf est montré), tes notes
  */
@@ -485,7 +485,7 @@ function PanneauFiltresTerminal({ etat }: { etat: EtatGeneral | null }) {
     </h2>
   );
 
-  // Régions et thèmes : repliés par défaut, et seulement ce qui a bougé en 24 h (ou ce qui est coché).
+  // Zones et thèmes : repliés par défaut, et seulement ce qui a bougé en 24 h (ou ce qui est coché).
   const repliable = (
     cle: 'regions' | 'themes',
     t: string,
@@ -530,11 +530,11 @@ function PanneauFiltresTerminal({ etat }: { etat: EtatGeneral | null }) {
       )}
       <div className={ecrire ? 'mt-2' : ''}>
         {ecrire && ligne('favoris', 'Favoris', undefined, f.favoris, () => f.modifier({ favoris: !f.favoris, ecartes: false }))}
-        <span title="Faits divers, sport, culture… écartés du fil par le tri géopolitique (24 h). Pour vérifier le tri.">
+        <span title="Faits divers, sport, culture… écartés du fil par le tri économique et financier (24 h). Pour vérifier le tri.">
           {ligne('ecartes', 'Écartés', etat?.ecartes24h, f.ecartes, () => f.modifier({ ecartes: !f.ecartes, favoris: false }))}
         </span>
       </div>
-      {repliable('regions', 'Régions', REGIONS, LIBELLES_REGIONS, etat?.regions24h)}
+      {repliable('regions', 'Zones', REGIONS, LIBELLES_REGIONS, etat?.regions24h)}
       {repliable('themes', 'Thèmes', THEMES, LIBELLES_THEMES, etat?.themes24h)}
     </nav>
   );

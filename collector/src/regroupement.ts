@@ -22,7 +22,7 @@ const cle = process.env.GEMINI_API_KEY;
 
 const brut = await lireContexteSujets(config, 96);
 
-// 1. Tri géopolitique : faits divers, sport, culture… sont écartés du fil (et des sujets).
+// 1. Tri économique et financier : faits divers, sport, culture… sont écartés du fil (et des sujets).
 const planTri = planifierTri(brut.articles);
 let ecartes: Set<string> | null = null;
 if (planTri.aJuger.length && cle) {

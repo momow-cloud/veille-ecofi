@@ -21,7 +21,7 @@ describe('analyserFlux', () => {
     ]);
     const [premier] = articles;
     expect(premier?.resume).toBe('Les juntes sahéliennes confirment leur retrait.');
-    expect(premier?.regions).toContain('afrique');
+    expect(premier?.regions).toContain('emergents');
     expect(premier?.publieLe).toBe('2026-11-14T07:00:00.000Z');
   });
 
@@ -31,7 +31,7 @@ describe('analyserFlux', () => {
     expect(articles.map((a) => a.titre)).toEqual(['Will the US and Iran return to war?', 'Russia - Ukraine: the Black Sea front']);
     expect(articles.every((a) => a.resume === '')).toBe(true);
     expect(articles[0]?.url).toMatch(/^https:\/\/news\.google\.com\/rss\/articles\//);
-    expect(articles[0]?.regions).toContain('moyen-orient');
+    expect(articles[0]?.regions).toContain('etats-unis');
   });
 
   it('ne stocke jamais le texte intégral', async () => {
@@ -45,14 +45,15 @@ describe('analyserFlux', () => {
   it('lit un flux Atom et décode les entités', async () => {
     const [a] = await analyserFlux(fixture('atom.xml'), source(), maintenant);
     expect(a?.titre).toBe('Washington & Pékin : la trêve commerciale vacille');
-    expect(a?.regions).toEqual(expect.arrayContaining(['amerique-nord', 'asie-est']));
-    expect(a?.themes).toContain('economie-sanctions');
+    expect(a?.regions).toEqual(expect.arrayContaining(['etats-unis', 'chine']));
+    expect(a?.themes).toContain('commerce');
   });
 
   it('lit un flux RDF (RSS 1.0)', async () => {
     const [a] = await analyserFlux(fixture('rdf.xml'), source(), maintenant);
     expect(a?.titre).toMatch(/Germany/);
-    expect(a?.themes).toContain('conflits-defense');
+    expect(a?.regions).toContain('allemagne');
+    expect(a?.themes).toContain('finances-publiques');
   });
 });
 

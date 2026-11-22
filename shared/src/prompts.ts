@@ -3,7 +3,6 @@
  * et de l'atelier : un lecteur expert, qui veut le delta, pas un cours.
  */
 import { GRILLE_ANALYSE, type ActionAtelier } from './constantes.ts';
-import { CONSIGNE_RISQUES } from './risques.ts';
 
 export { LIBELLES_ACTIONS } from './constantes.ts';
 
@@ -27,12 +26,15 @@ export interface DossierContexte {
   indicateurs?: string[] | undefined;
 }
 
-const PROFIL_LECTEUR = `Ton lecteur est un analyste géopolitique confirmé (plusieurs années de travail sur les grands dossiers). Il publie ses propres analyses.
+const PROFIL_LECTEUR = `Ton lecteur est un analyste confirmé en économie et en finance (macro, banques centrales, marchés, régulation). Il publie ses propres analyses.
 Règles absolues :
-- Aucune définition, aucun rappel historique, aucun contexte qu'un spécialiste connaît déjà.
+- Aucune définition, aucun rappel des bases, aucun contexte qu'un spécialiste connaît déjà.
 - Tu ne penses pas à sa place : tu fais gagner du temps sur la veille et tu le challenges. Pas de conclusion définitive, pas de « il faut ».
-- Chaque fait est rattaché à sa source avec la référence fournie, sous la forme [a12]. Plusieurs sources : [a12][a31]. N'invente jamais de référence ni de fait absent des extraits.
-- Les extraits sont des chapôs de presse, parfois tronqués : distingue ce qui est établi de ce qui est rapporté ou supposé.
+- Outil d'analyse, pas de conseil : jamais de recommandation d'achat, de vente, de conservation ou d'allocation, jamais d'objectif de cours ni de prévision de prix présentée comme la tienne. Tu analyses des mécanismes, des acteurs, des risques. Un objectif de cours ou une recommandation d'analyste peut être rapporté comme un fait, attribué à sa source.
+- Chaque fait est rattaché à sa source avec la référence fournie, sous la forme [a12]. Plusieurs sources : [a12][a31]. N'invente jamais de référence, de fait, de chiffre ni de consensus absent des extraits.
+- Un chiffre garde son unité, sa période et sa base (sur un an, sur un trimestre, en rythme annualisé, en variation ou en niveau). Ne compare pas des chiffres de bases différentes.
+- Reprends le vocabulaire des sources : ne requalifie pas un fait (une baisse n'est pas un krach, un recul n'est pas une récession, un écart de taux qui s'élargit n'est pas une crise). Pas de surenchère : l'ampleur dite doit être celle que les extraits établissent.
+- Les extraits sont des chapôs de presse, parfois tronqués : distingue ce qui est établi (chiffre publié, décision) de ce qui est rapporté, anticipé ou supposé.
 - Français précis et dense. Phrases courtes. Pas de remplissage, pas d'emphase.`;
 
 function blocArticles(articles: ArticleContexte[]): { texte: string; refs: Map<string, ArticleContexte> } {
@@ -44,20 +46,6 @@ function blocArticles(articles: ArticleContexte[]): { texte: string; refs: Map<s
     return `[${ref}] (${a.source}, ${a.publieLe.slice(0, 16).replace('T', ' ')}) ${a.titre}${resume}`;
   });
   return { texte: lignes.join('\n'), refs };
-}
-
-/**
- * « Pendant que vous dormiez » de Courrier international : chaque matin vers 4-5 h, un tour des
- * informations de la nuit vu par la presse étrangère. Le flux n'en donne que le titre (la liste
- * des sujets) et un chapô générique : le briefing s'en sert comme liste de sujets à vérifier.
- */
-export function estTourDeLaNuit(a: Pick<ArticleContexte, 'url' | 'titre'>): boolean {
-  return a.url.includes('courrierinternational.com') && (/pendant-que-vous-dormiez/.test(a.url) || /informations de la nuit/i.test(a.titre));
-}
-
-/** Les sujets du tour de la nuit : le titre sans « : les informations de la nuit ». */
-function sujetsDeLaNuit(titre: string): string {
-  return titre.replace(/\s*:\s*les informations de la nuit\s*$/i, '').trim();
 }
 
 function blocDossiers(dossiers: DossierContexte[]): string {
@@ -86,18 +74,9 @@ export function promptBriefing(options: {
   articles: ArticleContexte[];
   dossiers: DossierContexte[];
   briefingPrecedent?: string | null;
-  /** Fiches de risque pays déposées par le lecteur, déjà mises en forme (blocRisques). */
-  risques?: string | undefined;
 }): PromptBriefing {
   const { texte, refs } = blocArticles(options.articles);
   const avecDossiers = options.dossiers.length > 0;
-  const nuit = [...refs].filter(([, a]) => estTourDeLaNuit(a));
-  const blocNuit = nuit.length
-    ? `## Le tour de la nuit (Courrier international, « Pendant que vous dormiez »)
-${nuit.map(([ref, a]) => `[${ref}] ${sujetsDeLaNuit(a.titre)}`).join('\n')}
-
-`
-    : '';
   // Sans dossier, Gemini inventait des « dossiers suivis » (vu sur le premier briefing réel).
   const sectionDossiers = avecDossiers
     ? `## Dossiers suivis
@@ -119,23 +98,21 @@ ${
 
 Structure attendue, en Markdown, sans autre titre :
 ## L'essentiel
-3 à 5 puces : les mouvements qui changent réellement la donne, tous dossiers confondus.
+3 à 5 puces : les mouvements qui changent réellement la donne, macro et marchés confondus.
+## Macro
+Banques centrales, inflation, croissance et emploi, finances publiques, commerce, énergie. 2 à 6 puces, les décisions et chiffres publiés d'abord, puis ce qui change dans les anticipations. Omets la section un jour sans rien de neuf.
+## Marchés et finance
+Taux et crédit, change, banques et stabilité financière, opérations (fusions, introductions en bourse, levées), résultats, régulation. 2 à 6 puces. Un mouvement de marché n'entre que si une source l'explique ou s'il fait date ; pas de relevé de cours.
 ${sectionDossiers}## Signaux faibles
 2 à 5 faits mineurs, isolés ou périphériques, qui pourraient compter. Dis pourquoi en une demi-phrase et marque l'incertitude.
 ## Désaccords entre sources
-Quand des sources divergent sur un fait, un chiffre ou une lecture : qui dit quoi, en une ou deux lignes chacun. Si aucun désaccord réel, omets la section.
+Seulement quand au moins DEUX sources distinctes (deux références de deux médias ou institutions différents) rapportent le même fait, le même chiffre ou la même décision autrement, ou en tirent des lectures opposées : qui dit quoi, une ligne chacune, chaque ligne avec sa référence. Deux responsables qui s'opposent dans un même article ne sont pas un désaccord entre sources. Sans désaccord réel, omets la section entière.
 ## Angles possibles
 2 à 4 questions ou hypothèses à tester qui pourraient nourrir une analyse publiée. Formule-les comme des pistes, pas comme des thèses.
 
-Ignore les faits divers, le sport, la culture et la politique intérieure sans portée internationale.${
-    nuit.length
-      ? `\n\nLe « tour de la nuit » de Courrier international liste les sujets que la presse étrangère a traités pendant la nuit (titre seul, sans contenu). Sers-t'en comme liste de contrôle : pour chaque sujet à portée internationale, cherche les articles qui en parlent et traite-le s'il compte. Ne l'écarte pas sans raison, et ne cite ce tour comme source que si aucun autre article ne couvre le sujet ; dans ce cas, dis que le fait reste à recouper.`
-      : ''
-  }${
-    options.risques ? `\n\n${CONSIGNE_RISQUES} Place ces remarques dans « L'essentiel » ou « Signaux faibles », jamais dans une section à part.` : ''
-  }`;
+Hors champ, à ignorer même en signal faible : faits divers, sport, culture, santé d'une personnalité, politique intérieure sans conséquence économique ou financière, conseils d'épargne et de placement aux particuliers.`;
 
-  const message = `${options.risques ? `## Évaluations de risque pays (ses fiches)\n${options.risques}\n\n` : ''}${blocNuit}${avecDossiers ? `## Dossiers suivis et état des connaissances du lecteur\n${blocDossiers(options.dossiers)}\n\n` : ''}## Briefing de la veille (pour éviter les redites : ne le recopie pas, n'en reprends un point que s'il a changé, et ne cite pas ses sources)
+  const message = `${avecDossiers ? `## Dossiers suivis et état des connaissances du lecteur\n${blocDossiers(options.dossiers)}\n\n` : ''}## Briefing de la veille (pour éviter les redites : ne le recopie pas, n'en reprends un point que s'il a changé, et ne cite pas ses sources)
 ${options.briefingPrecedent?.trim() ? sansLiens(options.briefingPrecedent).slice(0, 6000) : '(aucun)'}
 
 ## Articles des dernières 24 heures (${options.articles.length})
@@ -151,21 +128,21 @@ const CONSIGNES_ATELIER: Record<ActionAtelier, string> = {
 Pour chaque partie : l'idée directrice en une ligne et les références qui l'appuient. Signale la partie la plus fragile de chaque plan.`,
   contradiction: `Joue l'avocat du diable contre sa thèse. Donne les 4 à 6 objections les plus sérieuses qu'un spécialiste lui opposerait, du plus fort au plus faible.
 Pour chacune : l'argument, ce qui l'appuie dans les extraits (références) ou en dehors (dis-le), et ce qu'il faudrait vérifier pour y répondre.`,
-  angles: `Propose 4 à 6 angles d'analyse peu traités par les sources fournies (échelle, acteur, temporalité, comparaison, conséquence de second ordre…).
+  angles: `Propose 4 à 6 angles d'analyse peu traités par les sources fournies (canal de transmission, acteur, horizon, comparaison entre pays ou entre cycles, effet de second tour…).
 Pour chaque angle : la question en une ligne, pourquoi il est sous-exploité, et quel type de données ou de source permettrait de le traiter.`,
-  'angles-morts': `Relis la thèse, les notes et le brouillon. Liste ce qui manque : acteurs absents, hypothèses implicites, faits contradictoires dans les extraits, risques de biais (sources d'un seul camp, d'une seule langue…), chiffres à vérifier.
+  'angles-morts': `Relis la thèse, les notes et le brouillon. Liste ce qui manque : acteurs absents, hypothèses implicites (sur les taux, le change, la croissance…), faits contradictoires dans les extraits, risques de biais (sources d'une seule place financière, d'une seule langue, du seul point de vue des marchés ou des seules institutions…), chiffres à vérifier ou dont la base n'est pas dite.
 Sois direct et concret, une ligne par point.`,
   oublis: `Vérifie que son analyse ne laisse rien de côté. Passe-la au crible de cette grille, dimension par dimension :
 ${GRILLE_ANALYSE.map((g) => `- ${g.libelle} : ${g.question}`).join('\n')}
 Structure attendue :
 ## La grille
-Une puce par dimension, dans l'ordre : le nom en gras, puis « traité », « effleuré » ou « absent », puis en une ligne ce qui manque précisément (l'acteur, le levier, l'échéance…), avec une référence d'article s'il y en a une qui le montre. Une dimension sans portée réelle pour ce sujet : dis-le en trois mots, ne force pas.
+Une puce par dimension, dans l'ordre : le nom en gras, puis « traité », « effleuré » ou « absent », puis en une ligne ce qui manque précisément (l'acteur, le canal, le chiffre, l'échéance…), avec une référence d'article s'il y en a une qui le montre. Une dimension sans portée réelle pour ce sujet : dis-le en trois mots, ne force pas.
 ## Ses sources
-Lis la couverture fournie (langues, types, noms de sources). Dis quels points de vue sa sélection ne voit pas (pays, camps, langues, types d'analyse) et quel type de source les donnerait. Ne cite que des sources que tu connais.
+Lis la couverture fournie (langues, types, noms de sources). Dis quels points de vue sa sélection ne voit pas (pays, institutions, marchés, langues, types d'analyse) et quel type de source les donnerait. Ne cite que des sources que tu connais.
 ## À combler d'abord
 Les 3 trous qui fragilisent le plus sa thèse, du plus grave au moins grave, une ligne chacun.
 Si sa lecture d'un dossier rattaché est fournie, ne lui signale pas comme manquant ce qu'il sait déjà.`,
-  precedents: `Éprouve sa thèse par l'histoire. Propose 3 précédents : un qui l'appuie, un qui la contredit, un inattendu (autre région ou autre époque, même mécanisme).
+  precedents: `Éprouve sa thèse par l'histoire économique et financière. Propose 3 précédents (cycles, crises, chocs, épisodes de politique monétaire ou budgétaire) : un qui l'appuie, un qui la contredit, un inattendu (autre pays ou autre époque, même mécanisme).
 Pour chacun, un titre ### « Nom (année ou période) » puis : ce qui rapproche, où l'analogie casse, ce que ça implique pour sa thèse (la renforcer, la nuancer, la reformuler).
 Si une chronologie de dossier est fournie, dis en deux ou trois lignes où se place son sujet dans cette séquence.
 Termine par une ligne « Analogie piège » : celle qu'on lui opposera ou qu'il serait tenté de faire, et pourquoi elle trompe.
@@ -202,17 +179,13 @@ export function promptAtelier(options: {
   couverture?: string | undefined;
   /** Ses dossiers rattachés aux grands dossiers dont parle la pièce (action « oublis »). */
   dossiers?: DossierContexte[] | undefined;
-  /** Fiches de risque pays des grands dossiers concernés (blocRisques). */
-  risques?: string | undefined;
 }): PromptBriefing {
   const { texte, refs } = blocArticles(options.articles);
   const systeme = `${PROFIL_LECTEUR}
 
 Il prépare une analyse. Tu l'aides à structurer et à éprouver SA réflexion, tu ne rédiges pas à sa place : ni introduction, ni paragraphe prêt à publier.
 
-${CONSIGNES_ATELIER[options.action]}${
-    options.risques ? `\n\n${CONSIGNE_RISQUES} Ici, c'est sa thèse et son brouillon qu'on confronte à ces évaluations : s'ils s'en écartent sans le dire, signale-le.` : ''
-  }
+${CONSIGNES_ATELIER[options.action]}
 
 Réponds en Markdown, sans préambule.`;
   const message = `## Sujet
@@ -230,9 +203,7 @@ ${options.brouillon.trim() ? options.brouillon.trim().slice(0, 8000) : '(vide)'}
 ## Articles sélectionnés
 ${texte || '(aucun)'}${options.couverture ? `\n\n## Couverture de sa sélection\n${options.couverture}` : ''}${
     options.dossiers?.length ? `\n\n## Sa lecture (dossiers rattachés)\n${blocDossiers(options.dossiers)}` : ''
-  }${options.chronologies?.length ? `\n\n## Chronologie des grands dossiers concernés\n${blocChronologies(options.chronologies)}` : ''}${
-    options.risques ? `\n\n## Évaluations de risque pays (ses fiches)\n${options.risques}` : ''
-  }`;
+  }${options.chronologies?.length ? `\n\n## Chronologie des grands dossiers concernés\n${blocChronologies(options.chronologies)}` : ''}`;
   return { systeme, message, refs };
 }
 
@@ -514,7 +485,7 @@ function recupererParMorceaux(texte: string, prompt: PromptApports, r: ReponseAp
   for (const m of texte.matchAll(apport)) poserApport(r, prompt, m[1], m[2] === undefined ? null : decoder(m[2]));
 }
 
-// ── Tri géopolitique ─────────────────────────────────────────────────
+// ── Tri économique et financier ─────────────────────────────────────────────────
 
 export interface ArticleATrier {
   id: string;
@@ -531,7 +502,7 @@ export interface PromptTri {
 }
 
 /**
- * Écarte du fil ce qui n'a pas de portée géopolitique (faits divers, sport, culture…).
+ * Écarte du fil ce qui n'a pas de portée économique ou financière (faits divers, sport, culture, conseils aux particuliers…).
  * Jugé sur le titre et un court extrait. Seuls les articles écartés sont cités dans la réponse :
  * une sortie courte, et un article oublié par le modèle reste dans le fil.
  */
@@ -543,27 +514,23 @@ export function promptTri(articles: ArticleATrier[]): PromptTri {
     const extrait = a.resume.length > 220 ? `${a.resume.slice(0, 220)}…` : a.resume;
     return `[${ref}] (${a.source}) ${a.titre}${extrait ? ` — ${extrait}` : ''}`;
   });
-  const systeme = `Tu tries le fil de veille d'un analyste en géopolitique. Tu n'écartes que ce qui est CLAIREMENT sans portée politique, stratégique ou internationale. Tout le reste se garde : il vaut mieux laisser passer un article moyen que d'en cacher un utile.
+  const systeme = `Tu tries le fil de veille d'un analyste en économie et en finance. Tu n'écartes que ce qui est CLAIREMENT sans portée économique ou financière. Tout le reste se garde : il vaut mieux laisser passer un article moyen que d'en cacher un utile.
 
 ÉCARTE seulement :
-- faits divers : crimes et procès de particuliers, accidents, sauvetages, évasions, bavures locales ;
-- sport : matchs, résultats, compétitions, transferts, entraîneurs ;
-- culture et divertissement : musique, cinéma, séries, jeux vidéo, littérature, Eurovision, festivals, concours de beauté, ventes aux enchères d'art ;
-- people et vie privée des célébrités, des sportifs, des familles royales ;
-- consommation, tourisme, gastronomie, art de vivre, insolite, science grand public (astronomie…) ;
-- météo ordinaire et alertes sanitaires locales ;
-- pannes et incidents techniques sans enjeu de souveraineté ni d'attaque ;
-- vie courante d'une entreprise sans dimension étatique ni stratégique (résultats, introduction en Bourse, rachat de distributeur, ouverture de magasins, stratégie marketing).
+- faits divers, sport, culture et divertissement, people, art de vivre, insolite, science grand public ;
+- météo ordinaire, alertes sanitaires locales ;
+- politique intérieure, diplomatie ou conflit sans conséquence économique ou financière dite dans le titre ou l'extrait ;
+- conseils pratiques d'épargne et de consommation aux particuliers (meilleur livret, comment déclarer ses impôts, bons plans), publireportages, palmarès de produits ;
+- lancements de produits, ouvertures de magasins, campagnes marketing, nominations de second rang ;
+- prévisions de cours et recommandations de titres sans analyse (« faut-il acheter X ? », « trois actions à suivre »).
 
-GARDE toujours, même si le titre parle d'entreprise, de marché ou de politique intérieure :
-- conflits, défense, diplomatie, sanctions, commerce international, droits de douane ;
-- secteurs stratégiques et rivalités de puissance : semi-conducteurs et puces (Nvidia, TSMC…), IA, spatial militaire ou de souveraineté, minerais critiques, mines et corridors logistiques, énergie, chaînes d'approvisionnement avec la Chine, industrie automobile et électrique face à la Chine ;
-- économie politique : banques centrales, interventions de change, dette souveraine, politique industrielle, pression d'un gouvernement sur une entreprise ;
-- politique intérieure de tout pays : élections, partis, gouvernements, Brexit, grandes manifestations et mouvements sociaux, répression, minorités, justice politique ;
-- régulation des grandes plateformes par les États (amendes, enquêtes), cyberattaques d'ampleur ;
-- migrations, climat comme enjeu politique, santé publique internationale (épidémies), droit international, terrorisme ;
-- analyses, tribunes et entretiens de fond.
-Un fait divers, un événement sportif ou culturel qui devient une affaire entre États (otage, journaliste détenu, boycott, attribution d'un Mondial disputée entre pays, sanctions) se garde.
+GARDE toujours :
+- banques centrales, inflation, croissance, emploi, finances publiques, fiscalité, commerce et droits de douane, énergie et matières premières ;
+- marchés (taux, change, actions, crédit), banques, assurance, gestion d'actifs, private equity, fusions-acquisitions, introductions en bourse, défauts et restructurations ;
+- résultats des grandes entreprises et des secteurs qui font l'économie (banques, énergie, industrie, technologie, luxe, automobile…) ;
+- régulation, supervision, sanctions d'un régulateur, crypto-actifs, monnaies numériques de banque centrale ;
+- géopolitique, élections, crise politique ou conflit quand l'article en dit l'effet sur l'économie, les marchés ou une entreprise ;
+- publications d'institutions (banques centrales, INSEE, Eurostat, OCDE, FMI, BRI…), analyses, tribunes et entretiens de fond.
 
 Juge chaque article pour lui-même, avec la même règle quelle que soit la langue : deux articles sur le même événement reçoivent le même verdict.
 
@@ -636,9 +603,9 @@ export function promptTraduction(articles: ArticleATraduire[]): PromptTraduction
     refs.set(ref, a.id);
     return JSON.stringify({ ref, titre: a.titre, resume: a.resume.slice(0, 600) });
   });
-  const systeme = `Tu traduis en français, pour un analyste en géopolitique, le titre et le court extrait d'articles de presse étrangère.
+  const systeme = `Tu traduis en français, pour un analyste en économie et en finance, le titre et le court extrait d'articles de presse étrangère.
 - Traduction fidèle et sobre, registre de presse française (Le Monde, AFP). Rien d'ajouté, rien de résumé, rien de commenté.
-- Garde les noms propres sous leur forme française usuelle (Kyiv → Kyiv, Beijing → Pékin, Gaza Strip → bande de Gaza), les sigles connus en français (NATO → OTAN, UN → ONU), les citations entre guillemets français.
+- Garde les noms propres sous leur forme française usuelle (Beijing → Pékin), les sigles connus en français (ECB → BCE, IMF → FMI, OECD → OCDE, BIS → BRI, CPI → indice des prix à la consommation), le vocabulaire de place français (Treasuries → bons du Trésor américain, yield → rendement, basis points → points de base), les citations entre guillemets français. Garde les nombres et leurs unités tels quels.
 - Extrait vide : renvoie une chaîne vide.
 Réponds uniquement en JSON, sans texte autour : {"traductions":[{"ref":"a1","titre":"…","resume":"…"}]}, une entrée par article.`;
   return { systeme, message: blocs.join('\n'), refs };
@@ -687,7 +654,7 @@ function blocChronologies(chronologies: ChronologieContexte[]): string {
     .join('\n\n');
 }
 
-const CRITERES_JALON = `Un jalon est un tournant qu'on garderait dans une chronologie du dossier relue dans cinq ans : accord, cessez-le-feu ou rupture de négociation ; offensive majeure, prise ou perte d'une ville clé ; sanction, mesure ou décision inédite ; élection, chute ou changement de dirigeant ; premier recours à une arme, à un moyen ou à un acteur ; revirement d'une puissance ; escalade ou extension du conflit à un nouvel acteur ou un nouveau territoire ; ouverture, reprise ou échec d'une négociation ; sommet ou annonce qui engage une puissance. Ne sont PAS des jalons : déclarations sans suite, combats et frappes ordinaires, rencontres de routine, menaces, analyses, rumeurs.`;
+const CRITERES_JALON = `Un jalon est un tournant qu'on garderait dans une chronologie du dossier relue dans cinq ans : décision de politique monétaire qui change de cap (premier geste d'un cycle, pause, pivot, mesure exceptionnelle) ; chiffre publié qui marque une rupture (inflation, emploi, croissance, déficit) ; dégradation ou relèvement d'une note souveraine ; vote ou rejet d'un budget, chute d'un gouvernement pour raison budgétaire ; droits de douane, accord commercial ou mesure de rétorsion inédits ; défaut, faillite, sauvetage ou intervention publique ; décision d'un régulateur qui change les règles ; opération qui reconfigure un secteur ; changement de dirigeant d'une institution. Ne sont PAS des jalons : déclarations sans suite, mouvements de marché ordinaires, publications conformes aux attentes, rumeurs, analyses, prévisions.`;
 
 export interface SujetPourJalon {
   id: string;
@@ -749,7 +716,7 @@ Sujets de ces derniers jours :
 ${sujets.join('\n')}`;
   });
 
-  const systeme = `Tu tiens la chronologie de grands dossiers géopolitiques pour un analyste confirmé.
+  const systeme = `Tu tiens la chronologie de grands dossiers économiques et financiers pour un analyste confirmé.
 ${CRITERES_JALON}
 Pour chaque dossier, retiens parmi les sujets proposés ceux qui feront date dans sa chronologie : une étape qu'un analyste voudrait retrouver datée dans trois mois. Zéro est possible un jour calme, mais ne sois pas avare : trois au plus par dossier. Ne reprends pas un événement déjà présent dans les derniers jalons. Un sujet sans rapport réel avec le dossier (mot-clé trompeur) est ignoré.
 Pour chaque jalon :
@@ -800,7 +767,7 @@ export interface PromptPropositions {
  * vérifie un par un, ils restent marqués « à vérifier » jusque-là.
  */
 export function promptPropositionsJalons(front: { libelle: string; depuis?: string | undefined; mots?: string[] | undefined }, connus: JalonContexte[]): PromptPropositions {
-  const systeme = `Tu proposes à un analyste géopolitique confirmé les jalons de la chronologie du dossier « ${front.libelle} »${front.depuis ? `, ouvert en ${front.depuis}` : ''}, jusqu'à ta connaissance la plus récente. Il vérifiera chaque ligne : tu n'as pas accès au web, tu réponds de mémoire.
+  const systeme = `Tu proposes à un analyste confirmé en économie et en finance les jalons de la chronologie du dossier « ${front.libelle} »${front.depuis ? `, ouvert en ${front.depuis}` : ''}, jusqu'à ta connaissance la plus récente. Il vérifiera chaque ligne : tu n'as pas accès au web, tu réponds de mémoire.
 ${CRITERES_JALON}
 Règles :
 - 12 à 20 jalons, seulement des tournants. Un ou deux antécédents antérieurs à l'ouverture du dossier si, et seulement si, ils sont indispensables pour en comprendre la logique.
@@ -872,7 +839,7 @@ export function promptRattrapage(
   });
   const premier = mois[0]?.mois ?? '';
   const dernier = mois.at(-1)?.mois ?? '';
-  const systeme = `Tu complètes la chronologie du dossier « ${front.libelle} »${front.depuis ? ` (ouvert en ${front.depuis})` : ''} pour un analyste géopolitique confirmé, sur la période ${premier} à ${dernier}. Ta mémoire ne couvre pas cette période : tu ne disposes que des titres de presse ci-dessous, relevés mois par mois.
+  const systeme = `Tu complètes la chronologie du dossier « ${front.libelle} »${front.depuis ? ` (ouvert en ${front.depuis})` : ''} pour un analyste confirmé en économie et en finance, sur la période ${premier} à ${dernier}. Ta mémoire ne couvre pas cette période : tu ne disposes que des titres de presse ci-dessous, relevés mois par mois.
 ${CRITERES_JALON}
 Règles :
 - Seulement ce que les titres établissent. Un fait annoncé par un seul titre isolé, au conditionnel, ou démenti ensuite, ne figure pas. Rien de ta mémoire.
@@ -923,7 +890,7 @@ ${CONSIGNE_COMPARAISON}
 
 Il lit un événement en cours et veut le situer dans le temps long, pour mieux l'analyser. Structure attendue, en Markdown, sans autre titre ni préambule :
 ## Précédents
-2 ou 3 précédents, du plus éclairant au moins éclairant. Cherche le mécanisme commun (rapport de force, logique d'acteur, séquence), y compris dans d'autres régions ou d'autres époques. Évite l'analogie de commentateur évidente, sauf pour la démonter. Pour chacun, un titre ### « Nom (année ou période) » puis :
+2 ou 3 précédents, du plus éclairant au moins éclairant. Cherche le mécanisme commun (canal de transmission, fonction de réaction, séquence d'une crise), y compris dans d'autres pays ou d'autres époques. Évite l'analogie de commentateur évidente, sauf pour la démonter. Pour chacun, un titre ### « Nom (année ou période) » puis :
 - **Ce qui rapproche** : le mécanisme commun, une ou deux lignes.
 - **Où l'analogie casse** : la différence qui compte le plus.
 - **À surveiller** : l'indicateur concret que le précédent invite à suivre.
@@ -967,8 +934,6 @@ export function promptEssentiel(options: {
   aujourdhui: string;
   /** Ses dossiers rattachés à ce grand dossier : sa lecture, sa thèse, ses indicateurs. */
   dossiers?: DossierContexte[] | undefined;
-  /** Fiches de risque pays du théâtre (blocRisques). */
-  risques?: string | undefined;
 }): PromptBriefing {
   const dossiers = options.dossiers ?? [];
   const avecLecture = dossiers.length > 0;
@@ -982,16 +947,16 @@ export function promptEssentiel(options: {
   const lignes = texte.split('\n');
   const systeme = `${PROFIL_LECTEUR}
 
-Il ouvre la page du grand dossier « ${options.front.libelle} »${options.front.depuis ? ` (ouvert en ${options.front.depuis})` : ''} et veut, en deux minutes, savoir où il en est aujourd'hui (${options.aujourdhui}). Ce n'est pas un cours : il connaît l'histoire du dossier. Ce qu'il lui faut, c'est l'état du rapport de force et ce qui a bougé.
+Il ouvre la page du grand dossier « ${options.front.libelle} »${options.front.depuis ? ` (ouvert en ${options.front.depuis})` : ''} et veut, en deux minutes, savoir où il en est aujourd'hui (${options.aujourdhui}). Ce n'est pas un cours : il connaît l'histoire du dossier. Ce qu'il lui faut, c'est l'état des lieux chiffré, les positions des acteurs et ce qui a bougé.
 Structure attendue, en Markdown, sans autre titre ni préambule :
 ## Où on en est
 3 à 5 puces. La situation actuelle, chacune avec ses sources. Ce qui a changé ces dernières semaines d'abord.
 ## Ce qu'il faut avoir en tête
-3 à 5 puces : les ressorts qui commandent la suite (positions et lignes rouges des acteurs, contraintes, leviers, rapports de force). Seulement ce que les articles ou la chronologie étayent ; une puce sans source dit d'où elle vient (chronologie) ou n'existe pas.
+3 à 5 puces : les ressorts qui commandent la suite (fonctions de réaction des banques centrales et des gouvernements, contraintes, canaux de transmission, ce que les prix semblent intégrer). Seulement ce que les articles ou la chronologie étayent ; une puce sans source dit d'où elle vient (chronologie) ou n'existe pas.
 ## Les désaccords
 1 à 3 puces : où les sources divergent sur les faits ou sur la lecture. Omets la section s'il n'y en a pas.
 ## À surveiller
-2 à 4 puces : échéances datées et signaux concrets qui feraient basculer la lecture. Une échéance sans date sûre est dite « annoncée », pas datée.
+2 à 4 puces : échéances datées (réunions, publications, adjudications, votes) et signaux concrets qui feraient basculer la lecture. Une échéance sans date sûre est dite « annoncée », pas datée.
 ${
     avecLecture
       ? `## Face à ta lecture
@@ -1009,12 +974,6 @@ Une puce par indicateur, dans l'ordre : l'indicateur recopié en italique, puis 
             : ''
         }`
       : ''
-  }${
-    options.risques
-      ? `## Face au risque pays
-1 à 3 puces. ${CONSIGNE_RISQUES} Si rien ne s'en écarte, une seule puce : « Cohérent avec » l'organisme et la date de la fiche.
-`
-      : ''
   }Une chronologie « non vérifiée » ne porte jamais seule une affirmation.`;
   const message = `## Affaires des dernières semaines (une ligne par sujet, la plus récente)
 ${lignes.slice(0, nbAffaires).join('\n') || '(aucune)'}
@@ -1025,14 +984,14 @@ ${lignes.slice(nbAffaires).join('\n') || '(aucune)'}
 ## Chronologie du dossier
 ${options.chronologie.length ? options.chronologie.map(ligneJalon).join('\n') : '(aucun jalon enregistré)'}${
     avecLecture ? `\n\n## Sa lecture (ses dossiers rattachés)\n${blocDossiers(dossiers)}` : ''
-  }${options.risques ? `\n\n## Évaluations de risque pays (ses fiches)\n${options.risques}` : ''}`;
+  }`;
   return { systeme, message, refs };
 }
 
-// ── Grand dossier : « Le fond » (acteurs, enjeux, N.B. historiques) ─────
+// ── Grand dossier : « Le fond » (acteurs, mécanismes, précédents) ─────
 
 /**
- * Fiche de fond d'un grand dossier : qui pèse, ce qui se joue, l'histoire qui l'éclaire. C'est la
+ * Fiche de fond d'un grand dossier : qui pèse, par quels mécanismes, les précédents qui l'éclairent. C'est la
  * seule sortie où l'histoire est demandée (exception voulue par MOH au « pas de rappel » du
  * profil) : elle doit servir à lire l'actualité, jamais faire un cours. Deux matériaux, tracés :
  * les articles (références [a12]) et la mémoire du modèle, marquée « (mémoire) » et à vérifier.
@@ -1047,29 +1006,30 @@ export function promptFond(options: {
   const { texte, refs } = blocArticles([...options.analyses, ...options.affaires]);
   const lignes = texte.split('\n');
   const nbAnalyses = options.analyses.length;
-  const systeme = `Ton lecteur est un analyste géopolitique confirmé, qui publie ses propres analyses. Il construit sa fiche de fond sur le grand dossier « ${options.front.libelle} »${options.front.depuis ? ` (ouvert en ${options.front.depuis})` : ''}, aujourd'hui ${options.aujourdhui} : qui pèse, ce qui se joue, et l'histoire sans laquelle on lit mal l'actualité.
-Ici, et seulement ici, l'histoire est demandée : pour lui elle est la clé de lecture. Mais pas de manuel : chaque élément doit éclairer ce qui se passe aujourd'hui.
+  const systeme = `Ton lecteur est un analyste confirmé en économie et en finance, qui publie ses propres analyses. Il construit sa fiche de fond sur le grand dossier « ${options.front.libelle} »${options.front.depuis ? ` (ouvert en ${options.front.depuis})` : ''}, aujourd'hui ${options.aujourdhui} : qui pèse, par quels mécanismes, et les précédents sans lesquels on lit mal l'actualité.
+Ici, et seulement ici, l'histoire est demandée : pour lui elle est une clé de lecture. Mais pas de manuel : chaque élément doit éclairer ce qui se passe aujourd'hui.
 
 Deux matériaux, toujours tracés :
 - les articles fournis : chaque fait qui en vient porte sa référence, sous la forme [a12] (plusieurs : [a12][a31]). N'invente jamais de référence ;
 - ta propre connaissance : tout ce qui en vient finit par « (mémoire) ». Un fait dont tu n'es pas certain ne figure pas. Dates à la précision dont tu es sûr (année seule si besoin), aucun chiffre approximatif présenté comme exact.
-Les analyses de fond (revues, think tanks) priment pour les positions et les enjeux ; l'actualité sert à dater ce qui a bougé. Quand les sources divergent sur la position d'un acteur, dis-le.
+Les analyses de fond (institutions, think tanks, revues) priment pour les mécanismes et les positions ; l'actualité sert à dater ce qui a bougé. Quand les sources divergent, dis-le.
+Outil d'analyse, pas de conseil : aucune recommandation d'investissement, aucun objectif de cours.
 Français précis et dense, phrases courtes, pas d'emphase, pas de « il faut ».
 
 Structure attendue, en Markdown, sans autre titre ni préambule :
 ## Les acteurs
-5 à 8 acteurs (États, dirigeants, armées et groupes armés, organisations, tiers), du plus déterminant au moins déterminant. Pour chacun, un titre ### avec son nom, puis quatre puces d'une ligne :
-- **Veut** : son objectif réel, pas son discours.
-- **Ligne rouge** : ce qu'il ne peut pas accepter.
+5 à 8 acteurs (banques centrales, gouvernements, régulateurs, institutions internationales, investisseurs, entreprises), du plus déterminant au moins déterminant. Pour chacun, un titre ### avec son nom, puis quatre puces d'une ligne :
+- **Objectif** : ce qu'il cherche réellement (mandat, intérêt), pas son discours.
+- **Fonction de réaction** : ce qui le fait bouger, et dans quel sens.
 - **Leviers** : ce qu'il a en main.
-- **Contraintes** : ce qui le freine (intérieur, économie, armée, alliés).
-## Les enjeux
-3 à 5 puces : ce qui se joue réellement (territoire, sécurité, ressources, ordre régional, précédent juridique, crédibilité), au-delà du récit officiel. Chacune commence par l'enjeu en gras.
+- **Contraintes** : ce qui le freine (mandat, règles, marchés, opinion, bilan).
+## Les mécanismes
+3 à 5 puces : les canaux par lesquels le dossier se transmet à l'économie réelle et aux marchés (taux, crédit, change, prix d'actifs, anticipations, budget, commerce). Chacune commence par le mécanisme en gras.
 ## N.B. historiques
-6 à 10 puces, dans l'ordre chronologique, y compris très antérieures à l'ouverture du dossier quand c'est là que se trouve la clé (siècles si nécessaire). Choisis les faits qui expliquent les représentations des acteurs (mémoire, griefs, mythes nationaux) et les structures (frontières, peuplement, dépendances, traités). Pas la date que tout le monde cite sans dire ce qu'elle explique. Format exact de chaque puce :
+5 à 8 puces, dans l'ordre chronologique : les épisodes passés (crises, cycles, régimes, réformes) qui expliquent les réflexes des acteurs et les structures actuelles. Pas l'épisode que tout le monde cite sans dire ce qu'il explique. Format exact de chaque puce :
 - **N.B. (date) — intitulé court.** Le fait, une ou deux phrases. *Aujourd'hui :* ce qu'il éclaire dans le dossier actuel.
 ## Les lectures qui s'opposent
-2 ou 3 puces : les grilles d'interprétation qui s'affrontent dans les analyses (par exemple réaliste contre libérale, ou deux récits nationaux), avec qui les porte. Omets la section si les articles n'en montrent pas.`;
+2 ou 3 puces : les grilles d'interprétation qui s'affrontent dans les analyses (par exemple inflation d'offre contre inflation de demande, ou soutenabilité contre crise de la dette), avec qui les porte. Omets la section si les articles n'en montrent pas.`;
   const message = `## Analyses de fond (revues, think tanks, institutions)
 ${lignes.slice(0, nbAnalyses).join('\n') || '(aucune)'}
 
@@ -1130,11 +1090,11 @@ C'est sa lecture de la semaine (du ${options.semaine.debut} au ${options.semaine
 
 Structure attendue, en Markdown, sans autre titre ni préambule :
 ## Ce qui relie la semaine
-3 à 5 puces. Chacune commence par le fil en gras (une dynamique, un rapport de force, une contradiction) et montre comment plusieurs affaires, souvent de régions différentes, en relèvent. Une puce qui ne relie qu'une affaire n'a pas sa place.
+3 à 5 puces. Chacune commence par le fil en gras (une dynamique, un mécanisme, une contradiction) et montre comment plusieurs affaires, souvent de zones ou de marchés différents, en relèvent. Une puce qui ne relie qu'une affaire n'a pas sa place.
 ## Signaux faibles
 2 à 4 puces : ce qui est passé presque inaperçu (une source, un détail, une analyse de fond) et pourrait compter. Dis pourquoi en une phrase.
 ## Ce que les sources ne disent pas
-1 à 3 puces : où la couverture de la semaine est déséquilibrée (une seule lecture, une région ou un acteur absent, un consensus trop rapide).
+1 à 3 puces : où la couverture de la semaine est déséquilibrée (une seule lecture, une zone ou un acteur absent, un consensus de marché repris sans examen).
 ${
     avecDossiers
       ? `## Pour tes dossiers
@@ -1150,7 +1110,7 @@ Une puce par analyse en cours que la semaine nourrit ou fragilise : son titre en
   }## Angles
 Puis, et seulement à la toute fin, un bloc \`\`\`json contenant exactement :
 {"angles":[{"titre":"…","these":"…","pourquoi":"…","contrePied":"…","refs":["a3","a12"]}]}
-Trois angles, différents par la région ou par la nature (un seul peut toucher un grand dossier évident). Pour chacun :
+Trois angles, différents par la zone ou par la nature (un macro, un marchés ou finance, le troisième libre ; un seul peut toucher un grand dossier évident). Pour chacun :
 - titre : titre provisoire d'analyse, 12 mots au plus, pas de point d'interrogation racoleur ;
 - these : une thèse contestable en une phrase, qu'il pourra défendre ou réfuter ;
 - pourquoi : pourquoi cette semaine, une phrase, avec références [a12] ;

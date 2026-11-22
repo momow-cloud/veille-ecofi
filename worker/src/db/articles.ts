@@ -95,7 +95,7 @@ export interface FiltresArticles {
   mots?: string[][] | undefined;
   /** Identifiant de dossier : restreint aux articles qui correspondent à ses mots-clés. */
   dossier?: string | undefined;
-  /** Seulement les articles écartés par le tri géopolitique (faits divers, sport…), pour vérifier le tri. */
+  /** Seulement les articles écartés par le tri économique et financier (faits divers, sport…), pour vérifier le tri. */
   ecartes?: boolean | undefined;
   /** Types de sources (revue, think-tank, institution…). */
   typesSources?: string[] | undefined;

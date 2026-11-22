@@ -1,6 +1,6 @@
-import { LIBELLES_REGIONS, LIBELLES_THEMES, REGIONS, THEMES } from '@ecofi/shared/constantes';
+import { FAMILLES_THEMES, LIBELLES_REGIONS, LIBELLES_THEMES, REGIONS } from '@ecofi/shared/constantes';
 import { Bookmark, RotateCw, Search, SlidersHorizontal, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { FilTerminal } from '@/components/FilTerminal';
 import { ListeArticles } from '@/components/ListeArticles';
 import { OngletsVue } from '@/components/VuesFil';
@@ -137,16 +137,18 @@ function PanneauFiltres({ fermer }: { fermer: () => void }) {
         </div>
       }
     >
-      {groupe('Régions', 'regions', REGIONS.map((r) => ({ valeur: r, libelle: LIBELLES_REGIONS[r] })))}
-      {groupe('Thèmes', 'themes', THEMES.map((t) => ({ valeur: t, libelle: LIBELLES_THEMES[t] })))}
+      {groupe('Zones', 'regions', REGIONS.map((r) => ({ valeur: r, libelle: LIBELLES_REGIONS[r] })))}
+      {FAMILLES_THEMES.map((famille) => (
+        <Fragment key={famille.id}>{groupe(famille.libelle, 'themes', famille.themes.map((t) => ({ valeur: t, libelle: LIBELLES_THEMES[t] })))}</Fragment>
+      ))}
       {sources.length > 0 && groupe('Sources', 'sources', sources.map((s) => ({ valeur: s.id, libelle: s.nom })))}
       <p className="text-xs leading-relaxed text-encre-3">Plusieurs choix dans un même groupe s’additionnent (« ou ») ; les groupes se combinent (« et »).</p>
       <fieldset className="mt-5">
-        <legend className="etiquette mb-2">Tri géopolitique</legend>
+        <legend className="etiquette mb-2">Tri économique et financier</legend>
         <button type="button" className="puce" aria-pressed={filtres.ecartes} onClick={() => filtres.modifier({ ecartes: !filtres.ecartes, favoris: false })}>
           Voir les articles écartés
         </button>
-        <p className="mt-2 text-xs leading-relaxed text-encre-3">Faits divers, sport, culture… sont masqués du fil. Cette vue sert à vérifier que rien d’important n’a été écarté.</p>
+        <p className="mt-2 text-xs leading-relaxed text-encre-3">Faits divers, sport, culture, conseils aux particuliers… sont masqués du fil. Cette vue sert à vérifier que rien d’important n’a été écarté.</p>
       </fieldset>
     </Feuille>
   );

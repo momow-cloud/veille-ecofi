@@ -1,9 +1,9 @@
 /**
  * Écran d'accueil : des blocs calmes pour aller droit à ce qu'on veut.
- * Briefing, affaires chaudes, fil du jour ; puis régions, thèmes, dossiers ; puis le reste.
+ * Briefing, affaires chaudes, fil du jour ; puis zones, thèmes, dossiers ; puis le reste.
  * Un bloc de région ou de thème ouvre le fil déjà filtré.
  */
-import { LIBELLES_REGIONS, LIBELLES_THEMES, REGIONS, THEMES } from '@ecofi/shared/constantes';
+import { FAMILLES_THEMES, LIBELLES_REGIONS, LIBELLES_THEMES, REGIONS } from '@ecofi/shared/constantes';
 import {
   Activity,
   ArrowRight,
@@ -117,7 +117,7 @@ export function Accueil() {
         <ListeGrandsDossiers />
       </Rubrique>
 
-      <Rubrique titre="Régions du monde">
+      <Rubrique titre="Zones">
         <Grille>
           {REGIONS.map((r) => (
             <Tuile key={r} libelle={LIBELLES_REGIONS[r]} compte={etat?.regions24h[r]} onClick={() => versFil('jour', { regions: [r] })} />
@@ -125,13 +125,15 @@ export function Accueil() {
         </Grille>
       </Rubrique>
 
-      <Rubrique titre="Thèmes">
-        <Grille>
-          {THEMES.map((t) => (
-            <Tuile key={t} libelle={LIBELLES_THEMES[t]} compte={etat?.themes24h[t]} onClick={() => versFil('jour', { themes: [t] })} />
-          ))}
-        </Grille>
-      </Rubrique>
+      {FAMILLES_THEMES.map((famille) => (
+        <Rubrique key={famille.id} titre={famille.libelle}>
+          <Grille>
+            {famille.themes.map((t) => (
+              <Tuile key={t} libelle={LIBELLES_THEMES[t]} compte={etat?.themes24h[t]} onClick={() => versFil('jour', { themes: [t] })} />
+            ))}
+          </Grille>
+        </Rubrique>
+      ))}
 
       {etat && etat.dossiers.length > 0 && (
         <Rubrique titre="Mes dossiers">
@@ -147,7 +149,6 @@ export function Accueil() {
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-7">
           {droits.ecrire && <Raccourci href="/dossiers" icone={<FolderKanban size={18} />} libelle="Dossiers" />}
           <Raccourci href="/catalogue" icone={<Crosshair size={18} />} libelle="Catalogue" />
-          <Raccourci href="/carte" icone={<Globe size={18} />} libelle="Carte" />
           <Raccourci href="/semaine" icone={<CalendarRange size={18} />} libelle="Semaine" />
           {droits.ecrire && (
             <>

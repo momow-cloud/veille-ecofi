@@ -3,36 +3,58 @@
  * « @ecofi/shared/constantes » pour ne pas embarquer zod.
  */
 
+/**
+ * Zones économiques. Le type garde le nom « Region » (colonne `regions` de D1, filtres du fil) ;
+ * l'interface dit « Zones ».
+ */
 export const REGIONS = [
-  'europe',
-  'russie-eurasie',
-  'moyen-orient',
-  'maghreb',
-  'afrique',
-  'asie-est',
-  'asie-sud',
-  'asie-sud-est',
-  'oceanie',
-  'amerique-nord',
-  'amerique-latine',
-  'poles',
+  'zone-euro',
+  'france',
+  'allemagne',
+  'royaume-uni-suisse',
+  'etats-unis',
+  'chine',
+  'japon',
+  'emergents',
+  'monde',
 ] as const;
 export type Region = (typeof REGIONS)[number];
 
-export const THEMES = [
-  'conflits-defense',
-  'diplomatie',
-  'economie-sanctions',
-  'energie-ressources',
-  'nucleaire',
-  'tech-cyber-espace',
-  'climat',
-  'migrations',
-  'politique-interieure',
-  'droit-onu',
-  'terrorisme',
+export const THEMES_ECONOMIE = [
+  'politique-monetaire',
+  'inflation',
+  'croissance',
+  'emploi',
+  'finances-publiques',
+  'commerce',
+  'energie-matieres',
+  'industrie',
+  'fiscalite',
+  'immobilier',
 ] as const;
+
+export const THEMES_FINANCE = [
+  'actions',
+  'taux-obligations',
+  'credit',
+  'change',
+  'banques',
+  'assurance',
+  'gestion-actifs',
+  'fusions-ipo',
+  'resultats',
+  'regulation',
+  'crypto-mnbc',
+] as const;
+
+export const THEMES = [...THEMES_ECONOMIE, ...THEMES_FINANCE] as const;
 export type Theme = (typeof THEMES)[number];
+
+/** Les thèmes en deux familles, pour l'affichage (accueil, filtres du fil). */
+export const FAMILLES_THEMES: { id: 'economie' | 'finance'; libelle: string; themes: readonly Theme[] }[] = [
+  { id: 'economie', libelle: 'Économie', themes: THEMES_ECONOMIE },
+  { id: 'finance', libelle: 'Finance', themes: THEMES_FINANCE },
+];
 
 export const TYPES_SOURCE = ['media', 'think-tank', 'institution', 'revue'] as const;
 
@@ -70,32 +92,39 @@ export const ACTIONS_ATELIER = ['plan', 'contradiction', 'angles', 'angles-morts
 export type ActionAtelier = (typeof ACTIONS_ATELIER)[number];
 
 export const LIBELLES_REGIONS: Record<Region, string> = {
-  europe: 'Europe',
-  'russie-eurasie': 'Russie & Eurasie',
-  'moyen-orient': 'Moyen-Orient',
-  maghreb: 'Maghreb',
-  afrique: 'Afrique subsaharienne',
-  'asie-est': 'Asie de l’Est',
-  'asie-sud': 'Asie du Sud',
-  'asie-sud-est': 'Asie du Sud-Est',
-  oceanie: 'Océanie & Pacifique',
-  'amerique-nord': 'Amérique du Nord',
-  'amerique-latine': 'Amérique latine',
-  poles: 'Arctique & Antarctique',
+  'zone-euro': 'Zone euro',
+  france: 'France',
+  allemagne: 'Allemagne',
+  'royaume-uni-suisse': 'Royaume-Uni & Suisse',
+  'etats-unis': 'États-Unis',
+  chine: 'Chine',
+  japon: 'Japon',
+  emergents: 'Émergents',
+  monde: 'Monde & multilatéral',
 };
 
 export const LIBELLES_THEMES: Record<Theme, string> = {
-  'conflits-defense': 'Conflits & défense',
-  diplomatie: 'Diplomatie',
-  'economie-sanctions': 'Économie & sanctions',
-  'energie-ressources': 'Énergie & ressources',
-  nucleaire: 'Nucléaire',
-  'tech-cyber-espace': 'Tech, cyber & espace',
-  climat: 'Climat',
-  migrations: 'Migrations',
-  'politique-interieure': 'Politique intérieure',
-  'droit-onu': 'Droit international & ONU',
-  terrorisme: 'Terrorisme',
+  'politique-monetaire': 'Politique monétaire',
+  inflation: 'Inflation',
+  croissance: 'Croissance & conjoncture',
+  emploi: 'Emploi & salaires',
+  'finances-publiques': 'Finances publiques & dette souveraine',
+  commerce: 'Commerce & droits de douane',
+  'energie-matieres': 'Énergie & matières premières',
+  industrie: 'Industrie & chaînes de valeur',
+  fiscalite: 'Fiscalité',
+  immobilier: 'Immobilier',
+  actions: 'Marchés actions',
+  'taux-obligations': 'Taux & obligations',
+  credit: 'Crédit & dette privée',
+  change: 'Change',
+  banques: 'Banques & stabilité financière',
+  assurance: 'Assurance',
+  'gestion-actifs': 'Gestion d’actifs & private equity',
+  'fusions-ipo': 'Fusions-acquisitions & introductions en bourse',
+  resultats: 'Résultats d’entreprises',
+  regulation: 'Régulation & supervision',
+  'crypto-mnbc': 'Crypto-actifs & monnaies numériques de banque centrale',
 };
 
 export const LIBELLES_ACTIONS: Record<ActionAtelier, string> = {
@@ -112,21 +141,24 @@ export const LIBELLES_ACTIONS: Record<ActionAtelier, string> = {
  * Sert au modèle d'état des lieux (écran Dossiers, MCP) et à l'action « Qu'est-ce que j'oublie ? ».
  */
 export const GRILLE_ANALYSE = [
-  { id: 'acteurs', libelle: 'Acteurs', question: 'Pour chacun (États, groupes armés, entreprises, tiers extérieurs) : ce qu’il veut, sa ligne rouge, ses leviers, ses contraintes internes.' },
-  { id: 'militaire', libelle: 'Militaire et sécurité', question: 'Rapport de force sur le terrain, capacités, soutiens en armes, usure.' },
-  { id: 'economie', libelle: 'Économie, énergie, sanctions', question: 'Flux, dépendances, sanctions et contournements, coût pour chacun.' },
-  { id: 'droit', libelle: 'Droit et institutions', question: 'ONU, cours, traités, organisations régionales : ce qui contraint ou légitime.' },
-  { id: 'interieur', libelle: 'Politique intérieure et opinions', question: 'Élections, coalitions, opinion, élites : ce qui limite les dirigeants.' },
-  { id: 'alliances', libelle: 'Alliances et tiers', question: 'Parrains, médiateurs, Sud global, opportunistes : qui gagne à la durée.' },
-  { id: 'echelles', libelle: 'Échelles et liens', question: 'Local, régional, mondial ; liens avec tes autres dossiers.' },
-  { id: 'temps', libelle: 'Temporalités', question: 'Échéances datées, tendances lourdes, ce qui est réversible ou non.' },
+  { id: 'acteurs', libelle: 'Acteurs', question: 'Banques centrales, États, régulateurs, investisseurs, entreprises : objectif, contrainte, levier, fonction de réaction.' },
+  { id: 'mecanismes', libelle: 'Mécanismes de transmission', question: 'Par quels canaux le choc passe (taux, crédit, change, prix d’actifs, anticipations, budget) et avec quel délai.' },
+  { id: 'chiffres', libelle: 'Ordres de grandeur', question: 'Les chiffres qui comptent, leur tendance, leurs révisions ; ce qui est mesuré et ce qui ne l’est pas.' },
+  { id: 'marches', libelle: 'Ce que les prix intègrent', question: 'Ce que les marchés semblent anticiper (courbe, spreads, change) et l’écart avec le scénario des institutions.' },
+  { id: 'institutions', libelle: 'Institutions et règles', question: 'Mandats, règles budgétaires, cadre prudentiel, juridictions : ce qui contraint ou autorise.' },
+  { id: 'politique', libelle: 'Économie politique', question: 'Élections, coalitions, opinion, intérêts organisés : ce qui limite les décideurs.' },
+  { id: 'contagion', libelle: 'Contagion et liens', question: 'Effets de second tour, débordements entre pays, secteurs et classes d’actifs ; liens avec tes autres dossiers.' },
+  { id: 'temps', libelle: 'Calendrier et temporalités', question: 'Échéances datées (réunions, publications, refinancements), tendances lourdes, ce qui est réversible ou non.' },
 ] as const;
 
 /** Modèle proposé quand l'état des lieux d'un dossier est vide. */
 export const MODELE_ETAT = `## Faits acquis
 -
 
-## Acteurs (ce qu'il veut · ligne rouge · leviers)
+## Acteurs (objectif · contrainte · levier)
+-
+
+## Mécanismes en jeu
 -
 
 ## Questions ouvertes
@@ -160,68 +192,16 @@ export function lienArchive(url: string): string | undefined {
 }
 
 /**
- * Sites dont archive.ph donne l'article entier (vérifié le 16/11/2026, un article chacun).
- * Écartés : Le Monde, Libération, Courrier international, Jeune Afrique, Le Temps, SCMP
- * (aucun instantané), Le Figaro et The Economist (instantané vide).
+ * Sites dont archive.ph donne l'article entier (vérifié pour la veille géopolitique le 16/11/2026,
+ * un article chacun ; à revérifier sur des articles économiques).
  */
 const ARCHIVE_LISIBLE = new Set([
   'nytimes.com',
   'ft.com',
   'washingtonpost.com',
-  'foreignpolicy.com',
-  'foreignaffairs.com',
-  'asia.nikkei.com',
-  'monde-diplomatique.fr',
 ]);
 
 /** Sites payants servis sans www. */
-const SANS_WWW = new Set(['foreignpolicy.com']);
+const SANS_WWW = new Set<string>();
 /** Sites payants dont les articles finissent par un slash. */
-const AVEC_SLASH = new Set(['foreignpolicy.com', 'washingtonpost.com', 'liberation.fr', 'jeuneafrique.com']);
-
-// ── Risque pays (fiches déposées en PDF ; logique d'extraction dans risques.ts) ──
-
-/** Taille maximale du PDF déposé (octets). Les fiches pays font quelques pages. */
-export const TAILLE_MAX_PDF = 4 * 1024 * 1024;
-/** Plafond du texte conservé, toutes puces confondues (règle « extrait ≤ 600 caractères »). */
-export const MAX_CARACTERES_POINTS = 600;
-/** Au-delà, la fiche est signalée comme ancienne. */
-export const JOURS_FICHE_ANCIENNE = 180;
-
-export interface NoteRisque {
-  /** « Classification OCDE », « Risque politique »… tel que dans le document. */
-  libelle: string;
-  /** « 6/7 », « C », « élevé »… tel que dans le document, jamais converti. */
-  valeur: string;
-}
-
-export interface FicheRisque {
-  /** Code ISO 3166 alpha-3, en majuscules. */
-  pays: string;
-  nom: string;
-  organisme: string;
-  /** Date de la fiche : AAAA, AAAA-MM ou AAAA-MM-JJ, à la précision du document. */
-  dateFiche: string;
-  notes: NoteRisque[];
-  /** « stable », « en dégradation »… si le document le dit, sinon vide. */
-  tendance: string;
-  /** Points de vigilance reformulés (600 caractères au plus en tout). */
-  points: string[];
-  lien: string;
-  modele: string;
-  creeLe: string;
-  majLe: string;
-}
-
-const DATE_FICHE = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
-
-/** Âge de la fiche en jours (null si la date est inconnue). Une date AAAA-MM vaut le 1er du mois. */
-export function ageFiche(dateFiche: string, aujourdhui: string): number | null {
-  if (!DATE_FICHE.test(dateFiche)) return null;
-  const [a, m = '01', j = '01'] = dateFiche.split('-');
-  const debut = Date.parse(`${a}-${m}-${j}T00:00:00Z`);
-  const fin = Date.parse(`${aujourdhui.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(debut) || Number.isNaN(fin)) return null;
-  return Math.max(0, Math.round((fin - debut) / 86_400_000));
-}
-
+const AVEC_SLASH = new Set(['washingtonpost.com']);

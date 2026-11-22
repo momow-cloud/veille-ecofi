@@ -1,7 +1,7 @@
 /**
  * Tous les appels réseau de l'app passent par ici. Un écran n'appelle jamais fetch.
  */
-import type { ActionAtelier, AvisEntrant, DepotRisque, DossierSaisi, FicheRisque, JalonEntrant, NoteEntrante, PieceEntrante } from '@ecofi/shared';
+import type { ActionAtelier, AvisEntrant, DossierSaisi, JalonEntrant, NoteEntrante, PieceEntrante } from '@ecofi/shared';
 import type {
   Article,
   Avis,
@@ -31,7 +31,7 @@ export interface EtatGeneral {
   derniereCollecte: string | null;
   sources: { ok: number; vide: number; limite: number; panne: number };
   articles24h: number;
-  /** Articles écartés par le tri géopolitique ces dernières 24 h. */
+  /** Articles écartés par le tri économique et financier ces dernières 24 h. */
   ecartes24h: number;
   briefingDuJour: string | null;
   regions24h: Record<string, number>;
@@ -87,7 +87,7 @@ export interface FiltresFil {
   themes?: string[];
   sources?: string[];
   favoris?: boolean;
-  /** Articles écartés par le tri géopolitique (faits divers, sport…), pour vérifier le tri. */
+  /** Articles écartés par le tri économique et financier (faits divers, sport…), pour vérifier le tri. */
   ecartes?: boolean;
   dossier?: string;
   /** Groupes de mots-clés (catalogue) : au moins un mot de chaque groupe. */
@@ -166,10 +166,6 @@ export const api = {
     jours?: number,
   ) => appel<{ comptes: Record<string, number> }>('/catalogue/comptes', envoyer('POST', { cibles, jours })),
 
-  /** Fiches de risque pays déposées (PDF lu par Gemini, jamais gardé). */
-  risques: () => appel<{ risques: FicheRisque[] }>('/risques'),
-  deposerRisque: (d: DepotRisque) => appel<{ fiche: FicheRisque }>('/risques', envoyer('POST', d)),
-  supprimerRisque: (pays: string) => appel(`/risques/${pays}`, envoyer('DELETE')),
 
   sources: () => appel<{ sources: Source[] }>('/sources'),
   etat: () => appel<EtatGeneral>('/etat'),

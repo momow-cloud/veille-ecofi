@@ -131,25 +131,25 @@ describe('jalons des grands dossiers', async () => {
   it('range sous chaque grand dossier les sujets repris par deux sources, sans les déjà jalonnés', () => {
     const ctx = {
       articles: [
-        art('a', 'rfi', 'Kyiv : accord de cessez-le-feu partiel', 1, { sujetId: 'a' }),
-        art('b', 'bbc', 'Ukraine and Russia agree partial truce', 2, { sujetId: 'a', apport: 'Signé à Istanbul' }),
-        art('c', 'rfi', 'Mali : la junte prolonge la transition', 1, { sujetId: 'c' }),
-        art('d', 'rfi', 'Mali : manifestations à Bamako', 2, { sujetId: 'c' }),
-        art('e', 'rfi', 'Drones iraniens livrés à la Russie pour l’Ukraine', 1, { sujetId: 'e' }),
-        art('f', 'dw', 'Iranian drones for Russia', 2, { sujetId: 'e' }),
-        art('g', 'dw', 'Vieux sujet ukrainien', -60, { sujetId: 'g' }),
-        art('h', 'bbc', 'Old Ukraine story', -59, { sujetId: 'g' }),
+        art('a', 'rfi', 'L’OPEP+ relève sa production de pétrole', 1, { sujetId: 'a' }),
+        art('b', 'bbc', 'OPEC+ agrees to raise oil output', 2, { sujetId: 'a', apport: 'Hausse de 400 000 barils par jour' }),
+        art('c', 'rfi', 'La BCE maintient ses taux directeurs', 1, { sujetId: 'c' }),
+        art('d', 'rfi', 'BCE : Lagarde ferme la porte à une baisse des taux', 2, { sujetId: 'c' }),
+        art('e', 'rfi', 'Les droits de douane renchérissent le pétrole importé', 1, { sujetId: 'e' }),
+        art('f', 'dw', 'Tariffs lift oil import costs', 2, { sujetId: 'e' }),
+        art('g', 'dw', 'Vieux sujet pétrolier', -60, { sujetId: 'g' }),
+        art('h', 'bbc', 'Old oil story', -59, { sujetId: 'g' }),
       ],
-      sujets: [{ id: 'a', titre: 'Trêve partielle en Ukraine' }],
+      sujets: [{ id: 'a', titre: 'L’OPEP+ ouvre les vannes' }],
     };
-    const fronts = planifierJalons(ctx, { ...vide, dejaJalonnes: ['f-iran:e'] }, h(0));
-    const ukraine = fronts.find((f) => f.id === 'f-ukraine');
-    expect(ukraine?.sujets.map((s) => s.id).sort()).toEqual(['a', 'e']);
-    expect(ukraine?.sujets.find((s) => s.id === 'a')).toMatchObject({ titre: 'Trêve partielle en Ukraine', nbSources: 2 });
-    expect(ukraine?.sujets.find((s) => s.id === 'a')?.articles[1]?.apport).toBe('Signé à Istanbul');
-    // Un seul source pour le Mali ; l'Iran déjà jalonné pour ce sujet.
-    expect(fronts.map((f) => f.id)).not.toContain('f-sahel');
-    expect(fronts.map((f) => f.id)).not.toContain('f-iran');
+    const fronts = planifierJalons(ctx, { ...vide, dejaJalonnes: ['f-tarifs:e'] }, h(0));
+    const energie = fronts.find((f) => f.id === 'f-energie');
+    expect(energie?.sujets.map((s) => s.id).sort()).toEqual(['a', 'e']);
+    expect(energie?.sujets.find((s) => s.id === 'a')).toMatchObject({ titre: 'L’OPEP+ ouvre les vannes', nbSources: 2 });
+    expect(energie?.sujets.find((s) => s.id === 'a')?.articles[1]?.apport).toBe('Hausse de 400 000 barils par jour');
+    // Une seule source pour la BCE ; les tarifs déjà jalonnés pour ce sujet.
+    expect(fronts.map((f) => f.id)).not.toContain('f-taux');
+    expect(fronts.map((f) => f.id)).not.toContain('f-tarifs');
   });
 });
 

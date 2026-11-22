@@ -13,13 +13,11 @@
  */
 import type { JalonEntrant } from '@ecofi/shared';
 import { frontParId } from '@ecofi/shared/catalogue';
-import { zoneParId } from '@ecofi/shared/geo';
 import { lienArchive } from '@ecofi/shared/constantes';
-import { Bookmark, Check, ChevronDown, Compass, Gauge, Crosshair, Flame, History, Landmark, Library, Lock, Pencil, Plus, RotateCw, Sparkles, Star, Trash2 } from 'lucide-react';
+import { Bookmark, Check, ChevronDown, Compass, Crosshair, Flame, History, Landmark, Library, Lock, Pencil, Plus, RotateCw, Sparkles, Star, Trash2 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { AvisIa, cleAvis } from '@/components/AvisIa';
-import { RisquesPays } from '@/components/RisquesPays';
 import { SuiviSujet, titreLigne } from '@/components/Sujet';
 import { EnTete, Erreur, EtatVide, Feuille, Markdown, Squelettes } from '@/components/ui';
 import { groupesChronologie } from '@/lib/chronologie';
@@ -27,7 +25,6 @@ import { cleDuJour, depuis, joursDepuis, libelleDate, libelleDateJalon } from '@
 import { useChargement } from '@/lib/hooks';
 import { api } from '@/services/api';
 import type { Article, Dossier, Essentiel, Jalon } from '@/services/types';
-import type { FicheRisque } from '@ecofi/shared/constantes';
 import { signaler, signalerErreur, useCatalogue, useDroits } from '@/stores';
 
 const VIDE: JalonEntrant = {
@@ -70,7 +67,6 @@ export function GrandDossier({ id, onglet }: { id: string; onglet?: string | und
   const [proposition, setProposition] = useState(false);
   const [sujet, setSujet] = useState<string | null>(null);
   const [seulementAVerifier, setSeulementAVerifier] = useState(false);
-  const [risques, setRisques] = useState<FicheRisque[] | null>(null);
 
   function versArticles() {
     const catalogue = useCatalogue.getState();
@@ -198,7 +194,7 @@ export function GrandDossier({ id, onglet }: { id: string; onglet?: string | und
               {affaires.length > 0 && <span className="text-encre-3 tabular-nums">{affaires.length}</span>}
             </Onglet>
             <Onglet actif={vue === 'fond'} onClick={() => changerVue('fond')}>
-              Fond<span className="-ml-1 hidden sm:inline">&nbsp;& risque</span>
+              Fond
             </Onglet>
           </nav>
         }
@@ -410,26 +406,11 @@ export function GrandDossier({ id, onglet }: { id: string; onglet?: string | und
                 className="flex w-full items-center gap-2 rounded-lg border border-dashed border-trait px-3 py-3 text-left text-[0.9rem] text-encre-2 hover:border-encre-3/50 hover:text-encre"
               >
                 <Landmark size={16} className="shrink-0 text-accent" />
-                <span className="min-w-0 flex-1">Construire le fond : acteurs (ce qu’ils veulent, lignes rouges, leviers), enjeux, N.B. historiques</span>
+                <span className="min-w-0 flex-1">Construire le fond : acteurs (objectif, contrainte, levier), mécanismes, précédents</span>
               </button>
             )}
           </Rubrique>
 
-          <Rubrique icone={<Gauge size={13} />} titre="Risque pays">
-            {page.erreur && !page.donnees ? (
-              <Erreur message={page.erreur} reessayer={page.recharger} />
-            ) : page.chargement && !page.donnees ? (
-              <Squelettes nombre={1} />
-            ) : (
-              <RisquesPays
-                compact
-                enTete={zoneParId(id)?.pays ?? []}
-                fiches={risques ?? page.donnees?.risques ?? []}
-                changer={setRisques}
-                vide="Aucune fiche pour les pays de ce dossier. Dépose la fiche risque pays (Bpifrance…) : « L’essentiel » et l’atelier confronteront l’actualité à cette évaluation."
-              />
-            )}
-          </Rubrique>
         </div>
       )}
 

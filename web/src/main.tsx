@@ -1,8 +1,8 @@
-import { lazy, StrictMode, Suspense, useEffect, type ReactNode } from 'react';
+import { StrictMode, useEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Route, Switch } from 'wouter';
 import { Coquille } from '@/components/Coquille';
-import { Messages, Squelettes } from '@/components/ui';
+import { Messages } from '@/components/ui';
 import { Atelier, Carnet, PiecePage } from '@/pages/Atelier';
 import { Briefing } from '@/pages/Briefing';
 import { Catalogue } from '@/pages/Catalogue';
@@ -20,8 +20,6 @@ import { Autres, PublicationPage } from '@/pages/Autres';
 import { Comptes } from '@/pages/Comptes';
 import './styles.css';
 
-// La carte embarque MapLibre (lourd) : chargée seulement quand on l'ouvre.
-const Carte = lazy(() => import('@/pages/Carte').then((m) => ({ default: m.Carte })));
 
 /** Écran d'un visiteur sur une page de membre (lien partagé, adresse tapée). */
 function Reserve({ admin = false, children }: { admin?: boolean; children: ReactNode }) {
@@ -111,13 +109,6 @@ function App() {
         <Route path="/semaine">{() => <Semaine />}</Route>
         <Route path="/semaine/:lundi">{(p) => <Semaine semaine={p.lundi} />}</Route>
         <Route path="/catalogue" component={Catalogue} />
-        <Route path="/carte">
-          {() => (
-            <Suspense fallback={<Squelettes nombre={3} />}>
-              <Carte />
-            </Suspense>
-          )}
-        </Route>
         <Route path="/grands-dossiers" component={GrandsDossiers} />
         <Route path="/grands-dossiers/:id/:onglet?">{(p) => <GrandDossier id={p.id} onglet={p.onglet} />}</Route>
         <Route path="/sources">

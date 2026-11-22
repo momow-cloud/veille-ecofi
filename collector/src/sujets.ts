@@ -26,7 +26,7 @@ export interface ArticleContexteSujet extends ArticleSujet {
   sourceId: string;
   /** media, revue, think-tank, institution. */
   sourceType?: string;
-  /** Tri géopolitique : null pas encore trié, 0 gardé, 1 hors champ. */
+  /** Tri économique et financier : null pas encore trié, 0 gardé, 1 hors champ. */
   horsChamp?: number | null;
   sujetId: string | null;
   apport: string | null;

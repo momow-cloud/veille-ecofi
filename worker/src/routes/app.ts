@@ -5,12 +5,6 @@ import {
   ACTIONS_ATELIER,
   avisSchema,
   appelerGemini,
-  blocRisques,
-  depotRisqueSchema,
-  ficheRisqueMajSchema,
-  lireReponseRisque,
-  promptRisque,
-  versIso,
   dateParis,
   dossierSchema,
   ErreurGemini,
@@ -36,7 +30,6 @@ import {
   type ArticleContexte,
 } from '@ecofi/shared';
 import { frontParId, frontsDe } from '@ecofi/shared/catalogue';
-import { PAYS_RISQUE, zoneParId } from '@ecofi/shared/geo';
 import { connexion, deconnexion, etatSession, exigerDroits, exigerSession } from '../auth.ts';
 import * as comptes from '../db/comptes.ts';
 import {
@@ -57,7 +50,6 @@ import { secoursIa } from '../secours.ts';
 import * as jalons from '../db/jalons.ts';
 import * as hebdo from '../db/hebdo.ts';
 import * as avis from '../db/avis.ts';
-import * as risques from '../db/risques.ts';
 import { enregistrerTraductions, preparerTraductions } from '../db/traductions.ts';
 import type { Compte, Contexte } from '../env.ts';
 
@@ -302,9 +294,6 @@ app.post('/fronts/:id/jalons/proposer', async (c) => {
 /** Sources d'analyse de fond, par opposition à la presse quotidienne. */
 const TYPES_ANALYSE = ['revue', 'think-tank', 'institution'];
 const ilYaJours = (jours: number) => new Date(Date.now() - jours * 86_400_000).toISOString();
-/** Fiches de risque pays des grands dossiers donnés : le théâtre (codes de la carte → ISO), puis voisins et acteurs. */
-const risquesDesFronts = (db: D1Database, fronts: string[]) =>
-  risques.listerRisques(db, [...new Set(fronts.flatMap((f) => [...(zoneParId(f)?.pays ?? []).map(versIso), ...(PAYS_RISQUE[f] ?? [])]))]);
 const versContexte = (a: ArticleVue): ArticleContexte => ({
   id: a.id,
   source: a.sourceNom,
@@ -321,7 +310,7 @@ app.get('/fronts/:id/page', async (c) => {
   const mots = [front.mots];
   const compte = moi(c);
   const visiteur = compte.role === 'visiteur';
-  const [essentiel, fond, affaires, analyses, favoris, lecture, fiches] = await Promise.all([
+  const [essentiel, fond, affaires, analyses, favoris, lecture] = await Promise.all([
     jalons.lireEssentiel(db, front.id),
     jalons.lireFond(db, front.id),
     listerMoment(db, { mots }, 8),
@@ -340,7 +329,6 @@ app.get('/fronts/:id/page', async (c) => {
           limite: 12,
         }),
     visiteur ? Promise.resolve([]) : atelier.dossiersDuFront(db, compte.id, [front.id]),
-    risquesDesFronts(db, [front.id]),
   ]);
   const [aff, ana, fav] = await Promise.all([affaires, analyses, favoris].map((p) => avecFavoris(db, compte.id, p.articles)));
   return c.json({
@@ -350,7 +338,6 @@ app.get('/fronts/:id/page', async (c) => {
     analyses: ana,
     favoris: fav,
     lecture,
-    risques: fiches,
   });
 });
 
@@ -361,7 +348,7 @@ app.post('/fronts/:id/essentiel', async (c) => {
   if (!c.env.GEMINI_API_KEY) return c.json({ erreur: 'GEMINI_API_KEY n’est pas configurée sur le Worker.' }, 503);
   const db = c.env.DB;
   const mots = [front.mots];
-  const [recents, analyses, [chrono], lecture, fiches] = await Promise.all([
+  const [recents, analyses, [chrono], lecture] = await Promise.all([
     listerArticles(db, {
       mots,
       depuis: ilYaJours(21),
@@ -377,7 +364,6 @@ app.post('/fronts/:id/essentiel', async (c) => {
     jalons.chronologies(db, [front], 60),
     // Sa lecture n'entre que pour MOH : la fiche est partagée, et « Face à ta lecture » lui est retirée chez les autres.
     moi(c).role === 'admin' ? atelier.dossiersDuFront(db, moi(c).id, [front.id]) : Promise.resolve([]),
-    risquesDesFronts(db, [front.id]),
   ]);
   // Les affaires les plus couvertes d'abord, puis remises dans l'ordre du temps.
   const affaires = [...recents.articles]
@@ -399,7 +385,6 @@ app.post('/fronts/:id/essentiel', async (c) => {
     chronologie: chrono?.jalons ?? [],
     aujourdhui: dateParis(),
     dossiers: lecture,
-    risques: fiches.length ? blocRisques(fiches, dateParis()) : undefined,
   });
   try {
     const { texte, modele } = await appelerGemini({
@@ -668,60 +653,6 @@ app.delete('/avis/:cle', async (c) =>
 
 // ── Sources, briefings, export ────────────────────────────────────────
 
-// ── Risque pays ───────────────────────────────────────────────────────
-// MOH dépose le PDF qu'il a téléchargé ; Gemini en tire la fiche ; le PDF n'est pas gardé.
-
-const CODE_PAYS = /^[A-Z]{3}$/;
-
-app.get('/risques', async (c) => c.json({ risques: await risques.listerRisques(c.env.DB) }));
-
-app.post('/risques', async (c) => {
-  const corps = await corpsValide(c, depotRisqueSchema);
-  if (corps instanceof Response) return corps;
-  if (!c.env.GEMINI_API_KEY) return c.json({ erreur: 'GEMINI_API_KEY n’est pas configurée sur le Worker.' }, 503);
-  if (!corps.pdf.startsWith('JVBER')) return c.json({ erreur: 'Ce fichier n’est pas un PDF.' }, 400);
-  const prompt = promptRisque(dateParis());
-  let texte: string;
-  let modele: string;
-  try {
-    ({ texte, modele } = await appelerGemini({
-      cle: c.env.GEMINI_API_KEY,
-      modeles: lireModeles(c.env.GEMINI_MODELS),
-      secours: secoursIa(c.env),
-      systeme: prompt.systeme,
-      message: prompt.message,
-      fichiers: [{ mimeType: 'application/pdf', donnees: corps.pdf }],
-      temperature: 0.2,
-      // Les modèles 3.x « réfléchissent » sur le même budget : à 2 048, des fiches sortaient tronquées.
-      maxSortie: 8192,
-      json: true,
-    }));
-  } catch (e) {
-    const message = e instanceof ErreurGemini ? e.message : 'Erreur inattendue pendant l’appel à Gemini.';
-    return c.json({ erreur: message }, 502);
-  }
-  const lu = lireReponseRisque(texte);
-  if (!lu.ok) return c.json({ erreur: lu.erreur }, 422);
-  const fiche = await risques.enregistrerRisque(c.env.DB, {
-    ...lu.fiche,
-    lien: corps.lien,
-    modele,
-  });
-  return c.json({ fiche });
-});
-
-app.put('/risques/:pays', async (c) => {
-  const pays = c.req.param('pays');
-  if (!CODE_PAYS.test(pays)) return c.json({ erreur: 'code pays invalide' }, 400);
-  const corps = await corpsValide(c, ficheRisqueMajSchema);
-  if (corps instanceof Response) return corps;
-  const fiche = await risques.modifierRisque(c.env.DB, pays, corps);
-  return fiche ? c.json({ fiche }) : c.json({ erreur: 'fiche introuvable' }, 404);
-});
-
-app.delete('/risques/:pays', async (c) =>
-  (await risques.supprimerRisque(c.env.DB, c.req.param('pays'))) ? c.json({ ok: true }) : c.json({ erreur: 'fiche introuvable' }, 404),
-);
 
 app.get('/sources', async (c) => c.json({ sources: await listerSources(c.env.DB) }));
 
@@ -849,15 +780,7 @@ app.post('/pieces/:id/ia', async (c) => {
     [piece.titre, piece.these, ...articles.map((a) => a.titre)],
     articles.map((a) => a.resume),
   );
-  const [chronologies, fiches] = await Promise.all([
-    action === 'precedents' ? jalons.chronologies(db, fronts) : Promise.resolve([]),
-    action === 'oublis' || action === 'angles-morts' || action === 'contradiction'
-      ? risquesDesFronts(
-          db,
-          fronts.map((f) => f.id),
-        )
-      : Promise.resolve([]),
-  ]);
+  const chronologies = action === 'precedents' ? await jalons.chronologies(db, fronts) : [];
   let couverture: string | undefined;
   let lecture: atelier.DossierVue[] = [];
   if (action === 'oublis') {
@@ -896,7 +819,6 @@ app.post('/pieces/:id/ia', async (c) => {
     chronologies,
     couverture,
     dossiers: lecture,
-    risques: fiches.length ? blocRisques(fiches, dateParis()) : undefined,
   });
   try {
     const { texte, modele } = await appelerGemini({
