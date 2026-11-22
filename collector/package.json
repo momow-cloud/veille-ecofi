@@ -7,6 +7,7 @@
     "briefing": "node src/briefing.ts",
     "sujets": "node src/regroupement.ts",
     "jalons": "node src/chronologie.ts",
+    "verifier-sources": "node scripts/verifier-sources.ts",
     "test": "vitest run",
     "typecheck": "tsc -p ."
   },

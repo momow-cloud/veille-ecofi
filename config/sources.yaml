@@ -8,86 +8,121 @@
 #   langue   fr | en | de | es | it | ar | autre
 #   type     media | think-tank | institution | revue
 #   payant   true si la source est derrière un paywall : on n'en garde qu'un extrait de 300 caractères
-#   regions  régions ajoutées d'office à chaque article (pour une source spécialisée)
+#   regions  zones ajoutées d'office à chaque article (pour une source spécialisée)
 #   actif    false pour suspendre une source sans la supprimer
 #
-# Tous les flux ci-dessous répondaient le 14/11/2026. L'état de chaque source
-# (dernier succès, erreurs) est visible dans l'onglet « Sources » de l'app.
+# Toutes les sources ci-dessous ont été vérifiées une par une le 22/11/2026 par un appel réel
+# (`node collector/scripts/verifier-sources.ts`) : HTTP 200, flux lisible, articles de moins de 7 jours.
+# L'état de chaque source (dernier succès, erreurs) est visible dans l'onglet « Sources » de l'app.
 
 sources:
+  # ── Banques centrales ──────────────────────────────────────────────
+  - { id: bce-presse, nom: BCE – Communiqués et discours, url: "https://www.ecb.europa.eu/rss/press.html", site: "https://www.ecb.europa.eu/", langue: en, type: institution, regions: [zone-euro] }
+  - { id: bce-publications, nom: BCE – Publications, url: "https://www.ecb.europa.eu/rss/pub.html", site: "https://www.ecb.europa.eu/", langue: en, type: institution, regions: [zone-euro] }
+  - { id: bce-blog, nom: BCE – Blog, url: "https://www.ecb.europa.eu/rss/blog.html", site: "https://www.ecb.europa.eu/", langue: en, type: institution, regions: [zone-euro] }
+  - { id: bce-statistiques, nom: BCE – Statistiques, url: "https://www.ecb.europa.eu/rss/statpress.html", site: "https://www.ecb.europa.eu/", langue: en, type: institution, regions: [zone-euro] }
+  - { id: fed-presse, nom: Fed – Communiqués, url: "https://www.federalreserve.gov/feeds/press_all.xml", site: "https://www.federalreserve.gov/", langue: en, type: institution, regions: [etats-unis] }
+  - { id: fed-discours, nom: Fed – Discours, url: "https://www.federalreserve.gov/feeds/speeches.xml", site: "https://www.federalreserve.gov/", langue: en, type: institution, regions: [etats-unis] }
+  - { id: fed-notes, nom: Fed – FEDS Notes, url: "https://www.federalreserve.gov/feeds/feds_notes.xml", site: "https://www.federalreserve.gov/", langue: en, type: institution, regions: [etats-unis] }
+  - { id: boe-actualites, nom: Banque d’Angleterre – Actualités, url: "https://www.bankofengland.co.uk/rss/news", site: "https://www.bankofengland.co.uk/", langue: en, type: institution, regions: [royaume-uni-suisse] }
+  - { id: boe-publications, nom: Banque d’Angleterre – Publications, url: "https://www.bankofengland.co.uk/rss/publications", site: "https://www.bankofengland.co.uk/", langue: en, type: institution, regions: [royaume-uni-suisse] }
+  - { id: boe-discours, nom: Banque d’Angleterre – Discours, url: "https://www.bankofengland.co.uk/rss/speeches", site: "https://www.bankofengland.co.uk/", langue: en, type: institution, regions: [royaume-uni-suisse] }
+  - { id: boj, nom: Banque du Japon, url: "https://www.boj.or.jp/en/rss/whatsnew.xml", site: "https://www.boj.or.jp/en/", langue: en, type: institution, regions: [japon] }
+  - { id: bns, nom: Banque nationale suisse, url: "https://www.snb.ch/public/en/rss/news", site: "https://www.snb.ch/", langue: en, type: institution, regions: [royaume-uni-suisse] }
+  - { id: bdf, nom: Banque de France, url: "https://news.google.com/rss/search?q=site:banque-france.fr+when:7d&hl=fr&gl=FR&ceid=FR:fr", site: "https://www.banque-france.fr/", langue: fr, type: institution, regions: [france] } # flux direct : 403
+  - { id: bri-communiques, nom: BRI – Communiqués, url: "https://www.bis.org/doclist/all_pressrels.rss", site: "https://www.bis.org/", langue: en, type: institution, regions: [monde] }
+  - { id: bri-discours, nom: BRI – Discours de banquiers centraux, url: "https://www.bis.org/doclist/cbspeeches.rss", site: "https://www.bis.org/", langue: en, type: institution }
+
+  # ── Statistiques et organisations internationales ──────────────────
+  - { id: insee, nom: INSEE – Publications, url: "https://www.insee.fr/fr/flux/1", site: "https://www.insee.fr/", langue: fr, type: institution, regions: [france] }
+  - { id: eurostat, nom: Eurostat – Actualités, url: "https://ec.europa.eu/eurostat/en/search?p_p_id=estatsearchportlet_WAR_estatsearchportlet&p_p_lifecycle=2&p_p_resource_id=atom&_estatsearchportlet_WAR_estatsearchportlet_collection=CAT_EURNEW", site: "https://ec.europa.eu/eurostat", langue: en, type: institution, regions: [zone-euro] }
+  - { id: eurostat-indicateurs, nom: Eurostat – Indicateurs, url: "https://news.google.com/rss/search?q=site:ec.europa.eu/eurostat+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://ec.europa.eu/eurostat", langue: en, type: institution, regions: [zone-euro] }
+  - { id: fmi, nom: FMI, url: "https://news.google.com/rss/search?q=site:imf.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.imf.org/", langue: en, type: institution, regions: [monde] } # flux directs : 404
+  - { id: ocde, nom: OCDE, url: "https://news.google.com/rss/search?q=site:oecd.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.oecd.org/", langue: en, type: institution, regions: [monde] } # flux directs : 403
+  - { id: banque-mondiale, nom: Banque mondiale, url: "https://news.google.com/rss/search?q=site:worldbank.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.worldbank.org/", langue: en, type: institution, regions: [monde] } # flux direct illisible
+  - { id: cour-des-comptes, nom: Cour des comptes, url: "https://news.google.com/rss/search?q=site:ccomptes.fr+when:14d&hl=fr&gl=FR&ceid=FR:fr", site: "https://www.ccomptes.fr/", langue: fr, type: institution, regions: [france] }
+
+  # ── Régulateurs ────────────────────────────────────────────────────
+  - { id: amf, nom: AMF, url: "https://www.amf-france.org/fr/flux-rss/display/21", site: "https://www.amf-france.org/", langue: fr, type: institution, regions: [france] }
+  - { id: acpr, nom: ACPR, url: "https://news.google.com/rss/search?q=site:acpr.banque-france.fr+when:30d&hl=fr&gl=FR&ceid=FR:fr", site: "https://acpr.banque-france.fr/", langue: fr, type: institution, regions: [france] }
+  - { id: esma, nom: ESMA, url: "https://www.esma.europa.eu/rss.xml", site: "https://www.esma.europa.eu/", langue: en, type: institution, regions: [zone-euro] }
+  - { id: eba, nom: Autorité bancaire européenne, url: "https://www.eba.europa.eu/news-press/news/rss.xml", site: "https://www.eba.europa.eu/", langue: en, type: institution, regions: [zone-euro] }
+  - { id: sec, nom: SEC – Communiqués, url: "https://www.sec.gov/news/pressreleases.rss", site: "https://www.sec.gov/", langue: en, type: institution, regions: [etats-unis] }
+  - { id: fsb, nom: Conseil de stabilité financière, url: "https://www.fsb.org/feed/", site: "https://www.fsb.org/", langue: en, type: institution, regions: [monde] }
+
+  # ── Think tanks et revues ──────────────────────────────────────────
+  - { id: bruegel, nom: Bruegel, url: "https://news.google.com/rss/search?q=site:bruegel.org+when:14d&hl=en-US&gl=US&ceid=US:en", site: "https://www.bruegel.org/", langue: en, type: think-tank } # flux direct figé depuis août 2026
+  - { id: piie, nom: PIIE, url: "https://www.piie.com/rss/update.xml", site: "https://www.piie.com/", langue: en, type: think-tank }
+  - { id: voxeu, nom: CEPR – VoxEU, url: "https://cepr.org/rss/vox-content", site: "https://cepr.org/voxeu", langue: en, type: think-tank }
+  - { id: project-syndicate, nom: Project Syndicate, url: "https://www.project-syndicate.org/rss", site: "https://www.project-syndicate.org/", langue: en, type: revue }
+  - { id: fipeco, nom: Fipeco, url: "https://news.google.com/rss/search?q=site:fipeco.fr+when:30d&hl=fr&gl=FR&ceid=FR:fr", site: "https://www.fipeco.fr/", langue: fr, type: think-tank, regions: [france] }
+  - { id: economist-finance, nom: The Economist – Finance & économie, url: "https://www.economist.com/finance-and-economics/rss.xml", langue: en, type: revue, payant: true }
+  - { id: economist-business, nom: The Economist – Business, url: "https://www.economist.com/business/rss.xml", langue: en, type: revue, payant: true }
+  - { id: ft-alphaville, nom: FT Alphaville, url: "https://www.ft.com/alphaville?format=rss", langue: en, type: revue, payant: true }
+
   # ── Presse francophone ─────────────────────────────────────────────
-  - { id: lemonde-international, nom: Le Monde – International, url: "https://www.lemonde.fr/international/rss_full.xml", site: "https://www.lemonde.fr/international/", langue: fr, payant: true }
-  - { id: lemonde-afrique, nom: Le Monde Afrique, url: "https://www.lemonde.fr/afrique/rss_full.xml", langue: fr, payant: true, regions: [afrique] }
-  - { id: monde-diplomatique, nom: Le Monde diplomatique, url: "https://www.monde-diplomatique.fr/rss/", langue: fr, type: revue, payant: true }
-  - { id: france24, nom: France 24, url: "https://www.france24.com/fr/rss", langue: fr }
-  - { id: rfi-monde, nom: RFI – Monde, url: "https://www.rfi.fr/fr/monde/rss", langue: fr }
-  - { id: courrier-international, nom: Courrier international, url: "https://www.courrierinternational.com/feed/all/rss.xml", langue: fr, payant: true }
-  - { id: figaro-international, nom: Le Figaro – International, url: "https://www.lefigaro.fr/rss/figaro_international.xml", langue: fr, payant: true }
-  - { id: liberation, nom: Libération, url: "https://www.liberation.fr/arc/outboundfeeds/rss-all/collection/accueil-une/?outputType=xml", langue: fr, payant: true }
-  - { id: ouest-france-monde, nom: Ouest-France – Monde, url: "https://www.ouest-france.fr/rss/monde", langue: fr }
-  - { id: le-temps, nom: Le Temps, url: "https://www.letemps.ch/articles.rss", langue: fr, payant: true }
-  - { id: jeune-afrique, nom: Jeune Afrique, url: "https://www.jeuneafrique.com/feed/", langue: fr, payant: true, regions: [afrique] }
-  - { id: orient-xxi, nom: Orient XXI, url: "https://orientxxi.info/?page=backend&lang=fr", langue: fr, type: revue, regions: [moyen-orient] }
-  - { id: opex360, nom: Zone militaire (Opex360), url: "https://www.opex360.com/feed/", langue: fr }
-  - { id: euractiv-fr, nom: Euractiv France, url: "https://www.euractiv.fr/feed/", langue: fr, regions: [europe] }
+  - { id: lesechos, nom: Les Échos, url: "https://news.google.com/rss/search?q=site:lesechos.fr+when:1d&hl=fr&gl=FR&ceid=FR:fr", site: "https://www.lesechos.fr/", langue: fr, payant: true } # flux directs : 503 / 403
+  - { id: lemonde-economie, nom: Le Monde – Économie, url: "https://www.lemonde.fr/economie/rss_full.xml", site: "https://www.lemonde.fr/economie/", langue: fr, payant: true }
+  - { id: figaro-economie, nom: Le Figaro – Économie, url: "https://www.lefigaro.fr/rss/figaro_economie.xml", langue: fr, payant: true }
+  - { id: lopinion-economie, nom: L’Opinion – Économie, url: "https://www.lopinion.fr/economie.rss", langue: fr, payant: true }
+  - { id: agefi, nom: L’Agefi, url: "https://news.google.com/rss/search?q=site:agefi.fr+when:2d&hl=fr&gl=FR&ceid=FR:fr", site: "https://www.agefi.fr/", langue: fr, payant: true } # flux direct : 404
+  - { id: latribune, nom: La Tribune, url: "https://www.latribune.fr/feed.xml", langue: fr }
+  - { id: bfm-business, nom: BFM Business, url: "https://www.bfmtv.com/rss/economie/", langue: fr }
+  - { id: alternatives-economiques, nom: Alternatives économiques, url: "https://www.alternatives-economiques.fr/rss.xml", langue: fr, type: revue, payant: true }
+  - { id: le-moci, nom: Le Moci, url: "https://www.lemoci.com/feed/", langue: fr }
+  - { id: rfi-economie, nom: RFI – Économie, url: "https://www.rfi.fr/fr/%C3%A9conomie/rss", langue: fr }
+  - { id: france24-economie, nom: France 24 – Éco/Tech, url: "https://www.france24.com/fr/%C3%A9co-tech/rss", langue: fr }
+  - { id: le-temps-economie, nom: Le Temps – Économie, url: "https://www.letemps.ch/economie.rss", langue: fr, payant: true }
 
-  # ── Presse internationale ──────────────────────────────────────────
-  - { id: bbc-world, nom: BBC World, url: "https://feeds.bbci.co.uk/news/world/rss.xml", langue: en }
-  - { id: guardian-world, nom: The Guardian – World, url: "https://www.theguardian.com/world/rss", langue: en }
-  - { id: al-jazeera, nom: Al Jazeera, url: "https://www.aljazeera.com/xml/rss/all.xml", langue: en }
-  - { id: dw-world, nom: DW – World, url: "https://rss.dw.com/rdf/rss-en-world", langue: en }
-  - { id: nyt-world, nom: New York Times – World, url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml", langue: en, payant: true }
-  - { id: wapo-world, nom: Washington Post – World, url: "https://feeds.washingtonpost.com/rss/world", langue: en, payant: true }
-  - { id: economist-international, nom: The Economist – International, url: "https://www.economist.com/international/rss.xml", langue: en, payant: true }
-  - { id: ft-world, nom: Financial Times – World, url: "https://www.ft.com/world?format=rss", langue: en, payant: true }
-  - { id: politico-eu, nom: Politico Europe, url: "https://www.politico.eu/feed/", langue: en, regions: [europe] }
-  - { id: kyiv-independent, nom: The Kyiv Independent, url: "https://kyivindependent.com/news-archive/rss/", langue: en, regions: [russie-eurasie] }
-  - { id: meduza, nom: Meduza (EN), url: "https://meduza.io/rss/en/all", langue: en, regions: [russie-eurasie] }
-  - { id: scmp-world, nom: South China Morning Post – World, url: "https://www.scmp.com/rss/91/feed", langue: en, payant: true }
+  # ── Presse anglophone ──────────────────────────────────────────────
+  - { id: ft-marches, nom: Financial Times – Marchés, url: "https://www.ft.com/markets?format=rss", langue: en, payant: true }
+  - { id: ft-economie, nom: Financial Times – Économie mondiale, url: "https://www.ft.com/global-economy?format=rss", langue: en, payant: true }
+  - { id: ft-entreprises, nom: Financial Times – Entreprises, url: "https://www.ft.com/companies?format=rss", langue: en, payant: true }
+  - { id: wsj, nom: Wall Street Journal – Finance & économie, url: "https://news.google.com/rss/search?q=site:wsj.com/finance+OR+site:wsj.com/economy+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://www.wsj.com/", langue: en, payant: true } # flux directs figés en janvier 2025
+  - { id: bloomberg, nom: Bloomberg, url: "https://news.google.com/rss/search?q=site:bloomberg.com+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://www.bloomberg.com/", langue: en, payant: true }
+  - { id: reuters-marches, nom: Reuters – Markets, url: "https://news.google.com/rss/search?q=site:reuters.com/markets+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://www.reuters.com/markets/", langue: en }
+  - { id: reuters-business, nom: Reuters – Business, url: "https://news.google.com/rss/search?q=site:reuters.com/business+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://www.reuters.com/business/", langue: en }
+  - { id: marketwatch, nom: MarketWatch, url: "https://feeds.content.dowjones.io/public/rss/mw_topstories", langue: en }
+  - { id: cnbc-economie, nom: CNBC – Économie, url: "https://www.cnbc.com/id/20910258/device/rss/rss.html", langue: en }
+  - { id: cnbc-finance, nom: CNBC – Finance, url: "https://www.cnbc.com/id/10000664/device/rss/rss.html", langue: en }
+  - { id: guardian-business, nom: The Guardian – Business, url: "https://www.theguardian.com/business/rss", langue: en }
+  - { id: bbc-business, nom: BBC – Business, url: "https://feeds.bbci.co.uk/news/business/rss.xml", langue: en }
+  - { id: nyt-business, nom: New York Times – Business, url: "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml", langue: en, payant: true }
+  - { id: nyt-economy, nom: New York Times – Economy, url: "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml", langue: en, payant: true }
+  - { id: dw-business, nom: DW – Business, url: "https://rss.dw.com/rdf/rss-en-bus", langue: en }
+  - { id: politico-eu-finance, nom: Politico Europe – Services financiers, url: "https://www.politico.eu/section/financial-services/feed/", langue: en, regions: [zone-euro] }
   - { id: nikkei-asia, nom: Nikkei Asia, url: "https://asia.nikkei.com/rss/feed/nar", langue: en, payant: true }
-  - { id: the-diplomat, nom: The Diplomat, url: "https://thediplomat.com/feed/", langue: en, type: revue }
-  - { id: un-news, nom: ONU Info (EN), url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml", langue: en, type: institution }
+  - { id: scmp-economie, nom: South China Morning Post – Économie, url: "https://www.scmp.com/rss/12/feed", langue: en, payant: true, regions: [chine] }
+  - { id: coindesk, nom: CoinDesk, url: "https://www.coindesk.com/arc/outboundfeeds/rss/", langue: en }
+  - { id: oilprice, nom: OilPrice, url: "https://oilprice.com/rss/main", langue: en }
 
-  # ── Revues et think tanks ──────────────────────────────────────────
-  - { id: foreign-affairs, nom: Foreign Affairs, url: "https://www.foreignaffairs.com/rss.xml", langue: en, type: revue, payant: true }
-  - { id: foreign-policy, nom: Foreign Policy, url: "https://foreignpolicy.com/feed/", langue: en, type: revue, payant: true }
-  - { id: war-on-the-rocks, nom: War on the Rocks, url: "https://warontherocks.com/feed/", langue: en, type: revue }
-  - { id: grand-continent, nom: Le Grand Continent, url: "https://legrandcontinent.eu/fr/feed/", langue: fr, type: revue }
-  - { id: diploweb, nom: Diploweb, url: "https://www.diploweb.com/spip.php?page=backend", langue: fr, type: revue }
-  - { id: iris, nom: IRIS, url: "https://www.iris-france.org/feed/", langue: fr, type: think-tank }
-  - { id: crisis-group, nom: International Crisis Group, url: "https://news.google.com/rss/search?q=site:crisisgroup.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.crisisgroup.org/", langue: en, type: think-tank } # flux direct figé depuis le 30/10/2026
-  - { id: cfr, nom: Council on Foreign Relations, url: "https://feeds.cfr.org/publication", langue: en, type: think-tank }
-  - { id: atlantic-council, nom: Atlantic Council, url: "https://www.atlanticcouncil.org/feed/", langue: en, type: think-tank }
-  - { id: euiss, nom: EUISS, url: "https://www.iss.europa.eu/rss.xml", langue: en, type: institution, regions: [europe] }
-  - { id: sipri, nom: SIPRI, url: "https://www.sipri.org/rss/combined.xml", langue: en, type: think-tank }
+  # ── Recherches Google News ciblées ─────────────────────────────────
+  # Titre et lien seulement, sans extrait. Le collecteur retire le « - Éditeur » final du titre.
+  - { id: gn-resultats-fr, nom: Recherche – Résultats d’entreprises (FR), url: "https://news.google.com/rss/search?q=%22b%C3%A9n%C3%A9fice+net%22+OR+%22r%C3%A9sultat+net%22+OR+%22chiffre+d%27affaires%22+trimestre+when:1d&hl=fr&gl=FR&ceid=FR:fr", site: "https://news.google.com/", langue: fr }
+  - { id: gn-resultats-en, nom: Recherche – Résultats d’entreprises (EN), url: "https://news.google.com/rss/search?q=%22quarterly+profit%22+OR+%22third-quarter+profit%22+OR+%22fourth-quarter+profit%22+OR+%22quarterly+revenue%22+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://news.google.com/", langue: en }
+  - { id: gn-fusions-fr, nom: Recherche – Fusions-acquisitions (FR), url: "https://news.google.com/rss/search?q=rachat+OR+fusion+OR+%22offre+publique%22+milliards+when:1d&hl=fr&gl=FR&ceid=FR:fr", site: "https://news.google.com/", langue: fr }
+  - { id: gn-fusions-en, nom: Recherche – Fusions-acquisitions (EN), url: "https://news.google.com/rss/search?q=%22to+acquire%22+OR+merger+OR+takeover+billion+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://news.google.com/", langue: en }
+  - { id: gn-credit, nom: Recherche – Crédit privé et levier, url: "https://news.google.com/rss/search?q=%22private+credit%22+OR+%22leveraged+loan%22+OR+%22high-yield%22+OR+%22direct+lending%22+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://news.google.com/", langue: en }
+  - { id: gn-private-equity, nom: Recherche – Private equity (EN), url: "https://news.google.com/rss/search?q=%22private+equity%22+OR+%22leveraged+buyout%22+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://news.google.com/", langue: en }
+  - { id: gn-capital-investissement, nom: Recherche – Capital-investissement (FR), url: "https://news.google.com/rss/search?q=%22capital-investissement%22+OR+%22private+equity%22+OR+LBO+when:2d&hl=fr&gl=FR&ceid=FR:fr", site: "https://news.google.com/", langue: fr }
+  - { id: gn-defauts-en, nom: Recherche – Défauts et faillites (EN), url: "https://news.google.com/rss/search?q=%22chapter+11%22+OR+%22debt+restructuring%22+OR+%22defaults+on%22+OR+%22files+for+bankruptcy%22+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://news.google.com/", langue: en }
+  - { id: gn-defaillances-fr, nom: Recherche – Défaillances (FR), url: "https://news.google.com/rss/search?q=%22redressement+judiciaire%22+OR+%22d%C3%A9faut+de+paiement%22+OR+%22restructuration+de+la+dette%22+OR+%22proc%C3%A9dure+de+sauvegarde%22+when:2d&hl=fr&gl=FR&ceid=FR:fr", site: "https://news.google.com/", langue: fr }
+  - { id: gn-ipo-en, nom: Recherche – Introductions en bourse (EN), url: "https://news.google.com/rss/search?q=IPO+OR+%22initial+public+offering%22+OR+%22stock+market+debut%22+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://news.google.com/", langue: en }
+  - { id: gn-ipo-fr, nom: Recherche – Introductions en bourse (FR), url: "https://news.google.com/rss/search?q=%22introduction+en+bourse%22+when:1d&hl=fr&gl=FR&ceid=FR:fr", site: "https://news.google.com/", langue: fr }
+  - { id: gn-notations, nom: Recherche – Notations souveraines, url: "https://news.google.com/rss/search?q=%22sovereign+rating%22+OR+%22credit+rating%22+Moody%27s+OR+Fitch+OR+%22S%26P%22+downgrade+OR+upgrade+when:2d&hl=en-US&gl=US&ceid=US:en", site: "https://news.google.com/", langue: en }
 
-  # ── Revues, think tanks et institutions (ajoutés le 15/11/2026) ─────
-  - { id: responsible-statecraft, nom: Responsible Statecraft, url: "https://responsiblestatecraft.org/feed/", langue: en, type: revue }
-  - { id: jamestown, nom: Jamestown Foundation, url: "https://jamestown.org/feed/", langue: en, type: think-tank }
-  - { id: insight-crime, nom: InSight Crime, url: "https://insightcrime.org/feed/", langue: en, type: revue, regions: [amerique-latine] }
-  - { id: aiea, nom: AIEA, url: "https://www.iaea.org/feeds/topnews", langue: en, type: institution }
-
-  # ── Via Google News (sites sans flux RSS utilisable) ───────────────
-  # Recherche « site:… » de Google News : titre et lien seulement, sans extrait.
-  # Le collecteur retire le « - Éditeur » final du titre. Les liens passent par Google.
-  - { id: reuters-monde, nom: Reuters – World, url: "https://news.google.com/rss/search?q=site:reuters.com/world+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://www.reuters.com/world/", langue: en }
-  - { id: reuters-economie, nom: Reuters – Business, url: "https://news.google.com/rss/search?q=site:reuters.com/business+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://www.reuters.com/business/", langue: en }
-  - { id: ap, nom: AP News, url: "https://news.google.com/rss/search?q=site:apnews.com/article+when:1d&hl=en-US&gl=US&ceid=US:en", site: "https://apnews.com/", langue: en }
-  - { id: chatham-house, nom: Chatham House, url: "https://news.google.com/rss/search?q=site:chathamhouse.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.chathamhouse.org/", langue: en, type: think-tank }
-  - { id: ecfr, nom: ECFR, url: "https://news.google.com/rss/search?q=site:ecfr.eu+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://ecfr.eu/", langue: en, type: think-tank, regions: [europe] }
-  - { id: isw, nom: ISW, url: "https://news.google.com/rss/search?q=site:understandingwar.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://understandingwar.org/", langue: en, type: think-tank }
-  - { id: brookings, nom: Brookings, url: "https://news.google.com/rss/search?q=site:brookings.edu+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.brookings.edu/", langue: en, type: think-tank }
-  - { id: carnegie, nom: Carnegie Endowment, url: "https://news.google.com/rss/search?q=site:carnegieendowment.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://carnegieendowment.org/", langue: en, type: think-tank }
-  - { id: csis, nom: CSIS, url: "https://news.google.com/rss/search?q=site:csis.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.csis.org/", langue: en, type: think-tank }
-  - { id: rusi, nom: RUSI, url: "https://news.google.com/rss/search?q=site:rusi.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.rusi.org/", langue: en, type: think-tank }
-  - { id: fpri, nom: FPRI, url: "https://news.google.com/rss/search?q=site:fpri.org+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.fpri.org/", langue: en, type: think-tank }
-  - { id: ifri, nom: IFRI, url: "https://news.google.com/rss/search?q=site:ifri.org+when:7d&hl=fr&gl=FR&ceid=FR:fr", site: "https://www.ifri.org/", langue: fr, type: think-tank }
-  - { id: frs, nom: FRS, url: "https://news.google.com/rss/search?q=site:frstrategie.org+when:7d&hl=fr&gl=FR&ceid=FR:fr", site: "https://www.frstrategie.org/", langue: fr, type: think-tank }
-  - { id: arctic-today, nom: Arctic Today, url: "https://news.google.com/rss/search?q=site:arctictoday.com+when:7d&hl=en-US&gl=US&ceid=US:en", site: "https://www.arctictoday.com/", langue: en, regions: [poles] }
-
-# Sources sans flux direct utilisable (testées le 14/11/2026) : Reuters (flux supprimé),
-# AP, Chatham House, ECFR, ISW (403), Brookings et Carnegie (flux vides), CSIS (figé en 2016),
-# FRS (404), IFRI (figé en 2023), International Crisis Group (figé depuis le 30/10/2026). Elles sont suivies depuis le 15/11/2026 par une recherche
-# Google News « site:… » (section plus haut ; idée reprise de World Monitor).
-# Encore écartées : ONU Info en français (flux vide), USTR (figé en 2009), EIA (404).
+# Écartées après l'appel réel du 22/11/2026 :
+# - flux directs bloqués ou absents, suivis par Google News quand c'était utile (voir plus haut) :
+#   Banque de France (403), FMI (404), OCDE (403), Banque mondiale (illisible), Les Échos (503 et 403),
+#   L'Agefi (404), Bruegel (figé depuis août 2026), WSJ (flux figés en janvier 2025) ;
+# - sans solution RSS fiable : OFCE (404 ; la recherche Google News ne rend que des mentions dans la
+#   presse), CEPII (404 ; titres Google News vides), Conseil d'analyse économique (flux illisible,
+#   rien de neuf sur 7 jours), Comité de Bâle (404 ; ses communiqués passent par ceux de la BRI),
+#   Euronext (pas de flux ; la recherche « site: » rend des articles sans rapport), BLS (403),
+#   Zonebourse (403), Euractiv (403) ;
+# - trop bruyantes ou hors champ : Eurostat « mises à jour de données » (plus de 600 par semaine),
+#   BCE working papers, BRI recherche (figé), Calculated Risk (blog arrêté), Le Monde « Argent »
+#   (épargne des particuliers), Carbon Brief (climat), Al Jazeera (fil général).
+# Aucune source ne publie de calendrier en RSS (INSEE flux 5 figé en 2023, BLS bloqué) : le
+# calendrier des réunions et publications est tenu à la main dans shared/src/calendrier.ts.
 # On ne scrape pas les sites.

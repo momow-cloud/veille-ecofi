@@ -6,7 +6,7 @@ import { parseFeed } from '@rowanmanning/feed-parser';
 import { classer, extrait, idArticle, nettoyerUrl, texteBrut, type Article, type Sante, type Source } from '@ecofi/shared';
 
 export const AGENT_UTILISATEUR =
-  'Mozilla/5.0 (compatible; VeilleGeopo/1.0; lecteur RSS personnel; +https://github.com/)';
+  'Mozilla/5.0 (compatible; VeilleEcoFi/1.0; lecteur RSS personnel; +https://github.com/)';
 
 /** Au-delà, un article est considéré comme de l'archive et ignoré. */
 export const AGE_MAX_JOURS = 7;
@@ -77,6 +77,17 @@ export function nettoyerTitreGoogleNews(titre: string): string {
   return coupe || titre;
 }
 
+/**
+ * Titres Google News qui ne sont pas des articles : pages de rubrique (« Publications »,
+ * « Documents »), fiches de cotation (« Tesla Inc (TSLA.O) | Stock Price & Latest News »),
+ * pages de liste paginées, titre réduit au nom de l'éditeur. Vus le 22/11/2026.
+ */
+export function titreParasite(titre: string): boolean {
+  const t = titre.trim();
+  if (t.split(/\s+/).length < 3) return true;
+  return /stock price|latest news$|^vue pdf$|page \d+ - articles|^- |^statistics \| /i.test(t);
+}
+
 export async function analyserFlux(xml: string, source: Source, maintenant = new Date()): Promise<Article[]> {
   const flux = parseFeed(xml);
   const googleNews = estGoogleNews(source.url);
@@ -87,7 +98,7 @@ export async function analyserFlux(xml: string, source: Source, maintenant = new
   for (const item of flux.items) {
     const brut = texteBrut(item.title ?? '');
     const titre = (googleNews ? nettoyerTitreGoogleNews(brut) : brut).slice(0, 500);
-    if (!item.url || !titre) continue;
+    if (!item.url || !titre || (googleNews && titreParasite(titre))) continue;
     let url: string;
     try {
       // L'adresse publiée (avec www) est gardée ; l'identifiant, lui, vient de l'URL canonique.

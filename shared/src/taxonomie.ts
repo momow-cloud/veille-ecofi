@@ -85,7 +85,7 @@ const MOTS_THEMES: Record<Theme, string[]> = {
     'prix a la production', 'producer price*', 'ppi', 'breakeven*', 'point mort d inflation',
   ],
   croissance: [
-    'croissance', 'growth', 'pib', 'gdp', 'recession*', 'conjoncture', 'activite economique', 'economic activity',
+    'croissance', 'growth', 'economy', 'economie', 'economic', 'economique*', 'economies', 'pib', 'gdp', 'recession*', 'conjoncture', 'activite economique', 'economic activity',
     'pmi', 'ism', 'ifo', 'zew', 'climat des affaires', 'business climate', 'consommation des menages',
     'consumer spending', 'consumer confidence', 'confiance des menages', 'productivite', 'productivity',
     'previsions economiques', 'economic outlook', 'perspectives economiques', 'stagflation', 'soft landing',
@@ -200,7 +200,7 @@ const MOTS_THEMES: Record<Theme, string[]> = {
     'q3', 'q4', 'semestriel*', 'guidance', 'avertissement sur resultats', 'profit warning', 'eps', 'bpa',
   ],
   regulation: [
-    'regulat*', 'reglementation', 'regulateur*', 'superviseur*', 'supervisor*', 'supervision', 'prudentiel*',
+    'regulat*', 'reglementation', 's.e.c', 'regulateur*', 'superviseur*', 'supervisor*', 'supervision', 'prudentiel*',
     'prudential', 'amf', 'esma', 'eba', 'eiopa', 'acpr', 'sec', 'cftc', 'fca', 'pra', 'finma', 'bafin', 'fsb',
     'comite de bale', 'basel committee', 'bale iii', 'basel iii', 'basel endgame', 'mifid', 'mica', 'dora', 'emir',
     'sfdr', 'csrd', 'amende*', 'fined', 'enforcement', 'conformite', 'compliance', 'blanchiment', 'money laundering',

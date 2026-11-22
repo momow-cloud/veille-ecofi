@@ -57,6 +57,16 @@ describe('analyserFlux', () => {
   });
 });
 
+describe('titres parasites de Google News', () => {
+  it('écarte rubriques, cotations et pagination, garde les vrais titres', async () => {
+    const { titreParasite } = await import('../src/collecte.ts');
+    for (const t of ['Publications', 'Vue PDF', 'Tesla Inc (TSLA.O) | Stock Price & Latest News', 'News - Le fil d’actualités de l’Agefi : infos et décryptages. Page 7036 - articles 211051 à 211080', '- Les Echos']) {
+      expect(titreParasite(t), t).toBe(true);
+    }
+    expect(titreParasite('Budget 2027 : la piste du 49.3 tient la corde')).toBe(false);
+  });
+});
+
 describe('collecterSource', () => {
   it('signale une erreur HTTP sans réessayer', async () => {
     let appels = 0;
