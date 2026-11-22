@@ -6,10 +6,10 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** Restent trois gestes de MOH, puis les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** Restent deux gestes de MOH (connecteur MCP, jeton de l’horloge), puis les dossiers.
 
-1. **Clé Gemini : posée par MOH le 22/11.** Pour mémoire,, créée sur un autre compte Google que celle de la géopo,
-   à poser à trois endroits : `cd worker && npx wrangler secret put GEMINI_API_KEY` ; secret
+1. **Clé Gemini : posée par MOH le 22/11.** Pour mémoire : créée sur un autre compte Google que celle de la géopo,
+   posée à trois endroits : `cd worker && npx wrangler secret put GEMINI_API_KEY` ; secret
    GitHub `GEMINI_API_KEY` du dépôt `momow-cloud/veille-ecofi` ; `worker/.dev.vars` (ligne prévue
    en commentaire). Sans elle : ni tri, ni « neuf », ni jalons ; le briefing passerait par le
    secours Workers AI seul. Ensuite, relancer **Collecte** puis **Briefing** (onglet Actions).
