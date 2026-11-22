@@ -306,7 +306,7 @@ function PanneauCibles({
                 setRecherche('');
               }
             }}
-            placeholder="Une cible : lithium, Sahel, OTAN…"
+            placeholder="Une cible : lithium, BTP italiens, stablecoins…"
             aria-label="Chercher une cible"
             className={dense ? 'h-9 w-full rounded-lg border border-trait bg-surface pr-8 pl-8 text-sm outline-none focus:border-accent' : 'champ pl-10'}
           />

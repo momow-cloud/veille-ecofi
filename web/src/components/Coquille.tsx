@@ -134,9 +134,9 @@ export function Coquille({ children }: { children: ReactNode }) {
         aria-label="Navigation principale"
         className={`sticky top-8 hidden h-[calc(100dvh-2rem)] shrink-0 flex-col border-r border-trait lg:flex ${pleinEcran ? 'w-16 items-center px-2 py-4' : 'w-56 px-4 py-8'}`}
       >
-        <Link href="/" className={`flex items-center gap-2.5 ${pleinEcran ? 'mb-5' : 'mb-8 px-3'}`} title="Veille">
+        <Link href="/" className={`flex items-center gap-2.5 ${pleinEcran ? 'mb-5' : 'mb-8 px-3'}`} title="Veille éco-fi">
           <img src="/icone.svg" alt="" className="h-8 w-8 rounded-lg" />
-          {!pleinEcran && <span className="font-texte text-lg font-semibold">Veille</span>}
+          {!pleinEcran && <span className="font-texte text-lg font-semibold">Veille éco-fi</span>}
         </Link>
         <ul className="space-y-1">
           {ongletsDu(role).map(({ href, libelle, icone: Icone, actif }) => (

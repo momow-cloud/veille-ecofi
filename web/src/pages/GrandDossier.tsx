@@ -1,8 +1,8 @@
 /**
- * Un grand dossier en cours (Ukraine, Soudan…) : sa page de référence.
+ * Un grand dossier en cours (cycle de taux, dette française…) : sa page de référence.
  *
  * Dans l'ordre : « L'essentiel » (fiche de situation écrite par Gemini, en cache), « Le fond »
- * (acteurs, enjeux, N.B. historiques ; l'histoire vient de la mémoire de Gemini), les grands
+ * (acteurs, mécanismes, N.B. historiques ; l'histoire vient de la mémoire de Gemini), les grands
  * moments (jalons marqués majeurs), les affaires de la semaine, les analyses de fond, ses
  * favoris, puis la chronologie complète. Sur grand écran, les articles passent à droite.
  *
@@ -377,7 +377,7 @@ export function GrandDossier({ id, onglet }: { id: string; onglet?: string | und
 
       {vue === 'fond' && (
         <div className="mt-6 space-y-9 lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:space-y-0">
-          <Rubrique icone={<Landmark size={13} />} titre="Le fond : acteurs, enjeux, histoire">
+          <Rubrique icone={<Landmark size={13} />} titre="Le fond : acteurs, mécanismes, histoire">
             {redactionFond ? (
               <p className="animate-pulse text-[0.9rem] text-encre-3">Gemini lit les analyses de fond et rassemble l’histoire du dossier (jusqu’à une minute)…</p>
             ) : fond ? (

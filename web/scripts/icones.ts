@@ -10,7 +10,7 @@ for (const taille of [180, 192, 512]) {
 }
 // Icône « maskable » : marge de sécurité de 10 % autour du motif, fond plein.
 const interieur = await sharp(svg, { density: 300 }).resize(410, 410).png().toBuffer();
-await sharp({ create: { width: 512, height: 512, channels: 4, background: '#8c2f23' } })
+await sharp({ create: { width: 512, height: 512, channels: 4, background: '#1d4e89' } })
   .composite([{ input: interieur, gravity: 'center' }])
   .png()
   .toFile(fileURLToPath(new URL('icone-maskable-512.png', dossier)));

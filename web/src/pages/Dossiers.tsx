@@ -86,7 +86,7 @@ export function Dossiers() {
       ) : dossiers.length === 0 ? (
         <EtatVide icone={<FolderKanban size={36} strokeWidth={1.5} />} titre="Aucun dossier suivi">
           <p>
-            Un dossier = un sujet que tu suis (ex. « Sahel », « détroit de Taïwan »), des mots-clés pour repérer les articles, et un état des lieux en
+            Un dossier = un sujet que tu suis (ex. « Dette française », « Crédit privé américain »), des mots-clés pour repérer les articles, et un état des lieux en
             quelques lignes : ce que tu sais déjà. Le briefing s’en sert pour ne te donner que le nouveau.
           </p>
           <button className="bouton bouton-plein mt-5" onClick={() => setCreation(true)}>
@@ -228,7 +228,7 @@ function FeuilleDossier({ fermer, surEnregistrement }: { fermer: () => void; sur
             <ChoixFront valeur={b.frontId} changer={choisirFront} />
             <label className="mt-4 block">
               <span className="etiquette">Titre</span>
-              <input className="champ mt-1" value={b.titre} onChange={(e) => maj({ titre: e.target.value })} placeholder="Ex. Ukraine : négociations" />
+              <input className="champ mt-1" value={b.titre} onChange={(e) => maj({ titre: e.target.value })} placeholder="Ex. BCE : fin du cycle de baisse" />
               {b.frontId && <span className="mt-1 block text-xs text-encre-3">Resserre-le sur ce que tu suis vraiment, pas tout le grand dossier.</span>}
             </label>
             <label className="mt-4 block">

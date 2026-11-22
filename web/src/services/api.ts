@@ -127,7 +127,7 @@ export const api = {
   pageGrandDossier: (front: string) => appel<PageGrandDossier>(`/fronts/${front}/page`),
   /** Fiche « L'essentiel » écrite par Gemini (remplace la précédente). */
   genererEssentiel: (front: string) => appel<{ essentiel: Essentiel }>(`/fronts/${front}/essentiel`, envoyer('POST')),
-  /** Fiche « Le fond » : acteurs, enjeux, N.B. historiques (remplace la précédente). */
+  /** Fiche « Le fond » : acteurs, mécanismes, N.B. historiques (remplace la précédente). */
   genererFond: (front: string) => appel<{ fond: Essentiel }>(`/fronts/${front}/fond`, envoyer('POST')),
   /** Avis utile / inutile déjà donnés sur ces sorties de l'IA. */
   avis: (cles: string[]) => appel<{ avis: Record<string, Avis> }>(`/avis?cles=${cles.map(encodeURIComponent).join(',')}`),
