@@ -8,14 +8,13 @@
 
 **En ligne depuis le 22/11 (accord de MOH).** Restent deux gestes de MOH (connecteur MCP, jeton de l’horloge), puis les dossiers.
 
-1. **Clé Gemini : posée par MOH le 22/11.** Pour mémoire : créée sur un autre compte Google que celle de la géopo,
-   posée à trois endroits : `cd worker && npx wrangler secret put GEMINI_API_KEY` ; secret
-   GitHub `GEMINI_API_KEY` du dépôt `momow-cloud/veille-ecofi` ; `worker/.dev.vars` (ligne prévue
-   en commentaire). Sans elle : ni tri, ni « neuf », ni jalons ; le briefing passerait par le
-   secours Workers AI seul. Ensuite, relancer **Collecte** puis **Briefing** (onglet Actions).
-2. **Phrase de passe admin** : générée par Claude sans affichage et copiée dans le presse-papiers
-   de MOH le 22/11 ; à ranger dans son gestionnaire de mots de passe. Si elle est perdue : en
-   régénérer une (`npx wrangler secret put APP_PASSPHRASE`).
+1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
+   Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
+   en local. Premier passage complet réussi (voir Journal).
+2. **Phrase de passe admin** : la première, copiée le 22/11, a été perdue ; Claude en a régénéré
+   une le 22/11 au soir (29 caractères, sans affichage), posée dans le Worker, copiée dans le
+   presse-papiers de MOH, connexion en ligne vérifiée (200). À ranger dans son gestionnaire de
+   mots de passe. Si elle est perdue : en régénérer une (`npx wrangler secret put APP_PASSPHRASE`).
 3. **Connecteur MCP `veille-ecofi`** dans Claude Desktop : URL `…/mcp/<MCP_TOKEN>` copiée dans
    le presse-papiers à la demande de MOH (le jeton n'est gardé nulle part en clair ; s'il est
    perdu, en régénérer un). **Horloge du Worker** : il faut un `GITHUB_DISPATCH_TOKEN` (jeton à
@@ -38,11 +37,12 @@
   sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `9321cb98` (22/11), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables). Secrets du Worker : `APP_PASSPHRASE`,
-  `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage ; pas encore
-  `GEMINI_API_KEY` ni `GITHUB_DISPATCH_TOKEN`. Vérifié par appels réels le 22/11 : accueil 200,
+  `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
+  `GEMINI_API_KEY` posée par MOH ; pas encore `GITHUB_DISPATCH_TOKEN`. Vérifié par appels
+  réels le 22/11 : accueil 200,
   API sans session 401, connexion admin 200, MCP `lire_calendrier` OK.
 - **Dépôt privé `momow-cloud/veille-ecofi`**, `main` poussée, CI Tests verte. Secrets GitHub :
-  `VEILLE_API_URL`, `VEILLE_INGEST_TOKEN` (pas encore `GEMINI_API_KEY`).
+  `VEILLE_API_URL`, `VEILLE_INGEST_TOKEN`, `GEMINI_API_KEY`.
 - **Dossier local** `C:\Users\ouakl\Desktop\veille éco`, copie des fichiers suivis de
   `veille-geopo` au commit `8bec72f`, sans historique.
 - Noms : paquets `@ecofi/*`, Worker et D1 `veille-ecofi`, `GITHUB_DEPOT`
@@ -63,8 +63,9 @@
 
 MOH a posé `GEMINI_API_KEY` (secret GitHub et secret du Worker ; présence vérifiée par le nom
 seulement). Collecte relancée (run 45040377848, succès) : tri par `gemini-3.5-flash-lite`,
-200 articles jugés, 35 hors champ ; étape « neuf » des sujets en échec (les trois modèles en
-HTTP 503 « high demand »), elle sera retentée au passage suivant ; briefing commun et visiteurs
+200 articles jugés, 35 hors champ ; « neuf » des sujets : les trois modèles Gemini en HTTP 503
+« high demand », le secours Workers AI (`mistral-small-3.1`) a pris le relais (74 articles
+évalués dont 22 sans rien de neuf, 30 titres, 9 fusions) ; briefing commun et visiteurs
 écrits par `gemini-3.8-flash` (350 articles, 250 écartés par le plafond, 67 614 caractères de
 prompt) ; jalons : 4 retenus, 11 jalons antérieurs proposés pour `f-taux`.
 
