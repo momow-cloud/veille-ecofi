@@ -4,5 +4,5 @@ APP_PASSPHRASE="une phrase de passe longue et personnelle"
 SESSION_SECRET="longue-chaine-aleatoire"
 INGEST_TOKEN="autre-longue-chaine-aleatoire"
 MCP_TOKEN="encore-une-autre-chaine-aleatoire"
-# Facultatif en local : active l'atelier IA.
+# Facultatif en local : active le tri, les sujets, le briefing et l’atelier. Clé du compte Google dédié à la veille éco-fi.
 # GEMINI_API_KEY="..."
