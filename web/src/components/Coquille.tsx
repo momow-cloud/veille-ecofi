@@ -1,5 +1,5 @@
 /** Structure de l'app : barre d'onglets en bas sur téléphone, colonne latérale sur grand écran. */
-import { Activity, CalendarRange, Crosshair, FileText, FolderKanban, Hourglass, House, KeyRound, LogOut, Newspaper, PenLine, Users } from 'lucide-react';
+import { Activity, CalendarDays, CalendarRange, Crosshair, FileText, FolderKanban, Hourglass, House, KeyRound, LogOut, Newspaper, PenLine, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useDroits, useSession, type Role } from '@/stores';
@@ -63,6 +63,13 @@ const ONGLETS: {
     mobile: false,
     roles: MEMBRES,
     actif: (p) => p.startsWith('/autres'),
+  },
+  {
+    href: '/calendrier',
+    libelle: 'Calendrier',
+    icone: CalendarDays,
+    mobile: ['visiteur'],
+    actif: (p) => p === '/calendrier',
   },
   {
     href: '/catalogue',

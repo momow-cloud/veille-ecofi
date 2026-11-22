@@ -705,4 +705,27 @@ describe('lecture de la semaine', () => {
     expect(r).toEqual({ contenu: '## Signaux faibles\n- Rien.', angles: [] });
   });
 });
+import { blocEcheances, decalerJour, ECHEANCES, echeancesEntre } from '../src/calendrier.ts';
 
+describe('calendrier', () => {
+  it('filtre une fenêtre de dates et la met en forme pour le prompt', () => {
+    const liste = [
+      { date: '2026-12-17', institution: 'BCE', libelle: 'Décision', type: 'banque-centrale' as const, zone: 'zone-euro' as const, verifie: true },
+      { date: '2026-12-09', institution: 'Fed', libelle: 'FOMC', type: 'banque-centrale' as const, zone: 'etats-unis' as const, verifie: false },
+      { date: '2027-01-14', institution: 'Banques', libelle: 'Résultats', type: 'resultats' as const, zone: 'etats-unis' as const, verifie: false },
+    ];
+    expect(decalerJour('2026-12-28', 7)).toBe('2027-01-04');
+    const fenetre = echeancesEntre('2026-12-09', decalerJour('2026-12-09', 8), liste);
+    expect(fenetre.map((e) => e.institution)).toEqual(['Fed', 'BCE']);
+    expect(blocEcheances(fenetre)).toBe('- 2026-12-09 · Fed : FOMC (date à vérifier)\n- 2026-12-17 · BCE : Décision');
+  });
+  it('a des dates valides', () => {
+    for (const e of ECHEANCES) expect(e.date, e.libelle).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+  it('donne les échéances au briefing, sans section dédiée', () => {
+    const p = promptBriefing({ date: '2026-12-08', articles: [], dossiers: [], echeances: '- 2026-12-09 · Fed : FOMC' });
+    expect(p.message).toContain('## Échéances des sept prochains jours');
+    expect(p.systeme).toContain("rattache-le à l'échéance");
+    expect(promptBriefing({ date: '2026-12-08', articles: [], dossiers: [] }).message).not.toContain('Échéances');
+  });
+});

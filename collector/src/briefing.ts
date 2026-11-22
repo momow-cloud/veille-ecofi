@@ -7,7 +7,7 @@
  *   npm run briefing -- --si-absent  → ne fait rien si le briefing du jour existe ou avant 6 h
  *                                      (rattrapage lancé après chaque collecte, voir creneau.ts)
  */
-import { appelerGeminiExigeant, SECOND_TOUR_COLLECTEUR_MS, dateParis, lireModeles, promptBriefing, resoudreReferences, retirerSection } from '@ecofi/shared';
+import { appelerGeminiExigeant, blocEcheances, decalerJour, echeancesEntre, SECOND_TOUR_COLLECTEUR_MS, dateParis, lireModeles, promptBriefing, resoudreReferences, retirerSection } from '@ecofi/shared';
 import { configDepuisEnv, envoyerBriefing, lireContexte, secoursParWorker, type ContexteBriefing } from './api.ts';
 import { raisonDeSauter } from './creneau.ts';
 
@@ -44,7 +44,9 @@ if (articles.length === 0) {
 }
 
 const date = dateParis();
-console.log(`Briefing du ${date} : ${articles.length} articles, ${contexte.dossiers.length} dossiers.`);
+// Échéances du calendrier tenu à la main (shared/src/calendrier.ts), aujourd'hui compris.
+const echeances = echeancesEntre(date, decalerJour(date, 7));
+console.log(`Briefing du ${date} : ${articles.length} articles, ${contexte.dossiers.length} dossiers, ${echeances.length} échéances à 7 jours.`);
 // Mesure : combien d'articles le plafond écarte, et la taille du prompt (le Worker en renvoie 600 au plus).
 const ecartes = contexte.articles.length - articles.length;
 if (ecartes > 0) {
@@ -59,6 +61,7 @@ async function generer(dossiers: ContexteBriefing['dossiers'], briefingPrecedent
     articles,
     dossiers,
     briefingPrecedent,
+    echeances: echeances.length ? blocEcheances(echeances) : undefined,
   });
   console.log(`Prompt : ${(prompt.systeme.length + prompt.message.length).toLocaleString('fr-FR')} caractères.`);
   const { texte, modele, jetons, echecs } = await appelerGeminiExigeant({

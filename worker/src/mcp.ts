@@ -10,7 +10,7 @@
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { dossierSchema, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, REGIONS, THEMES } from '@ecofi/shared';
+import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, REGIONS, THEMES } from '@ecofi/shared';
 import { FRONTS } from '@ecofi/shared/catalogue';
 import { bearerValide } from './auth.ts';
 import { listerArticles, type ArticleVue } from './db/articles.ts';
@@ -154,6 +154,18 @@ export const OUTILS = {
           message: 'Pas de lecture pour cette semaine : elle se fait depuis l’écran « La semaine » de l’app.',
         }
       );
+    },
+  }),
+
+  lire_calendrier: definir({
+    description:
+      'Les échéances à venir : réunions de banques centrales, publications statistiques, saisons de résultats, étapes budgétaires. ' +
+      'Calendrier tenu à la main ; une échéance « verifie: false » est une date à contrôler sur le calendrier officiel avant de s’y fier.',
+    entree: z.object({ jours: z.number().int().min(1).max(120).optional().describe('Fenêtre en jours à partir d’aujourd’hui (30 par défaut).') }),
+    lectureSeule: true,
+    async executer(_env, a) {
+      const debut = dateParis();
+      return { echeances: echeancesEntre(debut, decalerJour(debut, a.jours ?? 30)) };
     },
   }),
 

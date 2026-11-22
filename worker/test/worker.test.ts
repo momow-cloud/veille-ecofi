@@ -562,6 +562,11 @@ describe('MCP', () => {
     const recherche = liste.result.tools.find((t: any) => t.name === 'rechercher_articles');
     expect(recherche.inputSchema.type).toBe('object');
     expect(recherche.inputSchema.properties.regions.items.enum).toContain('emergents');
+    expect(noms).not.toContain('lire_risques_pays');
+
+    const calendrier = (await (await rpc({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'lire_calendrier', arguments: { jours: 120 } } })).json()) as any;
+    expect(Array.isArray(calendrier.result.structuredContent.echeances)).toBe(true);
+    for (const e of calendrier.result.structuredContent.echeances) expect(e).toHaveProperty('verifie');
   });
 
   it('cherche des articles et écrit une note visible dans l’app', async () => {

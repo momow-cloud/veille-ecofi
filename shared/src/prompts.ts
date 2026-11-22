@@ -74,6 +74,8 @@ export function promptBriefing(options: {
   articles: ArticleContexte[];
   dossiers: DossierContexte[];
   briefingPrecedent?: string | null;
+  /** Échéances des jours qui viennent, déjà mises en forme (blocEcheances). */
+  echeances?: string | undefined;
 }): PromptBriefing {
   const { texte, refs } = blocArticles(options.articles);
   const avecDossiers = options.dossiers.length > 0;
@@ -110,9 +112,18 @@ Seulement quand au moins DEUX sources distinctes (deux références de deux méd
 ## Angles possibles
 2 à 4 questions ou hypothèses à tester qui pourraient nourrir une analyse publiée. Formule-les comme des pistes, pas comme des thèses.
 
-Hors champ, à ignorer même en signal faible : faits divers, sport, culture, santé d'une personnalité, politique intérieure sans conséquence économique ou financière, conseils d'épargne et de placement aux particuliers.`;
+Hors champ, à ignorer même en signal faible : faits divers, sport, culture, santé d'une personnalité, politique intérieure sans conséquence économique ou financière, conseils d'épargne et de placement aux particuliers.${
+    options.echeances
+      ? `
 
-  const message = `${avecDossiers ? `## Dossiers suivis et état des connaissances du lecteur\n${blocDossiers(options.dossiers)}\n\n` : ''}## Briefing de la veille (pour éviter les redites : ne le recopie pas, n'en reprends un point que s'il a changé, et ne cite pas ses sources)
+Les échéances des sept prochains jours (calendrier tenu à la main) sont fournies : quand un article s'y rapporte, rattache-le à l'échéance dans sa puce (ce que la presse anticipe, avec sa source). N'en fais pas une section, ne commente pas une échéance dont aucun article ne parle, et garde la mention « date à vérifier » quand elle y est.`
+      : ''
+  }`;
+
+  const message = `${options.echeances ? `## Échéances des sept prochains jours
+${options.echeances}
+
+` : ''}${avecDossiers ? `## Dossiers suivis et état des connaissances du lecteur\n${blocDossiers(options.dossiers)}\n\n` : ''}## Briefing de la veille (pour éviter les redites : ne le recopie pas, n'en reprends un point que s'il a changé, et ne cite pas ses sources)
 ${options.briefingPrecedent?.trim() ? sansLiens(options.briefingPrecedent).slice(0, 6000) : '(aucun)'}
 
 ## Articles des dernières 24 heures (${options.articles.length})

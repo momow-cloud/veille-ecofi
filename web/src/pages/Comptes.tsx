@@ -1,7 +1,7 @@
 /**
  * Comptes (MOH seul). La phrase de passe seule désigne le compte :
  *   membre   : ses dossiers, notes, pièces, favoris ; voit les pièces publiées des autres ;
- *   visiteur : fil, briefing sans dossiers, catalogue, carte, semaine, grands dossiers en lecture.
+ *   visiteur : fil, briefing sans dossiers, catalogue, calendrier, semaine, grands dossiers en lecture.
  * La phrase de MOH reste le secret APP_PASSPHRASE du Worker.
  */
 import { KeyRound, Plus, Trash2 } from 'lucide-react';
@@ -22,7 +22,7 @@ const LIBELLES_ROLES: Record<CompteVue['role'], string> = {
 const AIDE_ROLES: Record<CompteVue['role'], string> = {
   admin: 'Toi. Ta phrase se change par « wrangler secret put APP_PASSPHRASE ».',
   membre: 'Leurs propres dossiers, notes, analyses et favoris. Ils voient les analyses publiées des autres.',
-  visiteur: 'Accueil, fil, briefing (sans tes dossiers), catalogue, carte, semaine, grands dossiers. Rien des dossiers ni de l’atelier.',
+  visiteur: 'Accueil, fil, briefing (sans tes dossiers), catalogue, calendrier, semaine, grands dossiers. Rien des dossiers ni de l’atelier.',
 };
 
 const MIN_PHRASE = 12;

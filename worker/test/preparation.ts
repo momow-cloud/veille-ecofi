@@ -15,7 +15,6 @@ await applyD1Migrations(
 const TABLES = [
   'favoris',
   'briefings_publics',
-  'risques_pays',
   'avis',
   'hebdos',
   'jalons',

@@ -13,7 +13,7 @@ import {
   FileText,
   Flame,
   FolderKanban,
-  Globe,
+  CalendarDays,
   KeyRound,
   LogOut,
   Newspaper,
@@ -149,6 +149,7 @@ export function Accueil() {
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-7">
           {droits.ecrire && <Raccourci href="/dossiers" icone={<FolderKanban size={18} />} libelle="Dossiers" />}
           <Raccourci href="/catalogue" icone={<Crosshair size={18} />} libelle="Catalogue" />
+          <Raccourci href="/calendrier" icone={<CalendarDays size={18} />} libelle="Calendrier" />
           <Raccourci href="/semaine" icone={<CalendarRange size={18} />} libelle="Semaine" />
           {droits.ecrire && (
             <>
