@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "veille-ecofi",
-      "database_id": "A-REMPLACER-par-wrangler-d1-create",
+      "database_id": "371452f1-3cfd-45ab-8574-47720571e0f7",
       "migrations_dir": "migrations"
     }
   ],

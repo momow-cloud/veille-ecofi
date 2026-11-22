@@ -6,9 +6,22 @@
 
 ## Prochaine étape
 
-**Rien n'est en ligne. Tout attend une décision de MOH.** Le code est prêt et vérifié en local.
+**En ligne depuis le 22/11 (accord de MOH).** Restent trois gestes de MOH, puis les dossiers.
 
-1. **À juger par MOH (proposé par Claude le 22/11)** :
+1. **Clé Gemini (MOH, maintenant)**, créée sur un autre compte Google que celle de la géopo,
+   à poser à trois endroits : `cd worker && npx wrangler secret put GEMINI_API_KEY` ; secret
+   GitHub `GEMINI_API_KEY` du dépôt `momow-cloud/veille-ecofi` ; `worker/.dev.vars` (ligne prévue
+   en commentaire). Sans elle : ni tri, ni « neuf », ni jalons ; le briefing passerait par le
+   secours Workers AI seul. Ensuite, relancer **Collecte** puis **Briefing** (onglet Actions).
+2. **Phrase de passe admin** : générée par Claude sans affichage et copiée dans le presse-papiers
+   de MOH le 22/11 ; à ranger dans son gestionnaire de mots de passe. Si elle est perdue : en
+   régénérer une (`npx wrangler secret put APP_PASSPHRASE`).
+3. **Connecteur MCP `veille-ecofi`** dans Claude Desktop : URL `…/mcp/<MCP_TOKEN>` copiée dans
+   le presse-papiers à la demande de MOH (le jeton n'est gardé nulle part en clair ; s'il est
+   perdu, en régénérer un). **Horloge du Worker** : il faut un `GITHUB_DISPATCH_TOKEN` (jeton à
+   portée fine, ce seul dépôt, Actions en lecture-écriture) que MOH crée sur GitHub ; d'ici là,
+   les cron de GitHub Actions font le travail (variable `HORLOGE` non posée).
+4. **À juger par MOH (proposé par Claude le 22/11)** :
    - la liste des **neuf grands dossiers** (`FRONTS`, `shared/src/catalogue.ts`) ;
    - **calendrier : fait le 22/11** (voir Journal). Seule la saison des résultats du 4e trimestre
      (14/01/2027) reste « à vérifier » : la confirmer quand JPMorgan annonce sa date (fin
@@ -16,28 +29,24 @@
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries en flux** (portail de données de la BCE sans clé, FRED avec clé gratuite sans
      carte) : non ajoutées, en attente de son accord ; elles ne sont pas du RSS.
-2. **Mise en ligne, sur demande de MOH seulement**, dans cet ordre (README, section 3) : dépôt
-   privé `momow-cloud/veille-ecofi` et premier push ; `npx wrangler d1 create veille-ecofi` et
-   l'id dans `worker/wrangler.jsonc` (champ `A-REMPLACER-par-wrangler-d1-create`) ; quatre
-   secrets du Worker générés par Claude sans affichage (`APP_PASSPHRASE` : MOH la choisit ou
-   Claude la génère et la copie dans son presse-papiers) ; `npm run deployer` ; secrets GitHub
-   `VEILLE_API_URL`, `VEILLE_INGEST_TOKEN` ; `GITHUB_DISPATCH_TOKEN` ; connecteur MCP
-   `veille-ecofi` dans Claude Desktop.
-3. **Clé Gemini : c'est MOH qui la pose**, créée sur un autre compte Google. Le moment : juste
-   après le premier déploiement. Les endroits : `worker/.dev.vars` (`GEMINI_API_KEY="…"`, ligne
-   déjà prévue en commentaire), secret du Worker (`cd worker && npx wrangler secret put
-   GEMINI_API_KEY`), secret GitHub `GEMINI_API_KEY`. Sans elle, ni tri, ni « neuf », ni briefing
-   (le secours Workers AI ne tourne qu'une fois le Worker en ligne).
-4. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
+5. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
 ## État (22/11/2026)
 
-- **Dossier** `C:\Users\ouakl\Desktop\veille éco`, dépôt git local (branche `main`), **aucun
-  remote**, rien de poussé ni de déployé. Copie des fichiers suivis de `veille-geopo` au commit
-  `8bec72f`, sans historique.
-- Noms : paquets `@ecofi/*`, Worker `veille-ecofi`, D1 `veille-ecofi` (pas encore créée),
-  `GITHUB_DEPOT` `momow-cloud/veille-ecofi`, serveur MCP `veille-ecofi`.
+- **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `9321cb98` (22/11), cron `47 */2 * * *`
+  et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
+  migration `0001_init` appliquée (29 tables). Secrets du Worker : `APP_PASSPHRASE`,
+  `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage ; pas encore
+  `GEMINI_API_KEY` ni `GITHUB_DISPATCH_TOKEN`. Vérifié par appels réels le 22/11 : accueil 200,
+  API sans session 401, connexion admin 200, MCP `lire_calendrier` OK.
+- **Dépôt privé `momow-cloud/veille-ecofi`**, `main` poussée, CI Tests verte. Secrets GitHub :
+  `VEILLE_API_URL`, `VEILLE_INGEST_TOKEN` (pas encore `GEMINI_API_KEY`).
+- **Dossier local** `C:\Users\ouakl\Desktop\veille éco`, copie des fichiers suivis de
+  `veille-geopo` au commit `8bec72f`, sans historique.
+- Noms : paquets `@ecofi/*`, Worker et D1 `veille-ecofi`, `GITHUB_DEPOT`
+  `momow-cloud/veille-ecofi`, serveur MCP `veille-ecofi`.
 - `worker/.dev.vars` créé (ignoré par git) : `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`
   générés sans affichage ; `APP_PASSPHRASE` est une phrase d'essai **locale**, à ne pas reprendre
   en production ; pas de clé Gemini.

@@ -8,6 +8,8 @@ Coût : **0 €**, sans carte bancaire (GitHub, Cloudflare Workers + D1, Gemini 
 
 Ce projet est une copie adaptée de la veille géopolitique (dépôt `veille-geopo`) : même architecture, mais un Worker, une base, des secrets, un dépôt et une clé Gemini à lui.
 
+**En ligne** : https://veille-ecofi.moh-geopo.workers.dev (dépôt privé `momow-cloud/veille-ecofi`, base D1 `veille-ecofi`). La section 3 garde la procédure complète pour une réinstallation.
+
 ---
 
 ## Sommaire
@@ -155,7 +157,7 @@ npx wrangler login
 npx wrangler d1 create veille-ecofi
 ```
 
-La commande affiche un `database_id`. Copie-le dans `worker/wrangler.jsonc`, à la place de `A-REMPLACER-par-wrangler-d1-create`.
+La commande affiche un `database_id`. Copie-le dans `worker/wrangler.jsonc` (champ `database_id`). Pour la base actuelle, c'est déjà fait.
 
 3. Enregistre les secrets dans le Worker `veille-ecofi` (chaque commande demande la valeur) :
 
