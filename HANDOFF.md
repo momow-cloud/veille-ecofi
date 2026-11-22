@@ -15,13 +15,16 @@
    posée dans le Worker, connexion en ligne vérifiée (200). Elle a été écrite dans le chat ;
    Claude a conseillé une phrase plus longue. Pour la changer : `npx wrangler secret put
    APP_PASSPHRASE` dans `worker/`.
-3. **Connecteur MCP `veille-ecofi`** dans Claude Desktop : URL `…/mcp/<MCP_TOKEN>` copiée dans
-   le presse-papiers à la demande de MOH (le jeton n'est gardé nulle part en clair ; s'il est
-   perdu, en régénérer un). **Horloge du Worker** : il faut un `GITHUB_DISPATCH_TOKEN` (jeton à
+3. **Connecteur MCP `veille-ecofi`** dans Claude Desktop : **MCP fermé depuis le 22/11 (nuit)**.
+   Claude a remplacé `MCP_TOKEN` en ligne, mais la copie dans le presse-papiers a échoué : personne
+   ne connaît le jeton actuel (un jeton vide ou court est refusé, vérifié). MOH doit lancer
+   lui-même la commande de régénération (README ou réponse de Claude du 22/11), puis coller l'URL
+   dans Claude Desktop (Réglages, Connecteurs, connecteur personnalisé). **Horloge du Worker** : il faut un `GITHUB_DISPATCH_TOKEN` (jeton à
    portée fine, ce seul dépôt, Actions en lecture-écriture) que MOH crée sur GitHub ; d'ici là,
    les cron de GitHub Actions font le travail (variable `HORLOGE` non posée).
 4. **À juger par MOH (proposé par Claude le 22/11)** :
-   - la liste des **neuf grands dossiers** (`FRONTS`, `shared/src/catalogue.ts`) ;
+   - **grands dossiers : mots-clés resserrés le 22/11 (nuit), non déployés** (voir Journal).
+     Reste à MOH : un dixième dossier « Dette américaine et Treasuries » ? ;
    - **calendrier : fait le 22/11** (voir Journal). Seule la saison des résultats du 4e trimestre
      (14/01/2027) reste « à vérifier » : la confirmer quand JPMorgan annonce sa date (fin
      décembre). À compléter plus tard : INSEE et Eurostat au-delà de début 2027 (leurs agendas ne
@@ -70,6 +73,14 @@
    les flux Google News de la géopo sont tous en `site:` (un seul éditeur par source), alors
    qu'ici les 12 recherches `gn-*` mêlent plusieurs journaux. Deux citations de la même recherche
    ne prouvent donc pas que deux sources sont distinctes.
+3. **Grands dossiers** (MOH a demandé à Claude de juger) : comptage sur les 1 562 articles des
+   7 derniers jours, avec `frontsDe`. « IA » attrapait 65 articles (tout ce qui cite Nvidia ou
+   l'IA) : il garde maintenant l'investissement et les valorisations (10). « Indépendance de la
+   Fed » attrapait toute l'actualité de la Fed : il ne garde que les mots de l'indépendance (1).
+   « Chine » n'attrapait rien : yuan, exportations, excédent et croissance ajoutés (1). Les six
+   autres sont gardés tels quels. 180 tests verts. **Pas déployé.** `f-taux` (2) et
+   `f-dette-france` (1) paraissent faibles : à surveiller.
+4. **Jeton MCP** : voir « Prochaine étape », point 3.
 
 ### 22/11/2026 (fin d'après-midi) — Clé Gemini posée par MOH, premier briefing réel
 
