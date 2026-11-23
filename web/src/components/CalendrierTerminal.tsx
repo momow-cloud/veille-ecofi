@@ -22,9 +22,13 @@ import { Courbe } from './Indicateurs';
  */
 const GRILLE =
   'grid grid-cols-[4.4rem_1.8rem_minmax(5rem,8rem)_minmax(0,1fr)] xl:grid-cols-[4.6rem_2.4rem_minmax(7rem,11rem)_minmax(0,1fr)_6.5rem_7.5rem] items-baseline gap-x-2.5 xl:gap-x-3';
-/** Grille du tableau des chiffres : au graphique, libellé, dernier, écart, un an, courbe (à partir de 1280 px). */
+/**
+ * Grille du tableau des chiffres : au graphique, libellé, dernier, écart, puis un an et courbe à
+ * partir de 1280 px. En dessous, la colonne « 1 an » cède sa place au libellé (il passait sur trois
+ * lignes à 1024 px) ; l'écart sur un an reste dans la bulle du dernier chiffre.
+ */
 const GRILLE_CHIFFRES =
-  'grid grid-cols-[1.1rem_minmax(0,1fr)_5.3rem_3.7rem_3.7rem] xl:grid-cols-[1.1rem_minmax(0,1fr)_5.6rem_3.9rem_3.9rem_3.5rem] items-center gap-x-2';
+  'grid grid-cols-[1.1rem_minmax(0,1fr)_5.6rem_3.7rem] xl:grid-cols-[1.1rem_minmax(0,1fr)_5.6rem_3.9rem_3.9rem_3.5rem] items-center gap-x-2';
 
 type DonneesSeries = { series: { id: string; observations: Observation[] }[]; releveLe: string | null };
 
@@ -238,7 +242,7 @@ function Chiffres({
         <span>Série</span>
         <span className="text-right">Dernier</span>
         <span className="text-right">Préc.</span>
-        <span className="text-right">1 an</span>
+        <span className="hidden text-right xl:block">1 an</span>
         <span className="hidden xl:block" />
       </div>
       {chargement && !donnees && <p className="px-3 py-3 font-mono text-[0.72rem] text-encre-3 uppercase">Chargement…</p>}
@@ -301,14 +305,19 @@ function Chiffres({
                   </a>
                 </span>
               </div>
-              <span className="text-right font-mono text-[0.86rem] font-semibold whitespace-nowrap text-accent tabular-nums">{formaterValeur(s, derniere.valeur)}</span>
+              <span
+                className="text-right font-mono text-[0.86rem] font-semibold whitespace-nowrap text-accent tabular-nums"
+                title={ilYaUnAn ? `Sur un an : ${formaterEcart(s, ilYaUnAn.valeur, derniere.valeur)} (un an avant : ${formaterValeur(s, ilYaUnAn.valeur)})` : undefined}
+              >
+                {formaterValeur(s, derniere.valeur)}
+              </span>
               <span
                 className="text-right font-mono text-[0.72rem] text-encre-2 tabular-nums"
                 title={precedente ? `${changements ? 'Avant' : 'Mois précédent'} : ${formaterValeur(s, precedente.valeur)}` : undefined}
               >
                 {precedente ? formaterEcart(s, precedente.valeur, derniere.valeur) : '—'}
               </span>
-              <span className="text-right font-mono text-[0.72rem] text-encre-2 tabular-nums" title={ilYaUnAn ? `Un an avant : ${formaterValeur(s, ilYaUnAn.valeur)}` : undefined}>
+              <span className="hidden text-right font-mono text-[0.72rem] text-encre-2 tabular-nums xl:block" title={ilYaUnAn ? `Un an avant : ${formaterValeur(s, ilYaUnAn.valeur)}` : undefined}>
                 {ilYaUnAn ? formaterEcart(s, ilYaUnAn.valeur, derniere.valeur) : '—'}
               </span>
               <span className="hidden justify-end xl:flex">{!changements && observations.length > 2 && <Courbe observations={observations.slice(-25)} libelle={s.libelle} L={52} H={18} />}</span>

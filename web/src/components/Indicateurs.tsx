@@ -4,7 +4,7 @@
  * Un toucher sur une carte ouvre le graphique de la série (deux ans de mois).
  */
 import { FAMILLES_SERIES, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireSerie, serieParId, type Lecture, type Observation } from '@ecofi/shared/series';
-import { ExternalLink } from 'lucide-react';
+import { ChevronRight, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { useChargement } from '@/lib/hooks';
 import { api } from '@/services/api';
@@ -16,6 +16,8 @@ const HEURE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', 
 export function Indicateurs() {
   const { donnees, chargement, erreur, recharger } = useChargement(() => api.series(), []);
   const [ouverte, setOuverte] = useState<string | null>(null);
+  /** Familles ouvertes ou fermées à la main ; absente : réglage par défaut. */
+  const [familles, setFamilles] = useState<Record<string, boolean>>({});
 
   if (chargement && !donnees) return <Squelettes nombre={3} />;
   if (erreur) return <Erreur message={erreur} reessayer={recharger} />;
@@ -31,17 +33,41 @@ export function Indicateurs() {
 
   return (
     <>
-      {FAMILLES_SERIES.map((f) => {
+      {FAMILLES_SERIES.map((f, i) => {
         const famille = lectures.filter((l) => l.lecture.serie.famille === f.id);
         if (famille.length === 0) return null;
+        // Repliées par défaut sauf la première : avec 19 séries, les échéances arrivaient après près de quatre écrans.
+        const deplie = familles[f.id] ?? i === 0;
         return (
-          <section key={f.id} className="mb-5" aria-label={f.libelle}>
-            <h3 className="mb-1.5 text-[0.8rem] font-semibold text-encre-2">{f.libelle}</h3>
-            <ul className="grid gap-px overflow-hidden rounded-2xl border border-trait/70 bg-trait/70 shadow-carte sm:grid-cols-2">
-              {famille.map(({ lecture, observations }) => (
-                <Carte key={lecture.serie.id} lecture={lecture} observations={observations} ouvrir={() => setOuverte(lecture.serie.id)} />
-              ))}
-            </ul>
+          <section key={f.id} className="mb-3" aria-label={f.libelle}>
+            <button
+              type="button"
+              onClick={() => setFamilles((o) => ({ ...o, [f.id]: !deplie }))}
+              aria-expanded={deplie}
+              className="flex w-full items-center gap-2 py-1.5 text-left"
+            >
+              <ChevronRight size={15} aria-hidden className={`shrink-0 text-encre-3 transition-transform ${deplie ? 'rotate-90' : ''}`} />
+              <span className="text-[0.85rem] font-semibold text-encre-2">{f.libelle}</span>
+              <span className="ml-auto shrink-0 text-xs text-encre-3 tabular-nums">
+                {famille.length} série{famille.length > 1 ? 's' : ''}
+              </span>
+            </button>
+            {deplie ? (
+              <ul className="mt-1 grid gap-px overflow-hidden rounded-2xl border border-trait/70 bg-trait/70 shadow-carte sm:grid-cols-2">
+                {famille.map(({ lecture, observations }) => (
+                  <Carte key={lecture.serie.id} lecture={lecture} observations={observations} ouvrir={() => setOuverte(lecture.serie.id)} />
+                ))}
+              </ul>
+            ) : (
+              // Repliée : les derniers chiffres en une ligne, pour lire sans ouvrir.
+              <p className="flex flex-wrap gap-x-3 gap-y-0.5 pl-[1.4rem] text-xs text-encre-3">
+                {famille.map(({ lecture: { serie: s, derniere } }) => (
+                  <span key={s.id} className="whitespace-nowrap">
+                    {s.court} <span className="font-semibold text-encre tabular-nums">{formaterValeur(s, derniere.valeur)}</span>
+                  </span>
+                ))}
+              </p>
+            )}
           </section>
         );
       })}

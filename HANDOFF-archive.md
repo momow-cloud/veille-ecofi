@@ -2,6 +2,30 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (nuit, tard) — Graphiques sur des décennies (déployé)
+
+MOH : « allonge les dates sur les charts et fais qu'on puisse choisir ». **Séries de la BCE** : la
+base garde désormais tout l'historique (`OBSERVATIONS_MAX` = 600 par série, insertions groupées par
+25 lignes à cause des 100 paramètres de D1, schéma d'ingestion à 600). La collecte courante ne
+relève toujours que les 25 derniers mois (portail lent : jusqu'à 40 s par série) ; **nouveau
+workflow `historique-series.yml`** (dimanche 3 h 17 UTC et à la main) et script
+`npm run historique-series` : tout l'historique, taux de dépôt depuis 1999. Essai réel le 23/11 :
+10 séries, 3 114 observations (M3 depuis 1981, inflation depuis 1997, services depuis 2000, crédit
+depuis 2003-2004), envoyées sans erreur à la base **locale**. Graphique : durée **1, 2, 5, 10,
+20 ans ou Tout** (5 ans par défaut ; les durées plus longues que l'historique sont grisées), axe
+en années rondes au-delà de quatre ans (**bug corrigé** : sur 30 ans l'axe n'avait aucune
+étiquette). Petites courbes et MCP limités aux 25 dernières observations. **Volume par thème** :
+30, 90, 180 jours ou 1 an (route jusqu'à 400 jours) ; il ne remonte pas avant le 22/11.
+Contrôlé en local : calendrier terminal 1440 px en sombre (IPCH, sous-jacente et dépôt sur « Tout »),
+mobile 375 px en clair (M3 depuis 1981), accueil 375 px ; pas de débordement. **209 tests verts**,
+typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `95e69cba` ; accueil 200, le bundle en ligne
+contient le choix de durée. **Workflow « Historique des séries » lancé à la main** (run 45214119239,
+succès, 3 114 observations) ; vérifié dans la D1 distante : M3 depuis 1981-01 (549), inflation depuis
+1997-01 (358), services 2000-12, crédit 2003-2004, dépôt depuis 1999 (65 dont un faux « changement »
+au 2023-01-01, bord de l'ancienne fenêtre de collecte, sans effet sur la courbe). MOH avait vu l'axe
+limité à 2025-2026 avant la fin du workflow. Pas regardé en ligne connecté.
+
 ### 23/11/2026 (nuit, après) — Volume du fil par thème (déployé)
 
 MOH : « fais le graphique du volume du fil par thème ». Nouvelle route **`GET /api/volumes?jours=N`**

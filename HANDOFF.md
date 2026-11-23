@@ -28,8 +28,8 @@
      (14/01/2027) reste « à vérifier » : la confirmer quand JPMorgan annonce sa date (fin
      décembre). À compléter plus tard : INSEE et Eurostat au-delà de début 2027 (leurs agendas ne
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
-   - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
-     cartes passent avant les échéances (replier ?) ; avec 19 séries, 3,7 écrans avant la première échéance. FRED (clé gratuite) : pas fait, à décider.
+   - **séries de la BCE : en ligne le 23/11**, chiffres relevés. Mobile : familles repliables
+     (fait le 23/11, **local, pas déployé**). FRED (clé gratuite) : pas fait, à décider.
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
@@ -67,6 +67,22 @@
 
 ## Journal
 
+### 23/11/2026 (23 h 30 UTC) — Chiffres : colonne « 1 an » à 1024 px, familles repliables sur mobile (local, pas déployé)
+
+Suite à la vérification de la colonne « Dernier » (voir la note des 9 séries), MOH a dit
+« corrige » :
+- **Calendrier en mode terminal, sous 1280 px** : la colonne « 1 an » est masquée, et l'écart sur
+  un an passe dans la bulle de la valeur. « Dernier » s'élargit à 5,6 rem (90 px, soit 7 px de
+  marge pour « 0,9282 CHF »). Les noms prennent au plus deux lignes (5 sur 19) au lieu de trois.
+  À 1440 px, rien ne change (colonne « 1 an » et courbes présentes).
+- **Mobile** (`Indicateurs.tsx`) : chaque famille a un titre qui se déplie. Seule la première
+  (prix et taux directeur) est ouverte par défaut. Une famille repliée montre ses chiffres sur
+  une ligne (`court` + valeur). Les échéances commencent après **1,5 écran au lieu de 3,7**.
+Contrôlé en local : 1024 px en clair, 1440 px en sombre, 375 px en clair et en sombre (familles
+repliées, « Change de l'euro » déplié par un toucher, 5 cartes) ; pas de débordement. Console :
+seulement le 401 d'avant la reconnexion de MOH. 209 tests verts, typecheck propre.
+**Commité, pas poussé ni déployé.**
+
 ### 23/11/2026 (22 h UTC) — Horloge du Worker en service
 
 MOH a posé `GITHUB_DISPATCH_TOKEN` dans le Worker (nom vérifié dans `wrangler secret list`,
@@ -80,30 +96,6 @@ pas encore vu.
 ### 23/11/2026 (soir tard) — 9 séries de plus (déployé)
 
 MOH : « d'autres courbes du genre EUR/USD ». Ajoutées dans `shared/src/series.ts` (clés vérifiées par appel réel le 23/11) : taux à 10 ans France, Allemagne, Italie (taux de convergence, moyennes mensuelles), euro contre dollar, livre, franc suisse, yen, yuan (**moyennes mensuelles** du taux de référence BCE : pas de cours en temps réel), chômage zone euro. Champ `famille` (5 familles, titres à l'écran), unité `devise` (écart en % relatif). La collecte relève une moitié des séries par passage, à tour de rôle (`seriesDuPassage`) ; relevé historique : budget 8 min, job 12 min. Taux de change effectif : aucune clé n'a répondu, pas repris. Essai local : 19 séries, 6 453 observations ; terminal 1440 px sombre contrôlé ; colonne « Dernier » élargie (CHF passait à la ligne), correction **non revérifiée** à l'écran, mobile non revérifié. 209 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** (22:20 UTC) : Worker `11e274e4` ; accueil 200, `/api/series` sans session 401. Workflow « Historique des séries » relancé (run 45278773929, succès) : **19 séries, 6 453 observations écrites en ligne**. **Revérifié en local le 23/11 (23 h 30), à la demande de MOH** : colonne « Dernier » du Calendrier terminal, les 19 valeurs sur une ligne à 1440 px sombre (CHF et CNY : 83 px de texte, case de 90) et à 1024 px clair (case de 85 : **2 px de marge**) ; à 1024 px les noms de séries passent sur deux ou trois lignes (« Taux de la facilité de dépôt »). Mobile 375 px clair et sombre : 5 familles, pas de débordement, feuille du graphique (CHF) au toucher ; les échéances commencent après **3,7 écrans** de cartes.
-
-### 23/11/2026 (nuit, tard) — Graphiques sur des décennies (déployé)
-
-MOH : « allonge les dates sur les charts et fais qu'on puisse choisir ». **Séries de la BCE** : la
-base garde désormais tout l'historique (`OBSERVATIONS_MAX` = 600 par série, insertions groupées par
-25 lignes à cause des 100 paramètres de D1, schéma d'ingestion à 600). La collecte courante ne
-relève toujours que les 25 derniers mois (portail lent : jusqu'à 40 s par série) ; **nouveau
-workflow `historique-series.yml`** (dimanche 3 h 17 UTC et à la main) et script
-`npm run historique-series` : tout l'historique, taux de dépôt depuis 1999. Essai réel le 23/11 :
-10 séries, 3 114 observations (M3 depuis 1981, inflation depuis 1997, services depuis 2000, crédit
-depuis 2003-2004), envoyées sans erreur à la base **locale**. Graphique : durée **1, 2, 5, 10,
-20 ans ou Tout** (5 ans par défaut ; les durées plus longues que l'historique sont grisées), axe
-en années rondes au-delà de quatre ans (**bug corrigé** : sur 30 ans l'axe n'avait aucune
-étiquette). Petites courbes et MCP limités aux 25 dernières observations. **Volume par thème** :
-30, 90, 180 jours ou 1 an (route jusqu'à 400 jours) ; il ne remonte pas avant le 22/11.
-Contrôlé en local : calendrier terminal 1440 px en sombre (IPCH, sous-jacente et dépôt sur « Tout »),
-mobile 375 px en clair (M3 depuis 1981), accueil 375 px ; pas de débordement. **209 tests verts**,
-typecheck propre.
-**Poussé et déployé à la demande de MOH** : Worker `95e69cba` ; accueil 200, le bundle en ligne
-contient le choix de durée. **Workflow « Historique des séries » lancé à la main** (run 45214119239,
-succès, 3 114 observations) ; vérifié dans la D1 distante : M3 depuis 1981-01 (549), inflation depuis
-1997-01 (358), services 2000-12, crédit 2003-2004, dépôt depuis 1999 (65 dont un faux « changement »
-au 2023-01-01, bord de l'ancienne fenêtre de collecte, sans effet sur la courbe). MOH avait vu l'axe
-limité à 2025-2026 avant la fin du workflow. Pas regardé en ligne connecté.
 
 ## Décisions (et pourquoi)
 
