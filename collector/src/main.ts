@@ -6,7 +6,7 @@
  */
 import { configDepuisEnv, envoyerIngestion, envoyerSeries } from './api.ts';
 import { collecterTout } from './collecte.ts';
-import { releverSeries } from './series.ts';
+import { releverSeries, seriesDuPassage } from './series.ts';
 import { lireSources } from './sources.ts';
 
 const aSec = process.argv.includes('--a-sec');
@@ -19,7 +19,8 @@ if (!aSec && !config) {
 const sources = (await lireSources()).filter((s) => s.actif);
 console.log(`Collecte de ${sources.length} sources…`);
 // Séries de la BCE en parallèle des flux : le portail est lent (environ 80 s pour les dix).
-const enCours = releverSeries();
+// Une moitié des séries à chaque passage, à tour de rôle (une collecte toutes les deux heures).
+const enCours = releverSeries({ series: seriesDuPassage(Math.floor(new Date().getUTCHours() / 2), 2) });
 const resultats = await collecterTout(sources);
 
 for (const { sante } of resultats) {

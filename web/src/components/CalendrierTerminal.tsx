@@ -8,7 +8,7 @@
  */
 import { CALENDRIERS_OFFICIELS, decalerJour, ECHEANCES, LIBELLES_TYPES_ECHEANCE, type Echeance, type TypeEcheance } from '@ecofi/shared/calendrier';
 import { LIBELLES_REGIONS } from '@ecofi/shared/constantes';
-import { formaterEcart, formaterValeur, libellePeriode, lienSerie, lireSerie, serieParId, type Observation } from '@ecofi/shared/series';
+import { FAMILLES_SERIES, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireSerie, serieParId, type Observation } from '@ecofi/shared/series';
 import { ChevronDown, ChevronUp, ExternalLink, Plus } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { useChargement } from '@/lib/hooks';
@@ -24,7 +24,7 @@ const GRILLE =
   'grid grid-cols-[4.4rem_1.8rem_minmax(5rem,8rem)_minmax(0,1fr)] xl:grid-cols-[4.6rem_2.4rem_minmax(7rem,11rem)_minmax(0,1fr)_6.5rem_7.5rem] items-baseline gap-x-2.5 xl:gap-x-3';
 /** Grille du tableau des chiffres : au graphique, libellé, dernier, écart, un an, courbe (à partir de 1280 px). */
 const GRILLE_CHIFFRES =
-  'grid grid-cols-[1.1rem_minmax(0,1fr)_4.2rem_3.7rem_3.7rem] xl:grid-cols-[1.1rem_minmax(0,1fr)_4.4rem_3.9rem_3.9rem_3.5rem] items-center gap-x-2';
+  'grid grid-cols-[1.1rem_minmax(0,1fr)_5.3rem_3.7rem_3.7rem] xl:grid-cols-[1.1rem_minmax(0,1fr)_5.6rem_3.9rem_3.9rem_3.5rem] items-center gap-x-2';
 
 type DonneesSeries = { series: { id: string; observations: Observation[] }[]; releveLe: string | null };
 
@@ -228,7 +228,7 @@ function Chiffres({
   return (
     <section aria-labelledby="titre-chiffres">
       <h2 id="titre-chiffres" className="bandeau flex items-baseline justify-between px-3 py-1.5">
-        Chiffres · zone euro <span className="font-normal text-[var(--bandeau-encre)] opacity-60">BCE</span>
+        Chiffres <span className="font-normal text-[var(--bandeau-encre)] opacity-60">BCE · moyennes mensuelles</span>
       </h2>
       <div
         aria-hidden
@@ -252,12 +252,19 @@ function Chiffres({
       )}
       {donnees && lectures.length === 0 && <p className="px-3 py-3 text-[0.8rem] text-encre-3">Pas encore de chiffres : ils arrivent avec la prochaine collecte.</p>}
       <ul>
-        {lectures.map(({ lecture: { serie: s, derniere, precedente, ilYaUnAn }, observations }) => {
+        {lectures.map(({ lecture: { serie: s, derniere, precedente, ilYaUnAn }, observations }, i) => {
           const changements = s.frequence === 'changements';
           const rang = choisies.indexOf(s.id);
+          // Les séries arrivent dans l'ordre de SERIES, rangées par famille : un titre à chaque changement.
+          const nouvelleFamille = i === 0 || lectures[i - 1]?.lecture.serie.famille !== s.famille;
           return (
+            <Fragment key={s.id}>
+            {nouvelleFamille && (
+              <li className="border-b border-trait/60 bg-surface-2/50 px-3 pt-2 pb-1 font-mono text-[0.6rem] font-semibold tracking-[0.12em] text-accent uppercase">
+                {FAMILLES_SERIES.find((f) => f.id === s.famille)?.libelle}
+              </li>
+            )}
             <li
-              key={s.id}
               className={`${GRILLE_CHIFFRES} border-b border-l-2 border-b-trait/60 py-[0.35rem] pr-3 pl-1.5 hover:bg-surface-2/70 ${rang >= 0 ? 'border-l-accent bg-accent-doux/60' : 'border-l-transparent'}`}
             >
               <button
@@ -294,7 +301,7 @@ function Chiffres({
                   </a>
                 </span>
               </div>
-              <span className="text-right font-mono text-[0.86rem] font-semibold text-accent tabular-nums">{formaterValeur(s, derniere.valeur)}</span>
+              <span className="text-right font-mono text-[0.86rem] font-semibold whitespace-nowrap text-accent tabular-nums">{formaterValeur(s, derniere.valeur)}</span>
               <span
                 className="text-right font-mono text-[0.72rem] text-encre-2 tabular-nums"
                 title={precedente ? `${changements ? 'Avant' : 'Mois précédent'} : ${formaterValeur(s, precedente.valeur)}` : undefined}
@@ -306,6 +313,7 @@ function Chiffres({
               </span>
               <span className="hidden justify-end xl:flex">{!changements && observations.length > 2 && <Courbe observations={observations.slice(-25)} libelle={s.libelle} L={52} H={18} />}</span>
             </li>
+            </Fragment>
           );
         })}
       </ul>

@@ -745,7 +745,8 @@ describe('séries de la BCE', () => {
 
   it('a des identifiants uniques et des clés SDMX bien formées', () => {
     expect(new Set(SERIES.map((s) => s.id)).size).toBe(SERIES.length);
-    for (const s of SERIES) expect(s.cle, s.id).toMatch(/^[A-Z]+\/[A-Z0-9.]+$/);
+    for (const s of SERIES) expect(s.cle, s.id).toMatch(/^[A-Z]+\/[A-Z0-9._]+$/);
+    for (const s of SERIES) expect(s.unite !== 'devise' || Boolean(s.symbole), s.id).toBe(true);
     expect(lienSerie(depot)).toBe('https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV');
     expect(urlSerie(ipch, '2023-01-01')).toContain(`lastNObservations=${OBSERVATIONS_RECENTES}`);
     expect(urlSerie(ipch, '2023-01-01', true)).not.toContain('lastNObservations');
@@ -812,6 +813,11 @@ describe('séries de la BCE', () => {
     expect(formaterValeur(depot, 2.5)).toBe('2,50 %');
     expect(formaterEcart(ipch, 3.8, 4)).toBe('+0,2 pt');
     expect(formaterEcart(depot, 2.5, 2.25)).toBe('−0,25 pt');
+    const usd = serieParId('eur-usd')!;
+    expect(formaterValeur(usd, 1.12016)).toBe('1,1202 $');
+    expect(formaterEcart(usd, 1.1513, 1.1202)).toBe('−2,7 %');
+    expect(formaterEcart(usd, 1.12, 1.12)).toBe('=');
+    expect(formaterValeur(serieParId('eur-jpy')!, 176.911)).toBe('176,91 ¥');
     expect(formaterEcart(ipch, 4, 4.01)).toBe('=');
     const bloc = blocSeries([
       { serie: depot, derniere: { periode: '2026-11-01', valeur: 2.5 }, precedente: { periode: '2025-06-12', valeur: 2 } },

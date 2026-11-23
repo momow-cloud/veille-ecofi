@@ -18,8 +18,8 @@ permissions:
 jobs:
   historique:
     runs-on: ubuntu-latest
-    # Le portail est lent (jusqu'à 40 s par série, mesuré le 23/11/2026) : le relevé a 5 min.
-    timeout-minutes: 10
+    # Le portail est lent (jusqu'à 40 s par série, mesuré le 23/11/2026) : le relevé a 8 min.
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

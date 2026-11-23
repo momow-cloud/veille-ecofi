@@ -1,14 +1,27 @@
 /**
  * Séries de la BCE (portail de données, sans clé) : quelques indicateurs de la zone euro,
- * relevés par le collecteur et gardés dans D1. Pas de cours ni de données de marché : des
- * statistiques mensuelles et le taux directeur. Sans zod : le front importe ce fichier
- * par `@ecofi/shared/series`.
+ * relevés par le collecteur et gardés dans D1. Pas de cours ni de données de marché en temps
+ * réel : des statistiques mensuelles, le taux directeur, et pour le change et les taux souverains
+ * des **moyennes mensuelles** officielles (taux de référence de la BCE, taux longs « de
+ * convergence »). Sans zod : le front importe ce fichier par `@ecofi/shared/series`.
  *
- * Clés vérifiées par appel réel le 22/11/2026. L'IPCH a changé de flux en 2026 (`ICP` figé
- * en décembre 2025, `HICP` ensuite, fournisseur `4D0`).
+ * Clés vérifiées par appel réel le 22/11/2026 (change, taux longs, chômage : le 23/11/2026).
+ * L'IPCH a changé de flux en 2026 (`ICP` figé en décembre 2025, `HICP` ensuite, fournisseur `4D0`).
+ * Le taux de change effectif de l'euro n'a répondu sous aucune clé essayée (E5, E7, E8, E42, H37,
+ * H42) : pas repris.
  */
 
 export type FrequenceSerie = 'mensuelle' | 'changements';
+
+/** Familles, pour regrouper les séries à l'écran (dans l'ordre d'affichage). */
+export const FAMILLES_SERIES = [
+  { id: 'prix-taux', libelle: 'Prix et taux directeur' },
+  { id: 'monnaie-credit', libelle: 'Monnaie et crédit' },
+  { id: 'taux-longs', libelle: 'Taux souverains à 10 ans' },
+  { id: 'change', libelle: 'Change de l’euro' },
+  { id: 'activite', libelle: 'Activité' },
+] as const;
+export type FamilleSerie = (typeof FAMILLES_SERIES)[number]['id'];
 
 export interface Serie {
   id: string;
@@ -24,21 +37,33 @@ export interface Serie {
    * décisions (taux directeur), réduite à ses dates de changement.
    */
   frequence: FrequenceSerie;
-  unite: '%' | 'pt';
+  /** `devise` : unités de devise pour un euro (le symbole est dans `symbole`). */
+  unite: '%' | 'pt' | 'devise';
+  symbole?: string;
   decimales: number;
+  famille: FamilleSerie;
 }
 
 export const SERIES: Serie[] = [
-  { id: 'bce-depot', court: 'Dépôt', libelle: 'Taux de la facilité de dépôt', detail: 'BCE, taux directeur', cle: 'FM/D.U2.EUR.4F.KR.DFR.LEV', frequence: 'changements', unite: '%', decimales: 2 },
-  { id: 'ipch', court: 'IPCH', libelle: 'Inflation (IPCH)', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.000000.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'ipch-sous-jacente', court: 'Sous-j.', libelle: 'Inflation sous-jacente', detail: 'Hors énergie et alimentation, sur un an', cle: 'HICP/M.U2.N.XEF000.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'ipch-services', court: 'Serv.', libelle: 'Inflation des services', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.SERV00.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'ipch-energie', court: 'Énerg.', libelle: 'Inflation de l’énergie', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.NRGY00.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'm3', court: 'M3', libelle: 'Masse monétaire M3', detail: 'Croissance sur un an', cle: 'BSI/M.U2.Y.V.M30.X.I.U2.2300.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'credit-entreprises', court: 'Cr. ent.', libelle: 'Crédit aux entreprises', detail: 'Encours ajusté, croissance sur un an', cle: 'BSI/M.U2.Y.U.A20T.A.I.U2.2240.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'credit-menages', court: 'Cr. mén.', libelle: 'Crédit aux ménages', detail: 'Encours ajusté, croissance sur un an', cle: 'BSI/M.U2.Y.U.A20T.A.I.U2.2250.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'cout-credit-entreprises', court: 'Tx ent.', libelle: 'Coût du crédit aux entreprises', detail: 'Nouveaux prêts, taux composite', cle: 'MIR/M.U2.B.A2I.AM.R.A.2240.EUR.N', frequence: 'mensuelle', unite: '%', decimales: 2 },
-  { id: 'cout-credit-immobilier', court: 'Tx immo.', libelle: 'Coût du crédit immobilier', detail: 'Nouveaux prêts aux ménages, taux composite', cle: 'MIR/M.U2.B.A2C.AM.R.A.2250.EUR.N', frequence: 'mensuelle', unite: '%', decimales: 2 },
+  { id: 'bce-depot', court: 'Dépôt', libelle: 'Taux de la facilité de dépôt', detail: 'BCE, taux directeur', cle: 'FM/D.U2.EUR.4F.KR.DFR.LEV', frequence: 'changements', unite: '%', decimales: 2, famille: 'prix-taux' },
+  { id: 'ipch', court: 'IPCH', libelle: 'Inflation (IPCH)', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.000000.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1, famille: 'prix-taux' },
+  { id: 'ipch-sous-jacente', court: 'Sous-j.', libelle: 'Inflation sous-jacente', detail: 'Hors énergie et alimentation, sur un an', cle: 'HICP/M.U2.N.XEF000.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1, famille: 'prix-taux' },
+  { id: 'ipch-services', court: 'Serv.', libelle: 'Inflation des services', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.SERV00.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1, famille: 'prix-taux' },
+  { id: 'ipch-energie', court: 'Énerg.', libelle: 'Inflation de l’énergie', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.NRGY00.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1, famille: 'prix-taux' },
+  { id: 'm3', court: 'M3', libelle: 'Masse monétaire M3', detail: 'Croissance sur un an', cle: 'BSI/M.U2.Y.V.M30.X.I.U2.2300.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1, famille: 'monnaie-credit' },
+  { id: 'credit-entreprises', court: 'Cr. ent.', libelle: 'Crédit aux entreprises', detail: 'Encours ajusté, croissance sur un an', cle: 'BSI/M.U2.Y.U.A20T.A.I.U2.2240.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1, famille: 'monnaie-credit' },
+  { id: 'credit-menages', court: 'Cr. mén.', libelle: 'Crédit aux ménages', detail: 'Encours ajusté, croissance sur un an', cle: 'BSI/M.U2.Y.U.A20T.A.I.U2.2250.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1, famille: 'monnaie-credit' },
+  { id: 'cout-credit-entreprises', court: 'Tx ent.', libelle: 'Coût du crédit aux entreprises', detail: 'Nouveaux prêts, taux composite', cle: 'MIR/M.U2.B.A2I.AM.R.A.2240.EUR.N', frequence: 'mensuelle', unite: '%', decimales: 2, famille: 'monnaie-credit' },
+  { id: 'cout-credit-immobilier', court: 'Tx immo.', libelle: 'Coût du crédit immobilier', detail: 'Nouveaux prêts aux ménages, taux composite', cle: 'MIR/M.U2.B.A2C.AM.R.A.2250.EUR.N', frequence: 'mensuelle', unite: '%', decimales: 2, famille: 'monnaie-credit' },
+  { id: 'taux-10-france', court: 'OAT 10a', libelle: 'Taux à 10 ans de la France', detail: 'Moyenne mensuelle, taux de convergence', cle: 'IRS/M.FR.L.L40.CI.0000.EUR.N.Z', frequence: 'mensuelle', unite: '%', decimales: 2, famille: 'taux-longs' },
+  { id: 'taux-10-allemagne', court: 'Bund 10a', libelle: 'Taux à 10 ans de l’Allemagne', detail: 'Moyenne mensuelle, taux de convergence', cle: 'IRS/M.DE.L.L40.CI.0000.EUR.N.Z', frequence: 'mensuelle', unite: '%', decimales: 2, famille: 'taux-longs' },
+  { id: 'taux-10-italie', court: 'BTP 10a', libelle: 'Taux à 10 ans de l’Italie', detail: 'Moyenne mensuelle, taux de convergence', cle: 'IRS/M.IT.L.L40.CI.0000.EUR.N.Z', frequence: 'mensuelle', unite: '%', decimales: 2, famille: 'taux-longs' },
+  { id: 'eur-usd', court: 'EUR/USD', libelle: 'Euro en dollars', detail: 'Moyenne mensuelle du taux de référence de la BCE', cle: 'EXR/M.USD.EUR.SP00.A', frequence: 'mensuelle', unite: 'devise', symbole: '$', decimales: 4, famille: 'change' },
+  { id: 'eur-gbp', court: 'EUR/GBP', libelle: 'Euro en livres sterling', detail: 'Moyenne mensuelle du taux de référence de la BCE', cle: 'EXR/M.GBP.EUR.SP00.A', frequence: 'mensuelle', unite: 'devise', symbole: '£', decimales: 4, famille: 'change' },
+  { id: 'eur-chf', court: 'EUR/CHF', libelle: 'Euro en francs suisses', detail: 'Moyenne mensuelle du taux de référence de la BCE', cle: 'EXR/M.CHF.EUR.SP00.A', frequence: 'mensuelle', unite: 'devise', symbole: 'CHF', decimales: 4, famille: 'change' },
+  { id: 'eur-jpy', court: 'EUR/JPY', libelle: 'Euro en yens', detail: 'Moyenne mensuelle du taux de référence de la BCE', cle: 'EXR/M.JPY.EUR.SP00.A', frequence: 'mensuelle', unite: 'devise', symbole: '¥', decimales: 2, famille: 'change' },
+  { id: 'eur-cny', court: 'EUR/CNY', libelle: 'Euro en yuans', detail: 'Moyenne mensuelle du taux de référence de la BCE', cle: 'EXR/M.CNY.EUR.SP00.A', frequence: 'mensuelle', unite: 'devise', symbole: 'CNY', decimales: 4, famille: 'change' },
+  { id: 'chomage', court: 'Chôm.', libelle: 'Taux de chômage', detail: 'Zone euro, corrigé des variations saisonnières', cle: 'LFSI/M.I9.S.UNEHRT.TOTAL0.15_74.T', frequence: 'mensuelle', unite: '%', decimales: 1, famille: 'activite' },
 ];
 
 export const serieParId = (id: string): Serie | undefined => SERIES.find((s) => s.id === id);
@@ -136,11 +161,20 @@ export function libellePeriode(periode: string): string {
 }
 
 export function formaterValeur(s: Serie, v: number): string {
-  return `${v.toLocaleString('fr-FR', { minimumFractionDigits: s.decimales, maximumFractionDigits: s.decimales })} ${s.unite === '%' ? '%' : 'pt'}`;
+  const unite = s.unite === 'devise' ? (s.symbole ?? '') : s.unite === '%' ? '%' : 'pt';
+  return `${v.toLocaleString('fr-FR', { minimumFractionDigits: s.decimales, maximumFractionDigits: s.decimales })} ${unite}`;
 }
 
-/** Écart en points, signé (« +0,2 pt », « −0,25 pt », « = »). */
+/**
+ * Écart signé : en points pour un taux (« +0,2 pt », « −0,25 pt »), en pourcentage pour un cours
+ * de change (« +1,2 % » : l'euro s'est apprécié de 1,2 %), « = » s'il est nul.
+ */
 export function formaterEcart(s: Serie, de: number, a: number): string {
+  if (s.unite === 'devise') {
+    const relatif = de === 0 ? 0 : Math.round(((a - de) / de) * 1000) / 10;
+    if (relatif === 0) return '=';
+    return `${relatif > 0 ? '+' : '−'}${Math.abs(relatif).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+  }
   const ecart = Math.round((a - de) * 10 ** s.decimales) / 10 ** s.decimales;
   if (ecart === 0) return '=';
   const texte = Math.abs(ecart).toLocaleString('fr-FR', { minimumFractionDigits: s.decimales, maximumFractionDigits: s.decimales });

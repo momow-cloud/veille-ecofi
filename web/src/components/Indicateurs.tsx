@@ -3,7 +3,7 @@
  * valeur, période, écart avec la précédente et l'année d'avant, petite courbe.
  * Un toucher sur une carte ouvre le graphique de la série (deux ans de mois).
  */
-import { formaterEcart, formaterValeur, libellePeriode, lienSerie, lireSerie, serieParId, type Lecture, type Observation } from '@ecofi/shared/series';
+import { FAMILLES_SERIES, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireSerie, serieParId, type Lecture, type Observation } from '@ecofi/shared/series';
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { useChargement } from '@/lib/hooks';
@@ -31,11 +31,20 @@ export function Indicateurs() {
 
   return (
     <>
-      <ul className="grid gap-px overflow-hidden rounded-2xl border border-trait/70 bg-trait/70 shadow-carte sm:grid-cols-2">
-        {lectures.map(({ lecture, observations }) => (
-          <Carte key={lecture.serie.id} lecture={lecture} observations={observations} ouvrir={() => setOuverte(lecture.serie.id)} />
-        ))}
-      </ul>
+      {FAMILLES_SERIES.map((f) => {
+        const famille = lectures.filter((l) => l.lecture.serie.famille === f.id);
+        if (famille.length === 0) return null;
+        return (
+          <section key={f.id} className="mb-5" aria-label={f.libelle}>
+            <h3 className="mb-1.5 text-[0.8rem] font-semibold text-encre-2">{f.libelle}</h3>
+            <ul className="grid gap-px overflow-hidden rounded-2xl border border-trait/70 bg-trait/70 shadow-carte sm:grid-cols-2">
+              {famille.map(({ lecture, observations }) => (
+                <Carte key={lecture.serie.id} lecture={lecture} observations={observations} ouvrir={() => setOuverte(lecture.serie.id)} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
       {donnees?.releveLe && (
         <p className="mt-2 text-xs text-encre-3">
           Portail de données de la BCE, relevé le {HEURE.format(new Date(donnees.releveLe))}.

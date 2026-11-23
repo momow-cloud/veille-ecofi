@@ -172,8 +172,8 @@ export const OUTILS = {
 
   lire_indicateurs: definir({
     description:
-      'Derniers chiffres officiels de la zone euro relevés sur le portail de données de la BCE : taux de la facilité de dépôt, inflation (totale, sous-jacente, services, énergie), M3, crédit et coût du crédit. ' +
-      'Pour chaque série : la dernière valeur, la précédente, celle d’un an plus tôt et l’historique récent (jusqu’à 25 observations). Données mensuelles, pas de cours.',
+      'Derniers chiffres officiels relevés sur le portail de données de la BCE : taux de la facilité de dépôt, inflation (totale, sous-jacente, services, énergie), M3, crédit et coût du crédit, taux à 10 ans de la France, de l’Allemagne et de l’Italie, euro contre dollar, livre, franc suisse, yen et yuan (moyennes mensuelles), chômage de la zone euro. ' +
+      'Pour chaque série : la dernière valeur, la précédente, celle d’un an plus tôt et l’historique récent (jusqu’à 25 observations). Données mensuelles (le change en moyenne mensuelle), pas de cours en temps réel.',
     entree: z.object({}),
     lectureSeule: true,
     async executer(env) {

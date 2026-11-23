@@ -54,12 +54,21 @@ export async function releverSerie(s: Serie, { faireFetch = fetch, maintenant = 
   return essai(s, faireFetch, maintenant, historique);
 }
 
+/**
+ * Séries d'un passage de collecte : une sur `total`, à tour de rôle (`numero` de 0 à total − 1).
+ * Dix-neuf séries d'un coup dépasseraient le temps du relevé ; des chiffres mensuels relevés
+ * toutes les quatre heures au lieu de deux ne perdent rien.
+ */
+export function seriesDuPassage(numero: number, total: number): typeof SERIES {
+  return SERIES.filter((_, i) => i % total === ((numero % total) + total) % total);
+}
+
 /** Les séries l'une après l'autre : le portail bloque les rafales. */
-export async function releverSeries(options: OptionsReleve = {}): Promise<ResultatSerie[]> {
-  // Le relevé historique est plus long : il a droit à cinq minutes (le job en a dix).
-  const fin = Date.now() + (options.budgetMs ?? (options.historique ? 300_000 : 150_000));
+export async function releverSeries(options: OptionsReleve & { series?: typeof SERIES } = {}): Promise<ResultatSerie[]> {
+  // Le relevé historique est plus long : il a droit à huit minutes (son job en a douze).
+  const fin = Date.now() + (options.budgetMs ?? (options.historique ? 480_000 : 150_000));
   const sortie: ResultatSerie[] = [];
-  for (const s of SERIES) {
+  for (const s of options.series ?? SERIES) {
     sortie.push(Date.now() < fin ? await releverSerie(s, options) : { serie: s, observations: [], erreur: 'temps du relevé dépassé' });
   }
   return sortie;

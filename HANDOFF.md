@@ -65,6 +65,10 @@
 
 ## Journal
 
+### 23/11/2026 (soir tard) — 9 séries de plus (local, pas déployé)
+
+MOH : « d'autres courbes du genre EUR/USD ». Ajoutées dans `shared/src/series.ts` (clés vérifiées par appel réel le 23/11) : taux à 10 ans France, Allemagne, Italie (taux de convergence, moyennes mensuelles), euro contre dollar, livre, franc suisse, yen, yuan (**moyennes mensuelles** du taux de référence BCE : pas de cours en temps réel), chômage zone euro. Champ `famille` (5 familles, titres à l'écran), unité `devise` (écart en % relatif). La collecte relève une moitié des séries par passage, à tour de rôle (`seriesDuPassage`) ; relevé historique : budget 8 min, job 12 min. Taux de change effectif : aucune clé n'a répondu, pas repris. Essai local : 19 séries, 6 453 observations ; terminal 1440 px sombre contrôlé ; colonne « Dernier » élargie (CHF passait à la ligne), correction **non revérifiée** à l'écran, mobile non revérifié. 209 tests verts, typecheck propre. **Pas poussé ni déployé** ; après déploiement, relancer le workflow « Historique des séries ».
+
 ### 23/11/2026 (nuit, tard) — Graphiques sur des décennies (déployé)
 
 MOH : « allonge les dates sur les charts et fais qu'on puisse choisir ». **Séries de la BCE** : la

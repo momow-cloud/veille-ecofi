@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SERIES } from '@ecofi/shared';
-import { releverSerie, releverSeries } from '../src/series.ts';
+import { releverSerie, releverSeries, seriesDuPassage } from '../src/series.ts';
 
 const CSV = 'KEY,FREQ,TIME_PERIOD,OBS_VALUE\nX,M,2026-09,3.8\nX,M,2026-10,4\n';
 const ipch = SERIES.find((s) => s.id === 'ipch')!;
@@ -62,5 +62,15 @@ describe('relevé historique des séries', () => {
     await releverSerie(SERIES.find((s) => s.id === 'bce-depot')!, { faireFetch, historique: true });
     expect(faireFetch.mock.calls[0]![0]).not.toContain('lastNObservations');
     expect(faireFetch.mock.calls[1]![0]).toContain('startPeriod=1999-01-01');
+  });
+});
+
+describe('séries à tour de rôle', () => {
+  it('partage les séries en deux moitiés disjointes qui couvrent tout', () => {
+    const a = seriesDuPassage(0, 2).map((s) => s.id);
+    const b = seriesDuPassage(1, 2).map((s) => s.id);
+    expect(a.filter((id) => b.includes(id))).toEqual([]);
+    expect([...a, ...b].sort()).toEqual(SERIES.map((s) => s.id).sort());
+    expect(seriesDuPassage(7, 2)).toEqual(seriesDuPassage(1, 2));
   });
 });

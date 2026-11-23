@@ -1,5 +1,5 @@
 /**
- * Derniers chiffres de la zone euro (séries de la BCE), puis calendrier des échéances
+ * Derniers chiffres de la BCE (zone euro, taux souverains, change), puis calendrier des échéances
  * (réunions de banques centrales, publications, résultats, budget).
  * Tenu à la main dans `shared/src/calendrier.ts` : aucune source ne le publie en RSS.
  * À venir d'abord, par mois ; les quinze derniers jours ensuite, atténués.
@@ -39,11 +39,11 @@ function CalendrierMobile() {
 
   return (
     <>
-      <EnTete titre="Calendrier" sousTitre="Derniers chiffres de la zone euro, échéances à venir" />
+      <EnTete titre="Calendrier" sousTitre="Chiffres de la BCE, échéances à venir" />
       <div className="pb-8 lg:max-w-3xl">
         <section className="mb-8" aria-labelledby="titre-chiffres">
           <h2 id="titre-chiffres" className="etiquette mb-2">
-            Derniers chiffres · zone euro
+            Derniers chiffres · BCE
           </h2>
           <Indicateurs />
         </section>
