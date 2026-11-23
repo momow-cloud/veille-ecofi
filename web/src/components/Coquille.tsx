@@ -1,5 +1,5 @@
 /** Structure de l'app : barre d'onglets en bas sur téléphone, colonne latérale sur grand écran. */
-import { Activity, CalendarDays, CalendarRange, Crosshair, FileText, FolderKanban, Hourglass, House, KeyRound, LogOut, Newspaper, PenLine, Users } from 'lucide-react';
+import { Activity, CalendarDays, CalendarRange, ChartLine, Crosshair, FileText, FolderKanban, Hourglass, House, KeyRound, LogOut, Newspaper, PenLine, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useDroits, useSession, type Role } from '@/stores';
@@ -72,6 +72,14 @@ const ONGLETS: {
     actif: (p) => p === '/calendrier',
   },
   {
+    href: '/chiffres',
+    libelle: 'Chiffres',
+    icone: ChartLine,
+    // Hors de la barre du téléphone (déjà sept onglets pour les visiteurs) : raccourci sur l'accueil.
+    mobile: false,
+    actif: (p) => p === '/chiffres',
+  },
+  {
     href: '/catalogue',
     libelle: 'Catalogue',
     icone: Crosshair,
@@ -122,8 +130,8 @@ export function Coquille({ children }: { children: ReactNode }) {
   const serree = barre.length > 5;
   // L'accueil et l'éditeur d'analyse profitent de toute la largeur sur grand écran.
   const large = chemin === '/' || chemin.startsWith('/semaine') || /^\/atelier\/(?!carnet$)[^/]+$/.test(chemin);
-  // Le fil, le catalogue et le calendrier, en mode terminal, occupent tout l'écran.
-  const pleinEcran = chemin === '/fil' || chemin === '/catalogue' || chemin === '/calendrier';
+  // Le fil, le catalogue, le calendrier et les chiffres, en mode terminal, occupent tout l'écran.
+  const pleinEcran = chemin === '/fil' || chemin === '/catalogue' || chemin === '/calendrier' || chemin === '/chiffres';
   return (
     <div className={`min-h-dvh lg:flex lg:pt-8 ${pleinEcran ? 'terminal' : ''}`}>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-2">

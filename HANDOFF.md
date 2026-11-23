@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : fait en local le 23/11 (minuit), à pousser et déployer sur demande de MOH.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -67,6 +67,19 @@
 
 ## Journal
 
+### 23/11/2026 (minuit) — Écran « Chiffres » séparé du calendrier (local, non déployé)
+
+MOH : « il faut que les charts soient séparés du calendrier ». Nouvel écran **`/chiffres`**
+(`pages/Chiffres.tsx`) : en mode terminal (`ChiffresTerminal.tsx`), le tableau des 19 séries à
+gauche et le graphique à droite (420 px de haut, description de chaque série tracée et lien BCE
+dessous) ; sur mobile, les cartes `Indicateurs`. Le **calendrier** ne garde que les échéances :
+liste pleine largeur en terminal, calendriers officiels dans une colonne à droite ; plus de
+chiffres en tête sur mobile. Onglet « Chiffres » (icône courbe) dans la colonne de navigation,
+hors de la barre du téléphone (sept onglets déjà pour les visiteurs) : raccourci sur l'accueil.
+Les chiffres de la barre d'état mènent à `/chiffres`. Vérifié en local : 1440 px sombre
+(chiffres, calendrier), 375 px clair (chiffres, calendrier), aucune erreur console.
+209 tests verts, typecheck propre. **Pas encore poussé ni déployé.**
+
 ### 23/11/2026 (23 h 30 UTC) — Chiffres : colonne « 1 an » à 1024 px, familles repliables sur mobile (déployé)
 
 Suite à la vérification de la colonne « Dernier » (voir la note des 9 séries), MOH a dit
@@ -92,10 +105,6 @@ valeur jamais lue). Le Worker a lancé la collecte à **16:47, 18:47 et 20:47 UT
 le README : les crons de GitHub sont désormais ignorés. Le rattrapage `briefing --si-absent` dans
 la collecte reste en place. Premier briefing lancé par le Worker attendu le 24/11 vers 5 h 35 UTC :
 pas encore vu.
-
-### 23/11/2026 (soir tard) — 9 séries de plus (déployé)
-
-MOH : « d'autres courbes du genre EUR/USD ». Ajoutées dans `shared/src/series.ts` (clés vérifiées par appel réel le 23/11) : taux à 10 ans France, Allemagne, Italie (taux de convergence, moyennes mensuelles), euro contre dollar, livre, franc suisse, yen, yuan (**moyennes mensuelles** du taux de référence BCE : pas de cours en temps réel), chômage zone euro. Champ `famille` (5 familles, titres à l'écran), unité `devise` (écart en % relatif). La collecte relève une moitié des séries par passage, à tour de rôle (`seriesDuPassage`) ; relevé historique : budget 8 min, job 12 min. Taux de change effectif : aucune clé n'a répondu, pas repris. Essai local : 19 séries, 6 453 observations ; terminal 1440 px sombre contrôlé ; colonne « Dernier » élargie (CHF passait à la ligne), correction **non revérifiée** à l'écran, mobile non revérifié. 209 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** (22:20 UTC) : Worker `11e274e4` ; accueil 200, `/api/series` sans session 401. Workflow « Historique des séries » relancé (run 45278773929, succès) : **19 séries, 6 453 observations écrites en ligne**. **Revérifié en local le 23/11 (23 h 30), à la demande de MOH** : colonne « Dernier » du Calendrier terminal, les 19 valeurs sur une ligne à 1440 px sombre (CHF et CNY : 83 px de texte, case de 90) et à 1024 px clair (case de 85 : **2 px de marge**) ; à 1024 px les noms de séries passent sur deux ou trois lignes (« Taux de la facilité de dépôt »). Mobile 375 px clair et sombre : 5 familles, pas de débordement, feuille du graphique (CHF) au toucher ; les échéances commencent après **3,7 écrans** de cartes.
 
 ## Décisions (et pourquoi)
 

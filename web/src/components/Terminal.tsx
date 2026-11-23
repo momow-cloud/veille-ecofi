@@ -94,7 +94,7 @@ function Chiffres({ lectures }: { lectures: Lecture[] }) {
   if (lectures.length === 0) return <span className="min-w-0 flex-1" />;
   return (
     <Link
-      href="/calendrier"
+      href="/chiffres"
       aria-label="Derniers chiffres de la BCE, voir le détail"
       // Les chiffres qui ne tiennent pas entiers passent à la ligne, hors de la barre : jamais de chiffre coupé.
       className="flex h-8 min-w-0 flex-1 flex-wrap gap-x-3 overflow-hidden border-l border-trait pl-3"

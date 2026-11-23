@@ -280,7 +280,7 @@ La phrase de passe tapée à la connexion décide du compte (pas de nom d'utilis
 
 - **Toi (administrateur)** : ta phrase est `APP_PASSPHRASE`. Tu vois tout, et la page **Comptes**.
 - **Membres** : leurs **propres** dossiers, notes, analyses, favoris et lecture de la semaine ; **Les autres** montre les analyses publiées des autres.
-- **Visiteurs** : accueil, fil, briefing (version sans tes dossiers), catalogue, calendrier, semaine et grands dossiers, en lecture seule.
+- **Visiteurs** : accueil, fil, briefing (version sans tes dossiers), catalogue, calendrier, chiffres, semaine et grands dossiers, en lecture seule.
 
 ### L'accueil
 
@@ -318,7 +318,9 @@ Chaque matin : **L'essentiel**, **Macro** (banques centrales, inflation, croissa
 
 L'écran **Calendrier** liste les échéances à venir par mois (réunions de banques centrales, publications statistiques, saisons de résultats, étapes budgétaires), puis celles des quinze derniers jours. Aucune source ne publie ce calendrier en RSS : il est **tenu à la main** dans `shared/src/calendrier.ts`, une fois par an pour les banques centrales, à partir des calendriers officiels (liens en bas de l'écran). Une date non contrôlée porte la mention **à vérifier**, dans l'écran comme dans le briefing.
 
-En tête de l'écran, les **derniers chiffres de la zone euro**, relevés à chaque collecte sur le portail de données de la BCE (sans clé, ce n'est pas du RSS mais une API statistique publique) : taux de la facilité de dépôt, inflation totale, sous-jacente, des services et de l'énergie, M3, crédit aux entreprises et aux ménages, coût du crédit. Pour chaque série : la dernière valeur, l'écart sur un mois et sur un an, une petite courbe sur deux ans. Un toucher (ou un clic) sur une série ouvre son **graphique**, sur 1, 2, 5, 10 ou 20 ans ou tout l'historique (M3 depuis 1981, inflation depuis 1997, taux de dépôt depuis 1999) ; en mode terminal, le graphique est en tête de la colonne de droite, et le « + » d'une ligne y superpose la série (quatre au plus ; le taux de dépôt en escalier). Ce sont des statistiques mensuelles, pas des cours. La liste est dans `shared/src/series.ts`. La collecte ne relève que les derniers mois (le portail est lent) ; l'historique complet arrive par le workflow **Historique des séries**, chaque dimanche.
+### Les chiffres
+
+L'écran **Chiffres**, séparé du calendrier (dans la colonne de navigation sur grand écran, en raccourci sur l'accueil sur téléphone), donne les **derniers chiffres de la zone euro**, relevés à chaque collecte sur le portail de données de la BCE (sans clé, ce n'est pas du RSS mais une API statistique publique) : taux de la facilité de dépôt, inflation totale, sous-jacente, des services et de l'énergie, M3, crédit aux entreprises et aux ménages, coût du crédit. Pour chaque série : la dernière valeur, l'écart sur un mois et sur un an, une petite courbe sur deux ans. Un toucher (ou un clic) sur une série ouvre son **graphique**, sur 1, 2, 5, 10 ou 20 ans ou tout l'historique (M3 depuis 1981, inflation depuis 1997, taux de dépôt depuis 1999) ; en mode terminal, le graphique occupe la colonne de droite, et le « + » d'une ligne y superpose la série (quatre au plus ; le taux de dépôt en escalier). Ce sont des statistiques mensuelles, pas des cours. La liste est dans `shared/src/series.ts`. La collecte ne relève que les derniers mois (le portail est lent) ; l'historique complet arrive par le workflow **Historique des séries**, chaque dimanche.
 
 ### Les grands dossiers
 

@@ -1,6 +1,6 @@
 /**
- * Derniers chiffres de la BCE (zone euro, taux souverains, change), puis calendrier des échéances
- * (réunions de banques centrales, publications, résultats, budget).
+ * Calendrier des échéances (réunions de banques centrales, publications, résultats, budget).
+ * Les chiffres de la BCE ont leur propre écran (`/chiffres`).
  * Tenu à la main dans `shared/src/calendrier.ts` : aucune source ne le publie en RSS.
  * À venir d'abord, par mois ; les quinze derniers jours ensuite, atténués.
  */
@@ -8,7 +8,6 @@ import { CALENDRIERS_OFFICIELS, decalerJour, ECHEANCES, LIBELLES_TYPES_ECHEANCE,
 import { LIBELLES_REGIONS } from '@ecofi/shared/constantes';
 import { CalendarDays, ExternalLink } from 'lucide-react';
 import { CalendrierTerminal } from '@/components/CalendrierTerminal';
-import { Indicateurs } from '@/components/Indicateurs';
 import { useGrandEcran } from '@/lib/clavier';
 import { EnTete, EtatVide } from '@/components/ui';
 
@@ -39,15 +38,8 @@ function CalendrierMobile() {
 
   return (
     <>
-      <EnTete titre="Calendrier" sousTitre="Chiffres de la BCE, échéances à venir" />
+      <EnTete titre="Calendrier" sousTitre="Échéances à venir" />
       <div className="pb-8 lg:max-w-3xl">
-        <section className="mb-8" aria-labelledby="titre-chiffres">
-          <h2 id="titre-chiffres" className="etiquette mb-2">
-            Derniers chiffres · BCE
-          </h2>
-          <Indicateurs />
-        </section>
-
         {aVerifier > 0 && (
           <p className="mb-4 rounded-xl border border-attention/40 bg-attention/10 px-3.5 py-2.5 text-[0.88rem] leading-relaxed text-encre-2">
             {aVerifier} date{aVerifier > 1 ? 's' : ''} à venir {aVerifier > 1 ? 'sont' : 'est'} encore à vérifier sur les calendriers officiels (liens en bas de page).

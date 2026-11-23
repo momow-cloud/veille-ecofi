@@ -156,6 +156,7 @@ export function Accueil() {
           {droits.ecrire && <Raccourci href="/dossiers" icone={<FolderKanban size={18} />} libelle="Dossiers" />}
           <Raccourci href="/catalogue" icone={<Crosshair size={18} />} libelle="Catalogue" />
           <Raccourci href="/calendrier" icone={<CalendarDays size={18} />} libelle="Calendrier" />
+          <Raccourci href="/chiffres" icone={<ChartLine size={18} />} libelle="Chiffres" />
           <Raccourci href="/semaine" icone={<CalendarRange size={18} />} libelle="Semaine" />
           {droits.ecrire && (
             <>
