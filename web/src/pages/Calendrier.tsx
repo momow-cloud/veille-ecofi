@@ -7,7 +7,9 @@
 import { CALENDRIERS_OFFICIELS, decalerJour, ECHEANCES, LIBELLES_TYPES_ECHEANCE, type Echeance } from '@ecofi/shared/calendrier';
 import { LIBELLES_REGIONS } from '@ecofi/shared/constantes';
 import { CalendarDays, ExternalLink } from 'lucide-react';
+import { CalendrierTerminal } from '@/components/CalendrierTerminal';
 import { Indicateurs } from '@/components/Indicateurs';
+import { useGrandEcran } from '@/lib/clavier';
 import { EnTete, EtatVide } from '@/components/ui';
 
 const MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -26,6 +28,10 @@ function parMois(liste: Echeance[]): [string, Echeance[]][] {
 }
 
 export function Calendrier() {
+  return useGrandEcran() ? <CalendrierTerminal /> : <CalendrierMobile />;
+}
+
+function CalendrierMobile() {
   const jour = aujourdhui();
   const avenir = ECHEANCES.filter((e) => e.date >= jour).sort((a, b) => a.date.localeCompare(b.date));
   const passees = ECHEANCES.filter((e) => e.date < jour && e.date >= decalerJour(jour, -15)).sort((a, b) => b.date.localeCompare(a.date));

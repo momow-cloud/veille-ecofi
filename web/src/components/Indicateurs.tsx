@@ -74,9 +74,7 @@ function Carte({ lecture: { serie: s, derniere, precedente, ilYaUnAn }, observat
 }
 
 /** Petite courbe des observations gardées (deux ans de mois au plus). */
-function Courbe({ observations, libelle }: { observations: Observation[]; libelle: string }) {
-  const L = 84;
-  const H = 32;
+export function Courbe({ observations, libelle, L = 84, H = 32 }: { observations: Observation[]; libelle: string; L?: number; H?: number }) {
   const valeurs = observations.map((o) => o.valeur);
   const min = Math.min(...valeurs);
   const max = Math.max(...valeurs);

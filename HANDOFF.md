@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** Reste un geste de MOH (jeton de l’horloge, **devenu urgent** : voir Journal du 23/11), puis les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** Reste un geste de MOH (jeton de l’horloge, **devenu urgent** : voir `HANDOFF-archive.md`, note du 23/11 après-midi), puis les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -30,7 +30,9 @@
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
-   colonnes, agenda, bandeau du détail), Worker `ff4afa34`.
+   colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : fait
+   en local, pas encore déployé** (`npm run deployer` quand MOH le demande). Écrans encore au
+   style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
@@ -61,6 +63,20 @@
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (nuit, suite) — Calendrier en mode terminal (local, pas déployé)
+
+MOH : « continue à améliorer ». L'agenda du fil et la barre d'état mènent au Calendrier, qui
+repassait au style éditorial bleu sur grand écran. Il passe en mode terminal à partir de 1024 px
+(`web/src/components/CalendrierTerminal.tsx`, `/calendrier` ajouté au plein écran de `Coquille`) :
+à gauche, les chiffres de la BCE en tableau dense (dernier en ambre, écart sur la précédente, sur
+un an, petite courbe à partir de 1280 px), puis les calendriers officiels ; à droite, les
+échéances en lignes sous des bandeaux de mois, colonnes `DATE · J− · INSTITUTION · ÉVÉNEMENT ·
+TYPE · ZONE`, compte à rebours en ambre dans les 7 jours, ligne du jour surlignée, filtres par
+type en touches de fonction (avec leur nombre à partir de 1280 px), quinze derniers jours en bas,
+atténués. Sous 1280 px, type et zone passent sous l'événement. Mobile inchangé.
+Contrôlé en local : 1440 px en sombre, 1024 px en clair, 375 px ; pas de débordement, console
+vide. 195 tests verts, typecheck propre. **Pas poussé ni déployé** (à faire sur demande de MOH).
 
 ### 23/11/2026 (nuit) — Terminal façon Bloomberg (déployé)
 
@@ -111,21 +127,6 @@ montre que la date et l'institution (l'objet reste dans la bulle). Mesuré en lo
 à 1024 px, **5 à 1440 px** (énergie comprise), 8 à 1920 px ; pas de débordement, console vide.
 **Poussé et déployé à la demande de MOH** : Worker `0fb41be0` ; accueil 200, `/api/series` sans
 session 401, le bundle en ligne contient les libellés courts.
-
-### 23/11/2026 (après-midi) — Séries déployées ; le cron de GitHub ne tient pas
-
-Sur demande de MOH : `main` poussée, `npm run deployer` (migration `0002_series` appliquée à la
-D1 distante, Worker `35aa748b`, qui embarque aussi les mots-clés des grands dossiers du 22/11).
-Vérifié : accueil 200, `/api/series` sans session 401 ; collecte lancée à la main (run
-45189213965) : 1 790 articles, **10 séries sur 10, 242 observations écrites en ligne**.
-Ce run a **dépassé les 10 minutes du job** et a été annulé pendant `jalons` : séries 80 s
-(portail lent), `sujets` 2 min 44, et rattrapage du briefing du jour (2 min 11, par le secours
-Mistral) parce que **GitHub n'a lancé ni le workflow Briefing (jamais exécuté) ni aucune
-collecte entre 03:08 et 14:00 UTC**. Corrigé : les séries partent en parallèle des flux, avec
-un budget total de 150 s (séries restantes sautées au-delà). Le vrai remède reste l'horloge du
-Worker : `GITHUB_DISPATCH_TOKEN` à créer par MOH, puis la variable `HORLOGE`.
-À surveiller : minutes d'Actions d'un dépôt privé (2 000 par mois en gratuit, partagées avec la
-géopo si elle est sur le même compte) ; 12 collectes par jour de 5 à 10 min s'en approchent.
 
 ## Décisions (et pourquoi)
 

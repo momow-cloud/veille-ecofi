@@ -2,6 +2,21 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (après-midi) — Séries déployées ; le cron de GitHub ne tient pas
+
+Sur demande de MOH : `main` poussée, `npm run deployer` (migration `0002_series` appliquée à la
+D1 distante, Worker `35aa748b`, qui embarque aussi les mots-clés des grands dossiers du 22/11).
+Vérifié : accueil 200, `/api/series` sans session 401 ; collecte lancée à la main (run
+45189213965) : 1 790 articles, **10 séries sur 10, 242 observations écrites en ligne**.
+Ce run a **dépassé les 10 minutes du job** et a été annulé pendant `jalons` : séries 80 s
+(portail lent), `sujets` 2 min 44, et rattrapage du briefing du jour (2 min 11, par le secours
+Mistral) parce que **GitHub n'a lancé ni le workflow Briefing (jamais exécuté) ni aucune
+collecte entre 03:08 et 14:00 UTC**. Corrigé : les séries partent en parallèle des flux, avec
+un budget total de 150 s (séries restantes sautées au-delà). Le vrai remède reste l'horloge du
+Worker : `GITHUB_DISPATCH_TOKEN` à créer par MOH, puis la variable `HORLOGE`.
+À surveiller : minutes d'Actions d'un dépôt privé (2 000 par mois en gratuit, partagées avec la
+géopo si elle est sur le même compte) ; 12 collectes par jour de 5 à 10 min s'en approchent.
+
 ### 23/11/2026 — Séries de la BCE (fait localement, pas déployé)
 
 Le travail sur les séries, laissé non commité par la session précédente, est terminé :

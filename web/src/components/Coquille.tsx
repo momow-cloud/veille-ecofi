@@ -122,8 +122,8 @@ export function Coquille({ children }: { children: ReactNode }) {
   const serree = barre.length > 5;
   // L'accueil et l'éditeur d'analyse profitent de toute la largeur sur grand écran.
   const large = chemin === '/' || chemin.startsWith('/semaine') || /^\/atelier\/(?!carnet$)[^/]+$/.test(chemin);
-  // Le fil et le catalogue, en mode terminal, occupent tout l'écran.
-  const pleinEcran = chemin === '/fil' || chemin === '/catalogue';
+  // Le fil, le catalogue et le calendrier, en mode terminal, occupent tout l'écran.
+  const pleinEcran = chemin === '/fil' || chemin === '/catalogue' || chemin === '/calendrier';
   return (
     <div className={`min-h-dvh lg:flex lg:pt-8 ${pleinEcran ? 'terminal' : ''}`}>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-2">
