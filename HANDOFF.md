@@ -29,7 +29,7 @@
      décembre). À compléter plus tard : INSEE et Eurostat au-delà de début 2027 (leurs agendas ne
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. Mobile : familles repliables
-     (fait le 23/11, **local, pas déployé**). FRED (clé gratuite) : pas fait, à décider.
+     (en ligne, Worker `cf70034b`). FRED (clé gratuite) : pas fait, à décider.
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
@@ -41,7 +41,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `11e274e4` (23/11, 22:20 UTC), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `cf70034b` (23/11, 23 h 40 UTC), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -67,7 +67,7 @@
 
 ## Journal
 
-### 23/11/2026 (23 h 30 UTC) — Chiffres : colonne « 1 an » à 1024 px, familles repliables sur mobile (local, pas déployé)
+### 23/11/2026 (23 h 30 UTC) — Chiffres : colonne « 1 an » à 1024 px, familles repliables sur mobile (déployé)
 
 Suite à la vérification de la colonne « Dernier » (voir la note des 9 séries), MOH a dit
 « corrige » :
@@ -81,7 +81,7 @@ Suite à la vérification de la colonne « Dernier » (voir la note des 9 série
 Contrôlé en local : 1024 px en clair, 1440 px en sombre, 375 px en clair et en sombre (familles
 repliées, « Change de l'euro » déplié par un toucher, 5 cartes) ; pas de débordement. Console :
 seulement le 401 d'avant la reconnexion de MOH. 209 tests verts, typecheck propre.
-**Commité, pas poussé ni déployé.**
+**Poussé et déployé à la demande de MOH** : Worker `cf70034b` ; accueil 200, `/api/series` sans session 401, le bundle en ligne contient la nouvelle grille (une minute de cache Cloudflare sur la page d'accueil juste après le déploiement). Pas regardé en ligne connecté.
 
 ### 23/11/2026 (22 h UTC) — Horloge du Worker en service
 
