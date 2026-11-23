@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : faits en local, à pousser et déployer sur demande de MOH, puis lancer le workflow « Historique des séries ».** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -41,7 +41,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `a1863086` (24/11, écran Chiffres), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `8930eedf` (23/11, clôtures FRED), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -67,7 +67,7 @@
 
 ## Journal
 
-### 23/11/2026 (23 h 50 UTC) — Cours de marché et crypto (FRED), local, non déployé
+### 23/11/2026 (23 h 50 UTC) — Cours de marché et crypto (FRED), déployé
 
 MOH : « ajoute aussi tous les cours principaux de la finance et crypto (btc eth) ». Source :
 **FRED** (Fed de Saint-Louis), fichier `fredgraph.csv` public, **sans clé ni compte**, clôtures
@@ -90,8 +90,10 @@ du terminal montre d'abord S&P, Nasdaq, Dow, Nikkei, VIX, BTC. Absents de FRED e
   d'erreur réseau sur la page. 213 tests verts, typecheck propre.
 - `CLAUDE.md` précise la règle : les clôtures quotidiennes de FRED sont la limite, jamais de
   temps réel.
-**Pas poussé ni déployé.** Après le déploiement, lancer le workflow « Historique des séries »
-(sinon les écarts sur un an attendent dimanche).
+**Poussé et déployé à la demande de MOH** : Worker `8930eedf` ; workflow « Historique des séries »
+lancé à la main, réussi (31 séries, 16 053 observations écrites en D1 distante). Accueil et
+`/chiffres` 200, `/api/series` sans session 401, le bundle en ligne contient les nouvelles séries.
+Pas regardé en ligne connecté.
 
 ### 23/11/2026 (minuit) — Écran « Chiffres » séparé du calendrier (local, non déployé)
 
