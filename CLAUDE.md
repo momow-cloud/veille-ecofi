@@ -98,6 +98,7 @@ npm install
 npm run dev                  # construit le front puis lance wrangler dev sur :8787 (D1 locale)
 npm run dev:web              # front avec rechargement sur :5173 (l'API passe par :8787)
 npm run collecter -- --a-sec # essai de collecte sans rien envoyer
+npm run historique-series    # tout l'historique des séries de la BCE (--a-sec : sans envoyer)
 npm run verifier-sources     # appel réel de chaque flux de config/sources.yaml
 npm test && npm run typecheck
 npm run deployer             # construit, migre D1 distante, déploie le Worker (sur demande de MOH)
@@ -112,7 +113,7 @@ parfois avalés. Pour écrire une regex ou un `\n` dans un fichier, utiliser Edi
 
 1. Lire ce fichier et `HANDOFF.md`.
 2. Construire. Petites étapes, tests au fur et à mesure.
-3. `npm run build -w web`, puis `npm run typecheck` et `npm test` (206 tests au 23/11/2026).
+3. `npm run build -w web`, puis `npm run typecheck` et `npm test` (209 tests au 23/11/2026).
 4. Vérifier le rendu dans le navigateur, mobile **et** grand écran, clair **et** sombre.
 5. Mettre à jour `HANDOFF.md`, committer.
 

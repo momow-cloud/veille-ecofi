@@ -534,7 +534,7 @@ describe('état général', () => {
     expect(corps.total.reduce((a: number, b: number) => a + b, 0)).toBe(4);
     expect(corps.themes['commerce'].reduce((a: number, b: number) => a + b, 0)).toBe(2);
     expect(corps.themes['politique-monetaire'].reduce((a: number, b: number) => a + b, 0)).toBe(1);
-    expect((await api('/volumes?jours=9999')).corps.jours).toHaveLength(120);
+    expect((await api('/volumes?jours=9999')).corps.jours).toHaveLength(400);
     expect((await api('/volumes?jours=abc')).corps.jours).toHaveLength(60);
   });
 });
@@ -1105,16 +1105,19 @@ describe('séries de la BCE', () => {
     expect((await envoyer({ series: [{ id: 'ipch', observations: [{ periode: 'octobre', valeur: 1 }] }] })).status).toBe(400);
   });
 
-  it('enregistre, révise, purge au-delà de 25 observations et ignore une série inconnue', async () => {
-    const r = await envoyer({ series: [{ id: 'ipch', observations: mois(20) }, { id: 'inconnue', observations: mois(2) }] });
-    expect(await r.json()).toEqual({ ecritures: 20 });
-    await envoyer({ series: [{ id: 'ipch', observations: [...mois(10, 20), { periode: '2025-01', valeur: 9 }] }] });
+  it('enregistre, révise, garde 600 observations au plus et ignore une série inconnue', async () => {
+    // 610 mois depuis janvier 1970, envoyés en deux fois (600 au plus par envoi).
+    const long = Array.from({ length: 610 }, (_, i) => ({ periode: `${1970 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`, valeur: i / 10 }));
+    const r = await envoyer({ series: [{ id: 'ipch', observations: long.slice(0, 600) }, { id: 'inconnue', observations: mois(2) }] });
+    expect(await r.json()).toEqual({ ecritures: 600 });
+    await envoyer({ series: [{ id: 'ipch', observations: [...long.slice(600), { periode: '2000-01', valeur: 9 }] }] });
 
     const { corps } = await api('/series');
     const ipch = corps.series.find((s: any) => s.id === 'ipch');
-    expect(ipch.observations).toHaveLength(25);
-    expect(ipch.observations[0].periode).toBe('2024-06');
-    expect(ipch.observations.find((o: any) => o.periode === '2025-01').valeur).toBe(9);
+    expect(ipch.observations).toHaveLength(600);
+    expect(ipch.observations[0].periode).toBe('1970-11');
+    expect(ipch.observations.find((o: any) => o.periode === '2000-01').valeur).toBe(9);
+    expect(ipch.observations.at(-1).periode).toBe('2020-10');
     expect(corps.series.map((s: any) => s.id)).not.toContain('inconnue');
     expect(corps.series.find((s: any) => s.id === 'm3').observations).toEqual([]);
     expect(corps.releveLe).toMatch(/^\d{4}-/);
@@ -1130,6 +1133,7 @@ describe('séries de la BCE', () => {
     const ipch = r.result.structuredContent.series.find((s: any) => s.id === 'ipch');
     expect(ipch).toMatchObject({ libelle: 'Inflation (IPCH)', derniere: { periode: '2026-10', valeur: 4 }, ilYaUnAn: { valeur: 2.1 } });
     expect(ipch.lien).toContain('data.ecb.europa.eu');
+    expect(ipch.historique.length).toBeLessThanOrEqual(25);
   });
 
   it('se lit aussi en visiteur', async () => {

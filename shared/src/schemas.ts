@@ -272,7 +272,7 @@ export const seriesEntrantesSchema = z.object({
         observations: z
           .array(z.object({ periode: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/), valeur: z.number().finite() }))
           .min(1)
-          .max(60),
+          .max(600),
       }),
     )
     .min(1)

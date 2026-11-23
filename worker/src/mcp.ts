@@ -11,7 +11,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { lireSeries } from './db/series.ts';
-import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, lienSerie, lireSerie, REGIONS, serieParId, THEMES } from '@ecofi/shared';
+import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, lienSerie, lireSerie, OBSERVATIONS_RECENTES, REGIONS, serieParId, THEMES } from '@ecofi/shared';
 import { FRONTS } from '@ecofi/shared/catalogue';
 import { bearerValide } from './auth.ts';
 import { listerArticles, type ArticleVue } from './db/articles.ts';
@@ -193,7 +193,7 @@ export const OUTILS = {
             derniere: l?.derniere ?? null,
             precedente: l?.precedente ?? null,
             ilYaUnAn: l?.ilYaUnAn ?? null,
-            historique: observations,
+            historique: observations.slice(-OBSERVATIONS_RECENTES),
           };
         }),
       };

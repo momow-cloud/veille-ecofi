@@ -16,6 +16,7 @@
     "dev:web": "npm run dev -w web",
     "build": "npm run build -w web",
     "collecter": "npm run collecter -w collector --",
+    "historique-series": "npm run historique-series -w collector --",
     "briefing": "npm run briefing -w collector --",
     "sujets": "npm run sujets -w collector --",
     "jalons": "npm run jalons -w collector --",

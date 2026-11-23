@@ -172,7 +172,7 @@ export const api = {
   etat: () => appel<EtatGeneral>('/etat'),
   /** Séries de la BCE : observations récentes de chaque série, dans l'ordre de SERIES. */
   series: () => appel<{ series: { id: string; observations: Observation[] }[]; releveLe: string | null }>('/series'),
-  /** Volume du fil par jour (UTC) et par thème, sur 7 à 120 jours. */
+  /** Volume du fil par jour (UTC) et par thème, sur 7 à 400 jours. */
   volumes: (jours = 60) => appel<{ jours: string[]; total: number[]; themes: Record<string, number[]> }>(`/volumes?jours=${jours}`),
 
   datesBriefings: () => appel<{ dates: string[] }>('/briefings'),

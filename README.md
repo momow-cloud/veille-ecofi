@@ -93,6 +93,12 @@ Pour un essai de collecte sans rien envoyer :
 npm run collecter -- --a-sec
 ```
 
+Pour relever tout l'historique des séries de la BCE (fait chaque dimanche par le workflow **Historique des séries**, ou à la main : onglet Actions > Historique des séries > Run workflow) :
+
+```bash
+npm run historique-series -- --a-sec   # sans --a-sec : envoie au Worker
+```
+
 Pour vérifier toutes les sources par un appel réel (HTTP, articles de moins de 7 jours, date du plus récent) :
 
 ```bash
@@ -280,7 +286,7 @@ La phrase de passe tapée à la connexion décide du compte (pas de nom d'utilis
 
 **Briefing**, **À chaud** (les trois affaires les plus actives), **Le fil du jour**, puis les **grands dossiers en cours** (cycle de taux de la Fed et de la BCE, dette et budget de la France, droits de douane américains, Chine, crédit privé, IA et valorisations, Japon, pétrole et gaz, indépendance de la Fed ; liste dans `FRONTS`, `shared/src/catalogue.ts`), une tuile par **zone** et par **thème** (familles Économie et Finance) avec le volume sur 24 h, le **volume du fil par thème** (graphique, voir plus bas), tes **dossiers**, et les autres écrans.
 
-**Volume du fil par thème** : le nombre d'articles par jour de chaque thème (moyenne sur sept jours, jusqu'à la veille), sur 30, 60 ou 120 jours, ou leur **part du fil** (rapportée au total du jour, pour ne pas confondre un thème qui monte avec une grosse collecte). Les trois thèmes les plus présents sont tracés d'office ; on en choisit jusqu'à quatre. Le survol donne le compte brut du jour. Le graphique commence au premier jour où la base a des articles.
+**Volume du fil par thème** : le nombre d'articles par jour de chaque thème (moyenne sur sept jours, jusqu'à la veille), sur 30, 90 ou 180 jours ou un an, ou leur **part du fil** (rapportée au total du jour, pour ne pas confondre un thème qui monte avec une grosse collecte). Les trois thèmes les plus présents sont tracés d'office ; on en choisit jusqu'à quatre. Le survol donne le compte brut du jour. Le graphique commence au premier jour où la base a des articles : il ne remonte pas plus loin que la base (créée le 22/11/2026, articles gardés un an).
 
 ### Zones et thèmes
 
@@ -312,7 +318,7 @@ Chaque matin : **L'essentiel**, **Macro** (banques centrales, inflation, croissa
 
 L'écran **Calendrier** liste les échéances à venir par mois (réunions de banques centrales, publications statistiques, saisons de résultats, étapes budgétaires), puis celles des quinze derniers jours. Aucune source ne publie ce calendrier en RSS : il est **tenu à la main** dans `shared/src/calendrier.ts`, une fois par an pour les banques centrales, à partir des calendriers officiels (liens en bas de l'écran). Une date non contrôlée porte la mention **à vérifier**, dans l'écran comme dans le briefing.
 
-En tête de l'écran, les **derniers chiffres de la zone euro**, relevés à chaque collecte sur le portail de données de la BCE (sans clé, ce n'est pas du RSS mais une API statistique publique) : taux de la facilité de dépôt, inflation totale, sous-jacente, des services et de l'énergie, M3, crédit aux entreprises et aux ménages, coût du crédit. Pour chaque série : la dernière valeur, l'écart sur un mois et sur un an, une petite courbe sur deux ans. Un toucher (ou un clic) sur une série ouvre son **graphique** ; en mode terminal, le graphique est en tête de la colonne de droite, et le « + » d'une ligne y superpose la série (quatre au plus ; le taux de dépôt en escalier). Ce sont des statistiques mensuelles, pas des cours. La liste est dans `shared/src/series.ts`.
+En tête de l'écran, les **derniers chiffres de la zone euro**, relevés à chaque collecte sur le portail de données de la BCE (sans clé, ce n'est pas du RSS mais une API statistique publique) : taux de la facilité de dépôt, inflation totale, sous-jacente, des services et de l'énergie, M3, crédit aux entreprises et aux ménages, coût du crédit. Pour chaque série : la dernière valeur, l'écart sur un mois et sur un an, une petite courbe sur deux ans. Un toucher (ou un clic) sur une série ouvre son **graphique**, sur 1, 2, 5, 10 ou 20 ans ou tout l'historique (M3 depuis 1981, inflation depuis 1997, taux de dépôt depuis 1999) ; en mode terminal, le graphique est en tête de la colonne de droite, et le « + » d'une ligne y superpose la série (quatre au plus ; le taux de dépôt en escalier). Ce sont des statistiques mensuelles, pas des cours. La liste est dans `shared/src/series.ts`. La collecte ne relève que les derniers mois (le portail est lent) ; l'historique complet arrive par le workflow **Historique des séries**, chaque dimanche.
 
 ### Les grands dossiers
 

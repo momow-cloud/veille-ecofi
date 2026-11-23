@@ -93,7 +93,7 @@ function Carte({ lecture: { serie: s, derniere, precedente, ilYaUnAn }, observat
             )}
           </span>
         </span>
-        {!changements && observations.length > 2 && <Courbe observations={observations} libelle={s.libelle} />}
+        {!changements && observations.length > 2 && <Courbe observations={observations.slice(-25)} libelle={s.libelle} />}
       </button>
     </li>
   );

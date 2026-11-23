@@ -1,0 +1,33 @@
+# Historique complet des séries de la BCE (depuis 1981 pour M3, 1991 pour l'inflation, 1999 pour le
+# taux de dépôt). La collecte courante ne relève que les derniers mois ; ce workflow rapatrie tout,
+# chaque dimanche (révisions) et à la main : onglet Actions > Historique des séries > Run workflow.
+name: Historique des séries
+
+on:
+  schedule:
+    - cron: '17 3 * * 0'
+  workflow_dispatch: {}
+
+concurrency:
+  group: historique-series
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  historique:
+    runs-on: ubuntu-latest
+    # Le portail est lent (jusqu'à 40 s par série, mesuré le 23/11/2026) : le relevé a 5 min.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --workspace=collector --workspace=shared --ignore-scripts
+      - run: npm run historique-series
+        env:
+          VEILLE_API_URL: ${{ secrets.VEILLE_API_URL }}
+          VEILLE_INGEST_TOKEN: ${{ secrets.VEILLE_INGEST_TOKEN }}

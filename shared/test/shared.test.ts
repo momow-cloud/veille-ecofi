@@ -737,7 +737,7 @@ describe('calendrier', () => {
   });
 });
 
-import { blocSeries, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireCsvBce, lireSerie, observationsAGarder, OBSERVATIONS_GARDEES, serieParId, SERIES, urlSerie } from '../src/series.ts';
+import { blocSeries, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireCsvBce, lireSerie, observationsAGarder, OBSERVATIONS_MAX, OBSERVATIONS_RECENTES, serieParId, SERIES, urlSerie } from '../src/series.ts';
 
 describe('séries de la BCE', () => {
   const ipch = serieParId('ipch')!;
@@ -747,7 +747,9 @@ describe('séries de la BCE', () => {
     expect(new Set(SERIES.map((s) => s.id)).size).toBe(SERIES.length);
     for (const s of SERIES) expect(s.cle, s.id).toMatch(/^[A-Z]+\/[A-Z0-9.]+$/);
     expect(lienSerie(depot)).toBe('https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV');
-    expect(urlSerie(ipch, '2023-01-01')).toContain(`lastNObservations=${OBSERVATIONS_GARDEES}`);
+    expect(urlSerie(ipch, '2023-01-01')).toContain(`lastNObservations=${OBSERVATIONS_RECENTES}`);
+    expect(urlSerie(ipch, '2023-01-01', true)).not.toContain('lastNObservations');
+    expect(urlSerie(depot, '2023-01-01', true)).toContain('startPeriod=1999-01-01');
     expect(urlSerie(depot, '2023-01-01')).toContain('startPeriod=2023-01-01');
   });
 
@@ -777,7 +779,9 @@ describe('séries de la BCE', () => {
     expect(observationsAGarder(depot, jours).map((o) => o.periode)).toEqual(['2025-06-10', '2025-06-12', '2026-11-01']);
     const mois = Array.from({ length: 30 }, (_, i) => ({ periode: `20${24 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`, valeur: i / 3 }));
     const gardees = observationsAGarder(ipch, mois);
-    expect(gardees).toHaveLength(OBSERVATIONS_GARDEES);
+    expect(gardees).toHaveLength(OBSERVATIONS_RECENTES);
+    expect(observationsAGarder(ipch, mois, true)).toHaveLength(30);
+    expect(OBSERVATIONS_MAX).toBeGreaterThanOrEqual(600);
     expect(gardees.at(-1)).toEqual({ periode: '2026-06', valeur: 9.6667 });
   });
 

@@ -660,9 +660,9 @@ app.get('/sources', async (c) => c.json({ sources: await listerSources(c.env.DB)
 // Séries de la BCE (taux directeur, inflation, monnaie, crédit) : lecture pour tous les comptes.
 app.get('/series', async (c) => c.json(await lireSeries(c.env.DB)));
 
-// Volume du fil par jour et par thème (7 à 120 jours, 60 par défaut) : lecture pour tous les comptes.
+// Volume du fil par jour et par thème (7 à 400 jours, 60 par défaut) : lecture pour tous les comptes.
 app.get('/volumes', async (c) => {
-  const jours = Math.min(120, Math.max(7, Math.trunc(Number(c.req.query('jours') ?? 60)) || 60));
+  const jours = Math.min(400, Math.max(7, Math.trunc(Number(c.req.query('jours') ?? 60)) || 60));
   return c.json(await volumesParTheme(c.env.DB, jours));
 });
 

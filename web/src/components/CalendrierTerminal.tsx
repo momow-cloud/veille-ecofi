@@ -108,7 +108,7 @@ export function CalendrierTerminal() {
             </h2>
             {!graphiqueReplie && (
               <div className="px-3 pt-2 pb-1">
-                <GraphiqueSeries series={tracees} hauteur={200} retirer={(id) => superposer(id)} />
+                <GraphiqueSeries series={tracees} hauteur={200} retirer={(id) => superposer(id)} dense />
               </div>
             )}
           </section>
@@ -304,7 +304,7 @@ function Chiffres({
               <span className="text-right font-mono text-[0.72rem] text-encre-2 tabular-nums" title={ilYaUnAn ? `Un an avant : ${formaterValeur(s, ilYaUnAn.valeur)}` : undefined}>
                 {ilYaUnAn ? formaterEcart(s, ilYaUnAn.valeur, derniere.valeur) : '—'}
               </span>
-              <span className="hidden justify-end xl:flex">{!changements && observations.length > 2 && <Courbe observations={observations} libelle={s.libelle} L={52} H={18} />}</span>
+              <span className="hidden justify-end xl:flex">{!changements && observations.length > 2 && <Courbe observations={observations.slice(-25)} libelle={s.libelle} L={52} H={18} />}</span>
             </li>
           );
         })}

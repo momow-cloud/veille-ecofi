@@ -54,3 +54,13 @@ describe('relevé des séries de la BCE', () => {
     expect(faireFetch).not.toHaveBeenCalled();
   });
 });
+
+describe('relevé historique des séries', () => {
+  it('demande toute la série, et le taux directeur depuis 1999', async () => {
+    const faireFetch = csv();
+    await releverSerie(ipch, { faireFetch, historique: true });
+    await releverSerie(SERIES.find((s) => s.id === 'bce-depot')!, { faireFetch, historique: true });
+    expect(faireFetch.mock.calls[0]![0]).not.toContain('lastNObservations');
+    expect(faireFetch.mock.calls[1]![0]).toContain('startPeriod=1999-01-01');
+  });
+});

@@ -52,13 +52,22 @@ export interface Observation {
   valeur: number;
 }
 
-/** Nombre d'observations gardées par série (deux ans de mois, ou les derniers changements). */
-export const OBSERVATIONS_GARDEES = 25;
+/**
+ * Relevé courant (à chaque collecte) : les 25 derniers mois, ou les changements des trois dernières
+ * années. Une fois par jour, le relevé « historique » rapatrie toute la série (le portail est lent :
+ * jusqu'à 40 s pour une série, mesuré le 23/11/2026), et la base garde tout l'historique.
+ */
+export const OBSERVATIONS_RECENTES = 25;
+/** Observations gardées en base par série : 50 ans de mois (M3 remonte à 1980). */
+export const OBSERVATIONS_MAX = 600;
+/** Début du relevé historique du taux directeur (création de l'euro). */
+export const DEBUT_HISTORIQUE = '1999-01-01';
 
-/** Adresse de l'API pour une série : CSV, sans métadonnées. */
-export function urlSerie(s: Serie, depuis: string): string {
+/** Adresse de l'API pour une série : CSV, sans métadonnées ; toute la série en relevé historique. */
+export function urlSerie(s: Serie, depuis: string, historique = false): string {
   const base = `https://data-api.ecb.europa.eu/service/data/${s.cle}?format=csvdata&detail=dataonly`;
-  return s.frequence === 'changements' ? `${base}&startPeriod=${depuis}` : `${base}&lastNObservations=${OBSERVATIONS_GARDEES}`;
+  if (s.frequence === 'changements') return `${base}&startPeriod=${historique ? DEBUT_HISTORIQUE : depuis}`;
+  return historique ? base : `${base}&lastNObservations=${OBSERVATIONS_RECENTES}`;
 }
 
 /** Lit le CSV de la BCE (colonnes TIME_PERIOD et OBS_VALUE), trié par période. */
@@ -86,10 +95,10 @@ export function reduireAuxChangements(obs: Observation[]): Observation[] {
   return sortie;
 }
 
-/** Observations à garder pour une série : les plus récentes, arrondies à 4 décimales. */
-export function observationsAGarder(s: Serie, obs: Observation[]): Observation[] {
+/** Observations à envoyer : les plus récentes (tout l'historique en relevé historique), arrondies à 4 décimales. */
+export function observationsAGarder(s: Serie, obs: Observation[], historique = false): Observation[] {
   const retenues = s.frequence === 'changements' ? reduireAuxChangements(obs) : obs;
-  return retenues.slice(-OBSERVATIONS_GARDEES).map((o) => ({ periode: o.periode, valeur: Math.round(o.valeur * 10_000) / 10_000 }));
+  return retenues.slice(-(historique ? OBSERVATIONS_MAX : OBSERVATIONS_RECENTES)).map((o) => ({ periode: o.periode, valeur: Math.round(o.valeur * 10_000) / 10_000 }));
 }
 
 export interface Lecture {

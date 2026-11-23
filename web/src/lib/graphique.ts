@@ -89,6 +89,8 @@ const MOIS_AXE = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-dig
  */
 export function gradesTemps(debut: number, fin: number): { t: number; libelle: string }[] {
   const jours = (fin - debut) / JOUR_MS;
+  // Au-delà de quatre ans, les graduations tombent en janvier : l'année seule suffit.
+  if (jours > 4 * 365) return moisGradues(debut, fin).map((t) => ({ t, libelle: String(new Date(t).getUTCFullYear()) }));
   if (jours > 120) return moisGradues(debut, fin).map((t) => ({ t, libelle: MOIS_AXE.format(new Date(t)).replace('.', '') }));
   if (jours <= 14) {
     // Fenêtre courte : un jour sur un ou deux, à partir du premier.
@@ -127,7 +129,10 @@ export function moisGradues(debut: number, fin: number): number[] {
   let m = d.getUTCMonth();
   if (Date.UTC(a, m, 1) < debut) m += 1;
   while (m % Math.min(pas, 12) !== 0) m += 1;
-  for (let t = Date.UTC(a, m, 1); t <= fin; m += pas, t = Date.UTC(a, m, 1)) {
+  // Au-delà d'un an, on avance d'année en année et on ne garde que les années rondes
+  // (multiples de 2 ou de 5) : avancer de 60 mois depuis 1997 ne tomberait jamais sur 2000.
+  const avance = Math.min(pas, 12);
+  for (let t = Date.UTC(a, m, 1); t <= fin; m += avance, t = Date.UTC(a, m, 1)) {
     if (pas >= 12 && new Date(t).getUTCFullYear() % (pas / 12) !== 0) continue;
     sortie.push(t);
   }

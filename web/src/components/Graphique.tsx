@@ -39,6 +39,7 @@ export function Graphique({
   retirer,
   libelleDate,
   depuisZero = false,
+  debutMin,
   vide = 'Pas de données.',
 }: {
   courbes: CourbeTracee[];
@@ -48,6 +49,8 @@ export function Graphique({
   libelleDate: (t: number) => string;
   /** L'axe des valeurs part de zéro (volumes). */
   depuisZero?: boolean;
+  /** Début de la fenêtre au plus tôt (choix de durée) ; un escalier part du niveau alors en vigueur. */
+  debutMin?: number | undefined;
   vide?: string;
 }) {
   const boite = useRef<HTMLDivElement>(null);
@@ -67,7 +70,8 @@ export function Graphique({
   const avecDonnees = courbes.filter((c) => c.observations.length > 0);
   if (avecDonnees.length === 0) return <p className="text-[0.85rem] text-encre-3">{vide}</p>;
 
-  const [debut, fin] = fenetre(avecDonnees, Date.now());
+  const [debutDonnees, fin] = fenetre(avecDonnees, Date.now());
+  const debut = Math.min(fin - 86_400_000, Math.max(debutDonnees, debutMin ?? -Infinity));
   const traces = avecDonnees.map((c) => ({ c, pts: points(c, [debut, fin]) }));
   const valeurs = traces.flatMap((t) => t.pts.map((p) => p.v));
   const ticks = graduations(depuisZero ? 0 : Math.min(...valeurs), Math.max(...valeurs));

@@ -24,6 +24,8 @@ export interface OptionsReleve {
    * de collecte a 10 minutes en tout ; un relevé complet prend environ 80 s, le 23/11/2026).
    */
   budgetMs?: number;
+  /** Toute la série (une fois par jour) au lieu des observations récentes. */
+  historique?: boolean;
 }
 
 /** Pour le taux directeur (série quotidienne) : trois ans suffisent à voir les derniers changements. */
@@ -31,30 +33,31 @@ function debutFenetre(maintenant: Date): string {
   return `${maintenant.getUTCFullYear() - 3}-01-01`;
 }
 
-async function essai(s: Serie, faireFetch: typeof fetch, maintenant: Date): Promise<ResultatSerie> {
+async function essai(s: Serie, faireFetch: typeof fetch, maintenant: Date, historique: boolean): Promise<ResultatSerie> {
   try {
-    const reponse = await faireFetch(urlSerie(s, debutFenetre(maintenant)), {
+    const reponse = await faireFetch(urlSerie(s, debutFenetre(maintenant), historique), {
       headers: { 'user-agent': AGENT_UTILISATEUR, accept: 'text/csv' },
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(historique ? 60_000 : 30_000),
     });
     if (!reponse.ok) return { serie: s, observations: [], erreur: `HTTP ${reponse.status}` };
-    const observations = observationsAGarder(s, lireCsvBce(await reponse.text()));
+    const observations = observationsAGarder(s, lireCsvBce(await reponse.text()), historique);
     return observations.length ? { serie: s, observations } : { serie: s, observations, erreur: 'aucune observation' };
   } catch (e) {
     return { serie: s, observations: [], erreur: e instanceof Error ? e.message : String(e) };
   }
 }
 
-export async function releverSerie(s: Serie, { faireFetch = fetch, maintenant = new Date(), attenteMs = 5_000 }: OptionsReleve = {}): Promise<ResultatSerie> {
-  const premier = await essai(s, faireFetch, maintenant);
+export async function releverSerie(s: Serie, { faireFetch = fetch, maintenant = new Date(), attenteMs = 5_000, historique = false }: OptionsReleve = {}): Promise<ResultatSerie> {
+  const premier = await essai(s, faireFetch, maintenant, historique);
   if (!premier.erreur || premier.erreur === 'aucune observation') return premier;
   await new Promise((r) => setTimeout(r, attenteMs));
-  return essai(s, faireFetch, maintenant);
+  return essai(s, faireFetch, maintenant, historique);
 }
 
 /** Les séries l'une après l'autre : le portail bloque les rafales. */
 export async function releverSeries(options: OptionsReleve = {}): Promise<ResultatSerie[]> {
-  const fin = Date.now() + (options.budgetMs ?? 150_000);
+  // Le relevé historique est plus long : il a droit à cinq minutes (le job en a dix).
+  const fin = Date.now() + (options.budgetMs ?? (options.historique ? 300_000 : 150_000));
   const sortie: ResultatSerie[] = [];
   for (const s of SERIES) {
     sortie.push(Date.now() < fin ? await releverSerie(s, options) : { serie: s, observations: [], erreur: 'temps du relevé dépassé' });

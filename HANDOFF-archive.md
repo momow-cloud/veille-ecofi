@@ -2,6 +2,22 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (nuit, suite) — Calendrier en mode terminal (déployé)
+
+MOH : « continue à améliorer ». L'agenda du fil et la barre d'état mènent au Calendrier, qui
+repassait au style éditorial bleu sur grand écran. Il passe en mode terminal à partir de 1024 px
+(`web/src/components/CalendrierTerminal.tsx`, `/calendrier` ajouté au plein écran de `Coquille`) :
+à gauche, les chiffres de la BCE en tableau dense (dernier en ambre, écart sur la précédente, sur
+un an, petite courbe à partir de 1280 px), puis les calendriers officiels ; à droite, les
+échéances en lignes sous des bandeaux de mois, colonnes `DATE · J− · INSTITUTION · ÉVÉNEMENT ·
+TYPE · ZONE`, compte à rebours en ambre dans les 7 jours, ligne du jour surlignée, filtres par
+type en touches de fonction (avec leur nombre à partir de 1280 px), quinze derniers jours en bas,
+atténués. Sous 1280 px, type et zone passent sous l'événement. Mobile inchangé.
+Contrôlé en local : 1440 px en sombre, 1024 px en clair, 375 px ; pas de débordement, console
+vide. 195 tests verts, typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `9bc6e804` ; accueil 200, `/api/series` sans
+session 401, le bundle en ligne contient le calendrier terminal. Pas regardé en ligne connecté.
+
 ### 23/11/2026 (nuit) — Terminal façon Bloomberg (déployé)
 
 MOH : « ce terminal doit faire un peu plus Bloomberg que veille géopo ». Classe `.terminal` posée

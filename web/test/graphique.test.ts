@@ -55,6 +55,7 @@ describe('axe des jours et moyenne mobile', () => {
     expect(g.every(({ t }) => new Date(t).getUTCDay() === 1)).toBe(true);
     expect(g[0]?.t).toBe(instant('2026-09-28'));
     expect(gradesTemps(instant('2025-01'), instant('2026-10')).every(({ t }) => new Date(t).getUTCDate() === 1)).toBe(true);
+    expect(gradesTemps(instant('1997-01'), instant('2026-10')).map((g) => g.libelle)).toEqual(['2000', '2005', '2010', '2015', '2020', '2025']);
   });
 
   it('lisse sur sept jours, en commençant sur ce qui existe', () => {
@@ -71,5 +72,14 @@ describe('axe des jours sur une fenêtre courte', () => {
     const g = gradesTemps(instant('2026-11-16'), instant('2026-11-22'));
     expect(g).toHaveLength(7);
     expect(gradesTemps(instant('2026-11-09'), instant('2026-11-22')).length).toBeLessThanOrEqual(7);
+  });
+});
+
+describe('axe du temps sur des décennies', () => {
+  it('étiquette des années rondes, quel que soit le début', () => {
+    const an = (t: number) => new Date(t).getUTCFullYear();
+    expect(moisGradues(instant('1997-01'), instant('2026-10')).map(an)).toEqual([2000, 2005, 2010, 2015, 2020, 2025]);
+    expect(moisGradues(instant('1981-01'), instant('2026-09')).map(an).every((a) => a % 10 === 0)).toBe(true);
+    expect(moisGradues(instant('2016-11'), instant('2026-10')).map(an)).toEqual([2018, 2020, 2022, 2024, 2026]);
   });
 });

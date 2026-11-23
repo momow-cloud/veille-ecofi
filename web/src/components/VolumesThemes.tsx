@@ -12,13 +12,13 @@ import { api } from '@/services/api';
 import { Erreur, Squelettes } from './ui';
 import { Graphique, MAX_COURBES, TRACES } from './Graphique';
 
-const PERIODES = [30, 60, 120] as const;
+const PERIODES = [30, 90, 180, 365] as const;
 type Mesure = 'nombre' | 'part';
 const JOUR = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const nombre = (v: number, d = 1) => v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export function VolumesThemes() {
-  const [periode, setPeriode] = useState<(typeof PERIODES)[number]>(60);
+  const [periode, setPeriode] = useState<(typeof PERIODES)[number]>(90);
   const [mesure, setMesure] = useState<Mesure>('nombre');
   const [choisis, setChoisis] = useState<Theme[] | null>(null);
   const { donnees, chargement, erreur, recharger } = useChargement(() => api.volumes(periode + 1), [periode]);
@@ -82,7 +82,7 @@ export function VolumesThemes() {
         <div className="flex rounded-lg bg-surface-2 p-0.5" role="group" aria-label="Période">
           {PERIODES.map((p) => (
             <button key={p} type="button" aria-pressed={periode === p} onClick={() => setPeriode(p)} className={segment}>
-              {p} j
+              {p === 365 ? '1 an' : p + ' j'}
             </button>
           ))}
         </div>

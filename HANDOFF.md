@@ -32,7 +32,7 @@
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
-   (Worker `d5f09880`). **Volume du fil par thème (accueil) : en ligne** (Worker `3a965815`). Écrans encore au
+   (Worker `d5f09880`). **Volume du fil par thème (accueil) : en ligne** (Worker `3a965815`). **Historique long des séries et choix de durée : en local, pas encore déployés** ; après le déploiement, lancer le workflow « Historique des séries ». Écrans encore au
    style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
@@ -60,10 +60,29 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **206 tests verts** (shared 78, collector 39, worker 55, web 34), typecheck propre (23/11).
+- **209 tests verts** (shared 78, collector 40, worker 55, web 35), typecheck propre (23/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (nuit, tard) — Graphiques sur des décennies (local, pas déployé)
+
+MOH : « allonge les dates sur les charts et fais qu'on puisse choisir ». **Séries de la BCE** : la
+base garde désormais tout l'historique (`OBSERVATIONS_MAX` = 600 par série, insertions groupées par
+25 lignes à cause des 100 paramètres de D1, schéma d'ingestion à 600). La collecte courante ne
+relève toujours que les 25 derniers mois (portail lent : jusqu'à 40 s par série) ; **nouveau
+workflow `historique-series.yml`** (dimanche 3 h 17 UTC et à la main) et script
+`npm run historique-series` : tout l'historique, taux de dépôt depuis 1999. Essai réel le 23/11 :
+10 séries, 3 114 observations (M3 depuis 1981, inflation depuis 1997, services depuis 2000, crédit
+depuis 2003-2004), envoyées sans erreur à la base **locale**. Graphique : durée **1, 2, 5, 10,
+20 ans ou Tout** (5 ans par défaut ; les durées plus longues que l'historique sont grisées), axe
+en années rondes au-delà de quatre ans (**bug corrigé** : sur 30 ans l'axe n'avait aucune
+étiquette). Petites courbes et MCP limités aux 25 dernières observations. **Volume par thème** :
+30, 90, 180 jours ou 1 an (route jusqu'à 400 jours) ; il ne remonte pas avant le 22/11.
+Contrôlé en local : calendrier terminal 1440 px en sombre (IPCH, sous-jacente et dépôt sur « Tout »),
+mobile 375 px en clair (M3 depuis 1981), accueil 375 px ; pas de débordement. **209 tests verts**,
+typecheck propre. **Pas poussé ni déployé.** Après le déploiement, lancer une fois le workflow
+« Historique des séries » (sinon l'historique n'arrive que dimanche).
 
 ### 23/11/2026 (nuit, après) — Volume du fil par thème (déployé)
 
@@ -106,22 +125,6 @@ typecheck propre.
 session 401, le bundle en ligne contient le graphique. Pas regardé en ligne connecté.
 Pistes suivantes proposées à MOH : volume du fil par thème ou zone dans le temps (demande une
 route d'agrégation dans le Worker).
-
-### 23/11/2026 (nuit, suite) — Calendrier en mode terminal (déployé)
-
-MOH : « continue à améliorer ». L'agenda du fil et la barre d'état mènent au Calendrier, qui
-repassait au style éditorial bleu sur grand écran. Il passe en mode terminal à partir de 1024 px
-(`web/src/components/CalendrierTerminal.tsx`, `/calendrier` ajouté au plein écran de `Coquille`) :
-à gauche, les chiffres de la BCE en tableau dense (dernier en ambre, écart sur la précédente, sur
-un an, petite courbe à partir de 1280 px), puis les calendriers officiels ; à droite, les
-échéances en lignes sous des bandeaux de mois, colonnes `DATE · J− · INSTITUTION · ÉVÉNEMENT ·
-TYPE · ZONE`, compte à rebours en ambre dans les 7 jours, ligne du jour surlignée, filtres par
-type en touches de fonction (avec leur nombre à partir de 1280 px), quinze derniers jours en bas,
-atténués. Sous 1280 px, type et zone passent sous l'événement. Mobile inchangé.
-Contrôlé en local : 1440 px en sombre, 1024 px en clair, 375 px ; pas de débordement, console
-vide. 195 tests verts, typecheck propre.
-**Poussé et déployé à la demande de MOH** : Worker `9bc6e804` ; accueil 200, `/api/series` sans
-session 401, le bundle en ligne contient le calendrier terminal. Pas regardé en ligne connecté.
 
 ## Décisions (et pourquoi)
 
