@@ -29,7 +29,8 @@
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
-5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne (Worker `1f963a41`).
+5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne (Worker `1f963a41`). Deuxième passe
+   (en-têtes de colonnes, agenda, bandeau du détail) commitée en local, **pas déployée**.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
@@ -76,6 +77,13 @@ et en sombre, mobile 375 px inchangé. 195 tests verts, typecheck propre.
 **Poussé et déployé à la demande de MOH** : Worker `1f963a41` ; accueil 200, `/api/series` sans
 session 401, la feuille de style en ligne contient `.barre-terminal`. Pas regardé en ligne dans un
 navigateur connecté.
+**Ensuite (« continue à améliorer le terminal »), local, pas déployé** : en-têtes de colonnes
+au-dessus du fil (`N° · HEURE · TITRE · SOURCE`, `DURÉE · AFFAIRE` en « Du moment », grille
+commune `GRILLE`) ; heure en ambre gras pour un article de moins d'une heure ; bandeau en tête du
+détail (« Article », « Article · abonné », « Affaire suivie ») qui porte les boutons agrandir et
+replier ; **agenda des 14 jours** (six échéances au plus, lien vers le Calendrier) en bas de la
+colonne de gauche ; colonne source réduite sous 1280 px. Contrôlé à 1440 px en sombre et 1024 px
+en clair ; pas de débordement, console vide ; 195 tests verts, typecheck propre.
 
 ### 23/11/2026 (soir) — Barre d'état du terminal : chiffres de la BCE et prochaine échéance
 

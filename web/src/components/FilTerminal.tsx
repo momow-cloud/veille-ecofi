@@ -4,6 +4,8 @@
  *   centre  : une ligne par sujet, avec ce qu'il y a de neuf
  *   droite  : le sujet sélectionné, ses articles (seul le neuf est montré), tes notes
  */
+import { decalerJour, echeancesEntre } from '@ecofi/shared/calendrier';
+import { Link } from 'wouter';
 import { LIBELLES_REGIONS, LIBELLES_THEMES, REGIONS, THEMES, lienArchive, type Region, type Theme } from '@ecofi/shared/constantes';
 import {
   Archive,
@@ -34,6 +36,12 @@ import { FeuilleAjoutPiece, FeuilleNote } from './articles';
 import { SuiviSujet, titreLigne } from './Sujet';
 import { OngletsVue } from './VuesFil';
 
+/** Grille commune aux lignes du fil et à leurs en-têtes : n°, heure (ou durée), titre, source. */
+const GRILLE = 'grid grid-cols-[1.9rem_2.6rem_minmax(0,1fr)_auto] items-baseline gap-x-2.5';
+
+/** Moins d'une heure : l'heure passe en ambre, comme une dépêche fraîche. */
+const FRAICHEUR_MS = 60 * 60_000;
+
 export function FilTerminal() {
   const filtres = useFiltres();
   const q = useDiffere(filtres.q, 300);
@@ -54,6 +62,7 @@ export function FilTerminal() {
   const liste = useRef<HTMLDivElement>(null);
   const article = fil.articles[selection];
   const { detailReplie, basculerDetail, detailAgrandi, montrerDetail, reduireDetail } = useMiseEnPage();
+  const momentActif = filtres.vue === 'moment' && !filtres.favoris && !filtres.ecartes;
 
   useEffect(() => {
     api.etat().then(setEtat, () => {});
@@ -110,8 +119,19 @@ export function FilTerminal() {
           </button>
         </div>
 
+        {/* En-têtes de colonnes, alignés sur la grille des lignes. */}
+        <div
+          aria-hidden
+          className={`${GRILLE} border-b border-trait bg-surface-2 py-1 pr-3 pl-2 font-mono text-[0.6rem] font-semibold tracking-[0.12em] text-encre-3 uppercase`}
+        >
+          <span className="text-right">N°</span>
+          <span>{momentActif ? 'Durée' : 'Heure'}</span>
+          <span>{momentActif ? 'Affaire' : 'Titre'}</span>
+          <span>{momentActif ? 'Sources' : 'Source'}</span>
+        </div>
+
         <ListeDense
-          moment={filtres.vue === 'moment' && !filtres.favoris && !filtres.ecartes}
+          moment={momentActif}
           fil={fil}
           selection={selection}
           choisir={(i, grand) => {
@@ -225,6 +245,7 @@ function ListeDense({
   // Mode traduction : seuls les articles hors sujet (le titre d'un sujet est déjà rédigé en français).
   const traduits = useTraduits(fil.articles.filter((a) => !a.sujet).map((a) => a.id));
   let jourPrecedent = '';
+  const maintenant = Date.now();
 
   if (fil.erreur && fil.articles.length === 0) return <p className="p-6 text-sm text-panne">{fil.erreur}</p>;
   if (fil.chargement && fil.articles.length === 0) return <p className="p-6 text-sm text-encre-3">Chargement…</p>;
@@ -266,7 +287,7 @@ function ListeDense({
               onDoubleClick={() => choisir(i, true)}
               title="Clic : détail à droite · double-clic : en grand"
 
-              className="grid cursor-default grid-cols-[1.9rem_2.6rem_minmax(0,1fr)_auto] items-baseline gap-x-2.5 border-b border-l-2 border-b-trait/60 border-l-transparent py-[0.4rem] pr-3 pl-2 hover:bg-surface-2/70 aria-selected:border-l-accent aria-selected:bg-accent-doux"
+              className={`${GRILLE} cursor-default border-b border-l-2 border-b-trait/60 border-l-transparent py-[0.4rem] pr-3 pl-2 hover:bg-surface-2/70 aria-selected:border-l-accent aria-selected:bg-accent-doux`}
             >
               <span className="text-right font-mono text-[0.68rem] font-semibold text-accent tabular-nums" aria-hidden>
                 {i + 1})
@@ -279,7 +300,12 @@ function ListeDense({
                   J+{duree}
                 </span>
               ) : (
-                <time className="font-mono text-[0.72rem] text-encre-2 tabular-nums">{heureDe(a.publieLe)}</time>
+                <time
+                  className={`font-mono text-[0.72rem] tabular-nums ${maintenant - new Date(a.publieLe).getTime() < FRAICHEUR_MS ? 'font-bold text-accent' : 'text-encre-2'}`}
+                  title={depuis(a.publieLe)}
+                >
+                  {heureDe(a.publieLe)}
+                </time>
               )}
               <span className="truncate text-[0.88rem] text-encre" title={traduits.de(a.id) ? a.titre : undefined}>
                 {a.sujet ? titreLigne(a) : (traduits.de(a.id)?.titre ?? a.titre)}
@@ -300,7 +326,7 @@ function ListeDense({
                     {a.sujet.nbSources > 1 ? `${a.sujet.nbSources} src` : `${a.sujet.nbArticles} art`}
                   </span>
                 ) : (
-                  <span className="max-w-32 truncate">{a.sourceNom}</span>
+                  <span className="max-w-16 truncate xl:max-w-32" title={a.sourceNom}>{a.sourceNom}</span>
                 )}
               </span>
               {a.sujet?.dernierApport && (
@@ -353,19 +379,22 @@ function Detail({
     };
   }, [id, ecrire]);
 
-  const boutonReplier = (
-    <div className="absolute top-2 right-2 flex gap-0.5">
+  const iconeBandeau = 'flex h-7 w-7 items-center justify-center text-[var(--bandeau-encre)] opacity-70 hover:text-[var(--ambre)] hover:opacity-100';
+  const bandeau = (nature: string) => (
+    <div className="bandeau sticky top-0 z-10 flex h-8 items-center gap-2 pr-1 pl-4">
+      <span>{nature}</span>
+      <span className="ml-auto" />
       <button
-        className="bouton-icone h-8 w-8"
+        className={iconeBandeau}
         onClick={basculerGrand}
         aria-label={agrandi ? 'Revenir au fil' : 'Afficher en grand'}
         title={agrandi ? 'Revenir au fil' : 'Afficher en grand (ou double-clic sur la ligne)'}
       >
-        {agrandi ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+        {agrandi ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
       </button>
       {!agrandi && (
-        <button className="bouton-icone h-8 w-8" onClick={replier} aria-label="Replier le détail" title="Replier le détail">
-          <PanelRightClose size={16} />
+        <button className={iconeBandeau} onClick={replier} aria-label="Replier le détail" title="Replier le détail">
+          <PanelRightClose size={14} />
         </button>
       )}
     </div>
@@ -373,9 +402,9 @@ function Detail({
 
   if (!article)
     return (
-      <aside className="relative p-8 text-sm text-encre-3">
-        {boutonReplier}
-        Sélectionne une ligne.
+      <aside className="min-w-0 bg-surface text-sm text-encre-3">
+        {bandeau('Détail')}
+        <p className="p-7">Sélectionne une ligne.</p>
       </aside>
     );
 
@@ -397,10 +426,10 @@ function Detail({
   );
 
   return (
-    <aside className="relative min-w-0 overflow-y-auto bg-surface px-7 py-6" aria-label="Sujet sélectionné">
-      {boutonReplier}
-      <div className={agrandi ? 'mx-auto max-w-3xl' : ''}>
-        <div className="pr-16 font-mono text-[0.7rem] tracking-wide text-encre-3 uppercase">
+    <aside className="min-w-0 overflow-y-auto bg-surface" aria-label="Sujet sélectionné">
+      {bandeau(article.sujet ? 'Affaire suivie' : article.payant ? 'Article · abonné' : 'Article')}
+      <div className={`px-7 py-5 ${agrandi ? 'mx-auto max-w-3xl' : ''}`}>
+        <div className="font-mono text-[0.7rem] tracking-wide text-encre-3 uppercase">
           {article.sujet ? (
             <>
               <span className="font-semibold text-accent">{article.sujet.nbSources} sources</span> · {article.sujet.nbArticles} articles · depuis{' '}
@@ -519,7 +548,7 @@ function PanneauFiltresTerminal({ etat }: { etat: EtatGeneral | null }) {
   };
 
   return (
-    <nav aria-label="Filtres du fil" className="overflow-y-auto border-r border-trait px-2 py-3">
+    <nav aria-label="Filtres du fil" className="flex flex-col overflow-y-auto border-r border-trait px-2 py-3">
       {ecrire && (
         <>
           {titre('Dossiers', '24 h')}
@@ -538,6 +567,46 @@ function PanneauFiltresTerminal({ etat }: { etat: EtatGeneral | null }) {
       </div>
       {repliable('regions', 'Zones', REGIONS, LIBELLES_REGIONS, etat?.regions24h)}
       {repliable('themes', 'Thèmes', THEMES, LIBELLES_THEMES, etat?.themes24h)}
+      <Agenda />
     </nav>
+  );
+}
+
+/** Aujourd'hui à Paris, AAAA-MM-JJ. */
+const aujourdhui = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+
+/** Échéances des 14 prochains jours, en bas de la colonne de gauche (six au plus). */
+function Agenda() {
+  const jour = aujourdhui();
+  const echeances = echeancesEntre(jour, decalerJour(jour, 14)).slice(0, 6);
+  return (
+    <section className="mt-auto pt-4" aria-label="Prochaines échéances">
+      <Link href="/calendrier" className="bandeau -mx-2 flex items-baseline justify-between px-4 py-1.5 hover:brightness-125">
+        Agenda <span className="font-normal text-[var(--bandeau-encre)] opacity-60">14 j</span>
+      </Link>
+      <ul className="mt-1 space-y-px">
+        {echeances.length === 0 && <li className="px-2 text-xs text-encre-3">Rien dans les 14 jours.</li>}
+        {echeances.map((e) => (
+          <li key={`${e.date}-${e.institution}-${e.libelle}`}>
+            <Link
+              href="/calendrier"
+              title={`${e.institution} : ${e.libelle}${e.verifie ? '' : ' (date à vérifier)'}`}
+              className="grid grid-cols-[2.6rem_minmax(0,1fr)] gap-x-1.5 rounded-sm px-2 py-[0.2rem] text-[0.74rem] leading-snug hover:bg-surface-2"
+            >
+              <span className={`font-mono text-[0.68rem] tabular-nums ${e.date === jour ? 'font-bold text-accent' : 'text-encre-2'}`}>
+                {e.date === jour ? 'AUJ.' : `${e.date.slice(8)}/${e.date.slice(5, 7)}`}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-semibold text-encre">
+                  {e.institution}
+                  {!e.verifie && <span className="text-encre-3"> ?</span>}
+                </span>
+                <span className="line-clamp-2 text-encre-3">{e.libelle}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
