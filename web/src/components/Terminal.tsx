@@ -88,14 +88,14 @@ function Chiffres({ lectures }: { lectures: Lecture[] }) {
       href="/calendrier"
       aria-label="Derniers chiffres de la BCE, voir le détail"
       // Les chiffres qui ne tiennent pas entiers passent à la ligne, hors de la barre : jamais de chiffre coupé.
-      className="flex h-8 min-w-0 flex-1 flex-wrap gap-x-4 overflow-hidden border-l border-trait pl-4"
+      className="flex h-8 min-w-0 flex-1 flex-wrap gap-x-3 overflow-hidden border-l border-trait pl-3"
     >
       {lectures.map(({ serie: s, derniere, precedente }) => {
         const ecart = precedente ? formaterEcart(s, precedente.valeur, derniere.valeur) : '';
         const quand = s.frequence === 'changements' ? `depuis le ${libellePeriode(derniere.periode)}` : libellePeriode(derniere.periode);
         const titre = `${s.libelle} : ${formaterValeur(s, derniere.valeur)}, ${quand}${precedente ? ` (${ecart} ${s.frequence === 'changements' ? 'à la dernière décision' : 'sur un mois'})` : ''}`;
         return (
-          <span key={s.id} title={titre} className="flex shrink-0 items-baseline gap-1.5 leading-8 hover:text-encre">
+          <span key={s.id} title={titre} className="flex shrink-0 items-baseline gap-1 leading-8 hover:text-encre">
             <span className="text-encre-3">{s.court}</span>
             <span className="font-semibold text-encre tabular-nums">{formaterValeur(s, derniere.valeur).replace(' %', '%')}</span>
             {ecart && ecart !== '=' && (
@@ -124,8 +124,10 @@ function ProchaineEcheance() {
       className="hidden max-w-[18rem] min-w-0 shrink items-baseline gap-1.5 border-l border-trait pl-4 hover:text-encre xl:flex"
     >
       <span className={`shrink-0 font-semibold tabular-nums ${e.date === jour ? 'text-accent' : 'text-encre'}`}>{quand}</span>
+      {/* Sous 1536 px, l'institution seule : la place va aux chiffres ; l'objet reste dans la bulle. */}
       <span className="truncate">
-        {e.institution} · {e.libelle}
+        {e.institution}
+        <span className="hidden 2xl:inline"> · {e.libelle}</span>
         {!e.verifie && ' ?'}
       </span>
     </Link>

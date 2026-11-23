@@ -29,8 +29,9 @@
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
-5. **Barre d'état du terminal (23/11, soir) : en ligne** (Worker `d8320c59`). À juger par MOH :
-   trois chiffres à 1440 px lui suffisent-ils (sinon libellés plus courts, ou sans les écarts) ?
+5. **Barre d'état du terminal** : en ligne (Worker `d8320c59`, trois chiffres à 1440 px).
+   **Libellés raccourcis (23/11, nuit) : commités, pas déployés** ; à déployer quand MOH le
+   demande (`npm run deployer`).
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
@@ -81,6 +82,11 @@ aucun chiffre coupé, pas de débordement, console vide, carte du dépôt « +0,
 **Poussé et déployé à la demande de MOH** : Worker `d8320c59`. Vérifié : accueil 200,
 `/api/series` sans session 401, le bundle en ligne contient la nouvelle barre. La barre en ligne
 n'a pas été regardée dans un navigateur connecté.
+**Ensuite, à la demande de MOH (« plus de chiffres »)** : libellés raccourcis (`Dépôt`, `Sous-j.`,
+`Serv.`, `Énerg.`, `Cr. ent.`, `Tx immo.`…), espacement resserré, et sous 1536 px l'échéance ne
+montre que la date et l'institution (l'objet reste dans la bulle). Mesuré en local : 2 chiffres
+à 1024 px, **5 à 1440 px** (énergie comprise), 8 à 1920 px ; pas de débordement, console vide.
+Commité, **pas déployé**.
 
 ### 23/11/2026 (après-midi) — Séries déployées ; le cron de GitHub ne tient pas
 
