@@ -29,8 +29,8 @@
      (14/01/2027) reste « à vérifier » : la confirmer quand JPMorgan annonce sa date (fin
      décembre). À compléter plus tard : INSEE et Eurostat au-delà de début 2027 (leurs agendas ne
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
-   - **séries de la BCE : faites le 23/11, non déployées** (voir Journal). Reste : contrôler
-     l'écran Calendrier avec MOH (connexion locale), puis déployer **sur sa demande**
+   - **séries de la BCE : faites le 23/11, non déployées** (voir Journal). Écran contrôlé.
+     Reste : déployer **sur sa demande**
      (`npm run deployer` applique la migration `0002_series` à la D1 distante) ; les chiffres
      arrivent à la collecte suivante. FRED (clé gratuite) : pas fait, à décider.
 5. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
@@ -79,8 +79,10 @@ passagères (503, et même une page d'erreur HTML servie en 200, vu ce matin sur
 Vérifié par appel réel : collecte complète vers `localhost:8787` (1 787 articles, 0 échec ;
 9 séries, l'énergie en panne passagère), puis relevé seul : 10 séries sur 10, 242 observations.
 Derniers chiffres lus : dépôt 2,50 % depuis le 16/09/2026, IPCH 4,0 % en octobre, sous-jacente
-2,6 %, énergie 21 %. **Écran non contrôlé dans le navigateur** : la connexion locale demande la
-phrase d'essai de `worker/.dev.vars`, que Claude n'a pas le droit de lire ; à faire avec MOH.
+2,6 %, énergie 21 %. **Écran contrôlé** après connexion de MOH dans le panneau : grand écran et
+mobile 375 px, clair et sombre ; 10 cartes, liens vers le portail (200), calendrier intact en
+dessous, aucune erreur console. À juger par MOH : sur mobile, les 10 cartes occupent environ
+trois écrans avant les échéances.
 
 ### 22/11/2026 (nuit) — Les deux points du briefing tranchés
 
