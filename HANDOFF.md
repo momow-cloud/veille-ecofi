@@ -29,15 +29,14 @@
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
-5. **Terminal façon Bloomberg** (23/11, nuit) : fait en local, **ni poussé ni déployé**. À juger
-   par MOH, puis `npm run deployer` s'il valide.
+5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne (Worker `1f963a41`).
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `0fb41be0` (23/11, nuit), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `1f963a41` (23/11, nuit), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -62,7 +61,7 @@
 
 ## Journal
 
-### 23/11/2026 (nuit) — Terminal façon Bloomberg (local, pas déployé)
+### 23/11/2026 (nuit) — Terminal façon Bloomberg (déployé)
 
 MOH : « ce terminal doit faire un peu plus Bloomberg que veille géopo ». Classe `.terminal` posée
 par `Coquille` sur le fil et le catalogue, active à partir de 1024 px seulement (mobile intact) :
@@ -74,6 +73,9 @@ encadrés, titre et chapô du détail en sans-serif. Barre d'état `.barre-termi
 heure sur pavé ambre, libellés `SRC`, `COLL`, `24H`, `BRIEF` (détail au survol). Mesuré : **4
 chiffres à 1024 px** (2 avant), 7 à 1440 px ; pas de débordement, console vide ; contrôlé en clair
 et en sombre, mobile 375 px inchangé. 195 tests verts, typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `1f963a41` ; accueil 200, `/api/series` sans
+session 401, la feuille de style en ligne contient `.barre-terminal`. Pas regardé en ligne dans un
+navigateur connecté.
 
 ### 23/11/2026 (soir) — Barre d'état du terminal : chiffres de la BCE et prochaine échéance
 
