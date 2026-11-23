@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : fait en local le 23/11 (minuit), à pousser et déployer sur demande de MOH.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -41,7 +41,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `cf70034b` (23/11, 23 h 40 UTC), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `a1863086` (24/11, écran Chiffres), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -78,7 +78,9 @@ chiffres en tête sur mobile. Onglet « Chiffres » (icône courbe) dans la colo
 hors de la barre du téléphone (sept onglets déjà pour les visiteurs) : raccourci sur l'accueil.
 Les chiffres de la barre d'état mènent à `/chiffres`. Vérifié en local : 1440 px sombre
 (chiffres, calendrier), 375 px clair (chiffres, calendrier), aucune erreur console.
-209 tests verts, typecheck propre. **Pas encore poussé ni déployé.**
+209 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `a1863086` ;
+accueil, `/chiffres`, `/calendrier` 200, `/api/series` sans session 401, onglet présent dans le
+front servi.
 
 ### 23/11/2026 (23 h 30 UTC) — Chiffres : colonne « 1 an » à 1024 px, familles repliables sur mobile (déployé)
 
