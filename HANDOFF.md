@@ -31,8 +31,8 @@
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
-   ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : faits en local, pas encore
-   déployés** (`npm run deployer` quand MOH le demande). Écrans encore au
+   ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
+   (Worker `d5f09880`). Écrans encore au
    style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
@@ -40,7 +40,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `9bc6e804` (23/11, nuit), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `d5f09880` (23/11, nuit), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -65,7 +65,7 @@
 
 ## Journal
 
-### 23/11/2026 (nuit, fin) — Graphiques des séries de la BCE (local, pas déployé)
+### 23/11/2026 (nuit, fin) — Graphiques des séries de la BCE (déployé)
 
 MOH a demandé si on pouvait « mettre des charts ». Fait d'abord pour les séries de la BCE (les
 25 observations déjà gardées, rien ne change côté serveur ni dans D1). Graphique en **SVG fait
@@ -81,7 +81,9 @@ tirets), pas de couleur de jugement.
 Contrôlé en local : 1440 px en sombre (3 séries, survol), 1024 px en clair, 375 px (feuille) ;
 pas de débordement. Console : seulement des `ERR_CONNECTION_REFUSED` laissés par l'onglet
 pendant que le serveur local était arrêté entre deux sessions. **201 tests verts** (web 30),
-typecheck propre. **Pas poussé ni déployé.**
+typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `d5f09880` ; accueil 200, `/api/series` sans
+session 401, le bundle en ligne contient le graphique. Pas regardé en ligne connecté.
 Pistes suivantes proposées à MOH : volume du fil par thème ou zone dans le temps (demande une
 route d'agrégation dans le Worker).
 
