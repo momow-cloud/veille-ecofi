@@ -32,7 +32,7 @@
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
-   (Worker `d5f09880`). **Volume du fil par thème (accueil) : en ligne** (Worker `3a965815`). **Historique long des séries et choix de durée : en local, pas encore déployés** ; après le déploiement, lancer le workflow « Historique des séries ». Écrans encore au
+   (Worker `d5f09880`). **Volume du fil par thème (accueil) : en ligne** (Worker `3a965815`). **Historique long des séries et choix de durée : en ligne** (Worker `95e69cba`, historique écrit le 23/11). Écrans encore au
    style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
@@ -40,7 +40,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `3a965815` (23/11, nuit), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `95e69cba` (23/11, nuit), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -65,7 +65,7 @@
 
 ## Journal
 
-### 23/11/2026 (nuit, tard) — Graphiques sur des décennies (local, pas déployé)
+### 23/11/2026 (nuit, tard) — Graphiques sur des décennies (déployé)
 
 MOH : « allonge les dates sur les charts et fais qu'on puisse choisir ». **Séries de la BCE** : la
 base garde désormais tout l'historique (`OBSERVATIONS_MAX` = 600 par série, insertions groupées par
@@ -81,8 +81,13 @@ en années rondes au-delà de quatre ans (**bug corrigé** : sur 30 ans l'axe n'
 30, 90, 180 jours ou 1 an (route jusqu'à 400 jours) ; il ne remonte pas avant le 22/11.
 Contrôlé en local : calendrier terminal 1440 px en sombre (IPCH, sous-jacente et dépôt sur « Tout »),
 mobile 375 px en clair (M3 depuis 1981), accueil 375 px ; pas de débordement. **209 tests verts**,
-typecheck propre. **Pas poussé ni déployé.** Après le déploiement, lancer une fois le workflow
-« Historique des séries » (sinon l'historique n'arrive que dimanche).
+typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `95e69cba` ; accueil 200, le bundle en ligne
+contient le choix de durée. **Workflow « Historique des séries » lancé à la main** (run 45214119239,
+succès, 3 114 observations) ; vérifié dans la D1 distante : M3 depuis 1981-01 (549), inflation depuis
+1997-01 (358), services 2000-12, crédit 2003-2004, dépôt depuis 1999 (65 dont un faux « changement »
+au 2023-01-01, bord de l'ancienne fenêtre de collecte, sans effet sur la courbe). MOH avait vu l'axe
+limité à 2025-2026 avant la fin du workflow. Pas regardé en ligne connecté.
 
 ### 23/11/2026 (nuit, après) — Volume du fil par thème (déployé)
 
