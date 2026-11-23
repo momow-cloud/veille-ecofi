@@ -1,8 +1,8 @@
 /**
- * Relevé des séries de la BCE (portail de données, sans clé). Une requête par série ;
+ * Relevé des séries (portail de données de la BCE, FRED ; sans clé). Une requête par série ;
  * une série en échec est sautée, les autres partent quand même.
  */
-import { observationsAGarder, SERIES, urlSerie, lireCsvBce, type Observation, type Serie } from '@ecofi/shared';
+import { lireCsvSerie, observationsAGarder, SERIES, urlSerie, type Observation, type Serie } from '@ecofi/shared';
 import { AGENT_UTILISATEUR } from './collecte.ts';
 
 export interface ResultatSerie {
@@ -35,12 +35,12 @@ function debutFenetre(maintenant: Date): string {
 
 async function essai(s: Serie, faireFetch: typeof fetch, maintenant: Date, historique: boolean): Promise<ResultatSerie> {
   try {
-    const reponse = await faireFetch(urlSerie(s, debutFenetre(maintenant), historique), {
+    const reponse = await faireFetch(urlSerie(s, debutFenetre(maintenant), historique, maintenant), {
       headers: { 'user-agent': AGENT_UTILISATEUR, accept: 'text/csv' },
       signal: AbortSignal.timeout(historique ? 60_000 : 30_000),
     });
     if (!reponse.ok) return { serie: s, observations: [], erreur: `HTTP ${reponse.status}` };
-    const observations = observationsAGarder(s, lireCsvBce(await reponse.text()), historique);
+    const observations = observationsAGarder(s, lireCsvSerie(s, await reponse.text()), historique);
     return observations.length ? { serie: s, observations } : { serie: s, observations, erreur: 'aucune observation' };
   } catch (e) {
     return { serie: s, observations: [], erreur: e instanceof Error ? e.message : String(e) };
@@ -55,12 +55,15 @@ export async function releverSerie(s: Serie, { faireFetch = fetch, maintenant = 
 }
 
 /**
- * Séries d'un passage de collecte : une sur `total`, à tour de rôle (`numero` de 0 à total − 1).
- * Dix-neuf séries d'un coup dépasseraient le temps du relevé ; des chiffres mensuels relevés
- * toutes les quatre heures au lieu de deux ne perdent rien.
+ * Séries d'un passage de collecte. Celles de la BCE : une sur `total`, à tour de rôle (`numero`
+ * de 0 à total − 1) ; dix-neuf d'un coup dépasseraient le temps du relevé, et des chiffres mensuels
+ * relevés toutes les quatre heures au lieu de deux ne perdent rien. Celles de FRED, rapides
+ * (moins d'une seconde chacune) et quotidiennes : à chaque passage.
  */
 export function seriesDuPassage(numero: number, total: number): typeof SERIES {
-  return SERIES.filter((_, i) => i % total === ((numero % total) + total) % total);
+  const bce = SERIES.filter((s) => s.source === 'bce');
+  const tour = bce.filter((_, i) => i % total === ((numero % total) + total) % total);
+  return SERIES.filter((s) => s.source === 'fred' || tour.includes(s));
 }
 
 /** Les séries l'une après l'autre : le portail bloque les rafales. */

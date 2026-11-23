@@ -1,16 +1,16 @@
 /**
  * Chiffres en mode terminal (grand écran) :
- *   gauche : les chiffres de la BCE en tableau dense (dernier, période, écart, un an, courbe) ;
+ *   gauche : les chiffres (FRED, BCE) en tableau dense (dernier, période, écart, un an, courbe) ;
  *   droite : le graphique des séries choisies (un clic sur une série l'affiche seule, « + » la
  *            superpose), puis la description des séries tracées.
  */
-import { FAMILLES_SERIES, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireSerie, serieParId, type Observation } from '@ecofi/shared/series';
+import { FAMILLES_SERIES, formaterEcart, formaterValeur, libelleEcartPrecedent, libellePeriode, libellePrecedente, lienSerie, lireSerie, nomSource, serieParId, type Observation } from '@ecofi/shared/series';
 import { ExternalLink, Plus } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { useChargement } from '@/lib/hooks';
 import { api } from '@/services/api';
 import { GraphiqueSeries, MAX_SERIES, TRACES } from './GraphiqueSeries';
-import { Courbe } from './Indicateurs';
+import { Courbe, courbeDe } from './Indicateurs';
 
 /**
  * Grille du tableau des chiffres : au graphique, libellé, dernier, écart, puis un an et courbe à
@@ -62,7 +62,7 @@ export function ChiffresTerminal() {
                     <strong className="font-semibold">{s.libelle}</strong> <span className="text-encre-2">· {s.detail}</span>
                   </span>
                   <a href={lienSerie(s)} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 font-mono text-[0.66rem] tracking-wider text-encre-3 uppercase hover:text-accent">
-                    BCE <ExternalLink size={11} aria-hidden />
+                    {s.source === 'fred' ? 'FRED' : 'BCE'} <ExternalLink size={11} aria-hidden />
                   </a>
                 </li>
               ))}
@@ -76,7 +76,7 @@ export function ChiffresTerminal() {
   );
 }
 
-/** Chiffres de la BCE en tableau : une ligne par série, sans couleur sur les écarts (une hausse n'est ni bonne ni mauvaise). */
+/** Chiffres en tableau : une ligne par série, sans couleur sur les écarts (une hausse n'est ni bonne ni mauvaise). */
 function Chiffres({
   chargement: { donnees, chargement, erreur, recharger },
   choisies,
@@ -97,7 +97,7 @@ function Chiffres({
   return (
     <section aria-labelledby="titre-chiffres">
       <h2 id="titre-chiffres" className="bandeau flex items-baseline justify-between px-3 py-1.5">
-        Chiffres <span className="font-normal text-[var(--bandeau-encre)] opacity-60">BCE · moyennes mensuelles</span>
+        Chiffres <span className="font-normal text-[var(--bandeau-encre)] opacity-60">BCE · FRED · clôtures</span>
       </h2>
       <div
         aria-hidden
@@ -162,8 +162,8 @@ function Chiffres({
                     href={lienSerie(s)}
                     target="_blank"
                     rel="noreferrer"
-                    title="Portail de données de la BCE"
-                    aria-label={`${s.libelle} sur le portail de la BCE`}
+                    title={nomSource(s)}
+                    aria-label={`${s.libelle} : ${nomSource(s)}`}
                     className="opacity-0 group-hover:opacity-100 hover:text-accent focus:opacity-100"
                   >
                     <ExternalLink size={10} />
@@ -178,14 +178,14 @@ function Chiffres({
               </span>
               <span
                 className="text-right font-mono text-[0.72rem] text-encre-2 tabular-nums"
-                title={precedente ? `${changements ? 'Avant' : 'Mois précédent'} : ${formaterValeur(s, precedente.valeur)}` : undefined}
+                title={precedente ? `${libellePrecedente(s).replace(/^./, (c) => c.toUpperCase())} : ${formaterValeur(s, precedente.valeur)} (${libelleEcartPrecedent(s)})` : undefined}
               >
                 {precedente ? formaterEcart(s, precedente.valeur, derniere.valeur) : '—'}
               </span>
               <span className="hidden text-right font-mono text-[0.72rem] text-encre-2 tabular-nums xl:block" title={ilYaUnAn ? `Un an avant : ${formaterValeur(s, ilYaUnAn.valeur)}` : undefined}>
                 {ilYaUnAn ? formaterEcart(s, ilYaUnAn.valeur, derniere.valeur) : '—'}
               </span>
-              <span className="hidden justify-end xl:flex">{!changements && observations.length > 2 && <Courbe observations={observations.slice(-25)} libelle={s.libelle} L={52} H={18} />}</span>
+              <span className="hidden justify-end xl:flex">{!changements && observations.length > 2 && <Courbe {...courbeDe(s, observations)} L={52} H={18} />}</span>
             </li>
             </Fragment>
           );

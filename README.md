@@ -93,7 +93,7 @@ Pour un essai de collecte sans rien envoyer :
 npm run collecter -- --a-sec
 ```
 
-Pour relever tout l'historique des séries de la BCE (fait chaque dimanche par le workflow **Historique des séries**, ou à la main : onglet Actions > Historique des séries > Run workflow) :
+Pour relever tout l'historique des séries (BCE, FRED ; fait chaque dimanche par le workflow **Historique des séries**, ou à la main : onglet Actions > Historique des séries > Run workflow) :
 
 ```bash
 npm run historique-series -- --a-sec   # sans --a-sec : envoie au Worker
@@ -248,7 +248,7 @@ La session dure 90 jours par appareil.
 
 L'adresse du serveur MCP est `https://veille-ecofi.<sous-domaine>.workers.dev/mcp`, avec l'en-tête `Authorization: Bearer <MCP_TOKEN>`.
 
-**Outils exposés** : `rechercher_articles`, `lire_briefing`, `lire_grand_dossier` (fond, « L'essentiel », grands moments), `lire_semaine`, `lire_calendrier` (échéances à venir), `lire_indicateurs` (derniers chiffres de la BCE), `lister_dossiers`, `lire_dossier`, `creer_dossier`, `modifier_dossier`, `supprimer_dossier`, `lister_notes`, `ajouter_note`, `etat_des_sources`.
+**Outils exposés** : `rechercher_articles`, `lire_briefing`, `lire_grand_dossier` (fond, « L'essentiel », grands moments), `lire_semaine`, `lire_calendrier` (échéances à venir), `lire_indicateurs` (dernières clôtures de marché et chiffres de la BCE), `lister_dossiers`, `lire_dossier`, `creer_dossier`, `modifier_dossier`, `supprimer_dossier`, `lister_notes`, `ajouter_note`, `etat_des_sources`.
 
 **Claude Code** :
 
@@ -310,7 +310,7 @@ Sur un écran de 1024 px ou plus, le fil devient un **terminal** en trois colonn
 
 ### Le briefing
 
-Chaque matin : **L'essentiel**, **Macro** (banques centrales, inflation, croissance, finances publiques, commerce, énergie), **Marchés et finance** (taux, crédit, change, banques, opérations, résultats, régulation), **Dossiers suivis** (si tu en as), **Signaux faibles**, **Désaccords entre sources** (seulement si deux sources distinctes divergent sur un même fait), **Angles possibles**. Il reçoit aussi les **échéances des sept prochains jours** du calendrier, et y rattache les articles qui en parlent, ainsi que les **derniers chiffres de la BCE** comme repère (jamais comme une nouvelle).
+Chaque matin : **L'essentiel**, **Macro** (banques centrales, inflation, croissance, finances publiques, commerce, énergie), **Marchés et finance** (taux, crédit, change, banques, opérations, résultats, régulation), **Dossiers suivis** (si tu en as), **Signaux faibles**, **Désaccords entre sources** (seulement si deux sources distinctes divergent sur un même fait), **Angles possibles**. Il reçoit aussi les **échéances des sept prochains jours** du calendrier, et y rattache les articles qui en parlent, ainsi que les **derniers chiffres** (clôtures de marché, séries de la BCE) comme repère (jamais comme une nouvelle).
 
 **Commence par les dossiers.** Un dossier, c'est un sujet suivi, des mots-clés, un **état des lieux** (ce que tu sais déjà), ta **thèse** et **ce qui te ferait changer d'avis** (indicateurs). Sans état des lieux, le briefing retombe dans le résumé générique. La **grille** rappelle les dimensions à couvrir : acteurs, mécanismes de transmission, ordres de grandeur, ce que les prix intègrent, institutions et règles, économie politique, contagion, calendrier.
 
@@ -320,7 +320,7 @@ L'écran **Calendrier** liste les échéances à venir par mois (réunions de ba
 
 ### Les chiffres
 
-L'écran **Chiffres**, séparé du calendrier (dans la colonne de navigation sur grand écran, en raccourci sur l'accueil sur téléphone), donne les **derniers chiffres de la zone euro**, relevés à chaque collecte sur le portail de données de la BCE (sans clé, ce n'est pas du RSS mais une API statistique publique) : taux de la facilité de dépôt, inflation totale, sous-jacente, des services et de l'énergie, M3, crédit aux entreprises et aux ménages, coût du crédit. Pour chaque série : la dernière valeur, l'écart sur un mois et sur un an, une petite courbe sur deux ans. Un toucher (ou un clic) sur une série ouvre son **graphique**, sur 1, 2, 5, 10 ou 20 ans ou tout l'historique (M3 depuis 1981, inflation depuis 1997, taux de dépôt depuis 1999) ; en mode terminal, le graphique occupe la colonne de droite, et le « + » d'une ligne y superpose la série (quatre au plus ; le taux de dépôt en escalier). Ce sont des statistiques mensuelles, pas des cours. La liste est dans `shared/src/series.ts`. La collecte ne relève que les derniers mois (le portail est lent) ; l'historique complet arrive par le workflow **Historique des séries**, chaque dimanche.
+L'écran **Chiffres**, séparé du calendrier (dans la colonne de navigation sur grand écran, en raccourci sur l'accueil sur téléphone), donne d'abord les **dernières clôtures de marché**, relevées à chaque collecte sur **FRED** (Fed de Saint-Louis, fichier CSV public, sans clé) : S&P 500, Nasdaq Composite, Dow Jones, Nikkei 225, VIX, **bitcoin et ether** (Coinbase, en dollars), pétrole Brent et WTI, gaz Henry Hub, taux à 2 et 10 ans des États-Unis ; environ trois ans d'historique (deux pour les crypto-actifs), l'écart sur une séance et sur un an. Ce sont des clôtures, au mieux celles de la veille, jamais des cours en temps réel ; pas d'indice européen (CAC 40, DAX, Euro Stoxx 50) ni d'or, absents de FRED. Viennent ensuite les **derniers chiffres de la zone euro**, relevés à chaque collecte sur le portail de données de la BCE (sans clé, ce n'est pas du RSS mais une API statistique publique) : taux de la facilité de dépôt, inflation totale, sous-jacente, des services et de l'énergie, M3, crédit aux entreprises et aux ménages, coût du crédit. Pour chaque série : la dernière valeur, l'écart sur un mois et sur un an, une petite courbe sur deux ans (un an de séances pour les clôtures). Un toucher (ou un clic) sur une série ouvre son **graphique**, sur 1, 2, 5, 10 ou 20 ans ou tout l'historique (M3 depuis 1981, inflation depuis 1997, taux de dépôt depuis 1999) ; en mode terminal, le graphique occupe la colonne de droite, et le « + » d'une ligne y superpose la série (quatre au plus ; le taux de dépôt en escalier). Ce sont des statistiques mensuelles, pas des cours. La liste est dans `shared/src/series.ts`. La collecte ne relève que les derniers mois (le portail est lent) ; l'historique complet arrive par le workflow **Historique des séries**, chaque dimanche.
 
 ### Les grands dossiers
 
@@ -347,7 +347,7 @@ L'écran **Sources** montre l'état de chaque flux (vert, orange sans article de
 | Ajouter ou retirer une source | `config/sources.yaml`, puis `npm run verifier-sources` : une source n'entre qu'après un appel réel réussi. |
 | Améliorer le classement zone/thème | `shared/src/taxonomie.ts` (mots-clés, sigles sensibles à la casse) |
 | Régler une cible du catalogue ou un grand dossier | `shared/src/catalogue.ts` ; requêtes de rattrapage dans `collector/src/rattrapage.ts` |
-| Ajouter une série de la BCE | `shared/src/series.ts` (clé SDMX vérifiée par un appel réel au portail) |
+| Ajouter une série de la BCE ou de FRED | `shared/src/series.ts` (clé SDMX ou identifiant FRED vérifié par un appel réel) |
 | Tenir le calendrier | `shared/src/calendrier.ts` (`verifie: true` une fois la date contrôlée) |
 | Changer le ton ou la structure du briefing, ou les actions de l'atelier | `shared/src/prompts.ts` |
 | Changer de modèle Gemini | `GEMINI_MODELS` dans `worker/wrangler.jsonc` et la variable GitHub |
@@ -364,7 +364,7 @@ Les écrans n'appellent jamais `fetch` directement (tout passe par `web/src/serv
 
 - **Contenus** : titre, extrait (600 caractères au plus, 300 pour une source payante) et lien. Jamais le texte intégral, pas de scraping : uniquement des flux RSS, y compris les recherches RSS de Google News. Pour un article payant du FT, du NYT ou du Washington Post, un lien ouvre sa version archivée sur archive.ph : c'est toi qui l'ouvres, l'outil ne télécharge rien.
 - **Pas de conseil** : les consignes de l'IA (`shared/src/prompts.ts`) interdisent toute recommandation d'achat, de vente ou d'allocation et tout objectif de cours ; une recommandation d'analyste peut être rapportée, attribuée à sa source.
-- **Pas de données de marché** : pas de cours en temps réel (ce n'est pas du RSS). Seules exceptions au RSS : dix séries mensuelles du portail de données de la BCE (sans clé). FRED (clé gratuite) reste possible plus tard, sur décision.
+- **Pas de cours en temps réel** : seulement des clôtures quotidiennes. Seules exceptions au RSS : les séries du portail de données de la BCE et les clôtures de FRED (fichier CSV public, sans clé ni compte).
 - **Secrets** : uniquement dans Cloudflare (`wrangler secret`), dans GitHub (Secrets) et dans `worker/.dev.vars` en local, exclu du dépôt.
 - **Accès** : cookie de session HttpOnly, SameSite=Strict, signé ; droits vérifiés par le Worker ; phrases des membres gardées en empreinte HMAC ; 10 essais ratés par heure et par IP au plus ; page `noindex`.
 - **Limites connues** :

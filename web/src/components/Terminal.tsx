@@ -1,6 +1,6 @@
 /** Barre d'état du mode terminal (grand écran). */
 import { decalerJour, echeancesEntre } from '@ecofi/shared/calendrier';
-import { formaterEcart, formaterValeur, libellePeriode, lireSerie, serieParId, type Lecture } from '@ecofi/shared/series';
+import { formaterEcart, formaterValeur, libelleEcartPrecedent, libellePeriode, lireSerie, serieParId, type Lecture } from '@ecofi/shared/series';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'wouter';
@@ -86,7 +86,7 @@ export function BarreEtat() {
 }
 
 /**
- * Derniers chiffres de la BCE, en ligne : ceux qui ne tiennent pas dans la largeur ne sont pas
+ * Derniers chiffres (marchés puis BCE), en ligne : ceux qui ne tiennent pas dans la largeur ne sont pas
  * montrés (la liste est rangée par importance). Écart avec la valeur précédente, sans couleur :
  * une hausse n'est ni bonne ni mauvaise en soi.
  */
@@ -95,14 +95,14 @@ function Chiffres({ lectures }: { lectures: Lecture[] }) {
   return (
     <Link
       href="/chiffres"
-      aria-label="Derniers chiffres de la BCE, voir le détail"
+      aria-label="Derniers chiffres (marchés, BCE), voir le détail"
       // Les chiffres qui ne tiennent pas entiers passent à la ligne, hors de la barre : jamais de chiffre coupé.
       className="flex h-8 min-w-0 flex-1 flex-wrap gap-x-3 overflow-hidden border-l border-trait pl-3"
     >
       {lectures.map(({ serie: s, derniere, precedente }) => {
         const ecart = precedente ? formaterEcart(s, precedente.valeur, derniere.valeur) : '';
         const quand = s.frequence === 'changements' ? `depuis le ${libellePeriode(derniere.periode)}` : libellePeriode(derniere.periode);
-        const titre = `${s.libelle} : ${formaterValeur(s, derniere.valeur)}, ${quand}${precedente ? ` (${ecart} ${s.frequence === 'changements' ? 'à la dernière décision' : 'sur un mois'})` : ''}`;
+        const titre = `${s.libelle} : ${formaterValeur(s, derniere.valeur)}, ${quand}${precedente ? ` (${ecart} ${libelleEcartPrecedent(s)})` : ''}`;
         return (
           <span key={s.id} title={titre} className="flex shrink-0 items-baseline gap-1 leading-8 hover:text-encre">
             <span className="text-accent uppercase">{s.court}</span>

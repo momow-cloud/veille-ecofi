@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : faits en local, à pousser et déployer sur demande de MOH, puis lancer le workflow « Historique des séries ».** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -29,7 +29,7 @@
      décembre). À compléter plus tard : INSEE et Eurostat au-delà de début 2027 (leurs agendas ne
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. Mobile : familles repliables
-     (en ligne, Worker `cf70034b`). FRED (clé gratuite) : pas fait, à décider.
+     (en ligne, Worker `cf70034b`). FRED : fait sans clé (`fredgraph.csv`), 12 clôtures quotidiennes (voir Journal) ; pas de CAC 40, DAX, Euro Stoxx 50 ni d'or (absents de FRED).
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
@@ -62,10 +62,36 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **209 tests verts** (shared 78, collector 40, worker 55, web 35), typecheck propre (23/11).
+- **213 tests verts** (shared 82, collector 41, worker 55, web 35), typecheck propre (23/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (23 h 50 UTC) — Cours de marché et crypto (FRED), local, non déployé
+
+MOH : « ajoute aussi tous les cours principaux de la finance et crypto (btc eth) ». Source :
+**FRED** (Fed de Saint-Louis), fichier `fredgraph.csv` public, **sans clé ni compte**, clôtures
+quotidiennes. **12 séries ajoutées** (31 en tout) : S&P 500, Nasdaq Composite, Dow Jones,
+Nikkei 225, VIX (famille « Actions et volatilité ») ; bitcoin et ether en dollars, Coinbase
+(« Crypto-actifs ») ; Brent, WTI, gaz Henry Hub (« Énergie ») ; taux à 2 et 10 ans des
+États-Unis (famille renommée « Taux souverains »). Ces familles passent en tête : la barre d'état
+du terminal montre d'abord S&P, Nasdaq, Dow, Nikkei, VIX, BTC. Absents de FRED et non repris :
+**CAC 40, DAX, Euro Stoxx 50, or** (Stooq oppose une vérification anti-robot : écarté).
+- `shared/src/series.ts` : `source` (`bce` | `fred`), fréquence `quotidienne`, unité `indice`,
+  `lireCsvFred`, `nomSource`, libellés « séance précédente » / « sur une séance » ; 800
+  observations gardées par série quotidienne (environ trois ans, deux pour les crypto-actifs).
+- Collecte : FRED à chaque passage (moins d'une seconde par série), la BCE toujours à tour de
+  rôle. Historique : un envoi par série (le Worker n'a pas à avaler 20 000 observations d'un coup).
+- Worker : `lireSeries` sans recopie de tableau à chaque ligne (quadratique avec 800 lignes).
+  MCP `lire_indicateurs` : description, `frequence` et `source` par série.
+- Vérifié : relevé réel des 12 séries (800 obs. chacune, dernière clôture du 20/11, crypto du
+  22/11) ; historique complet écrit en D1 locale (31 séries, 16 053 obs.) ; rendu à 1440 px en
+  sombre (tableau, graphique du bitcoin sur un an, barre d'état) et à 375 px en clair ; pas
+  d'erreur réseau sur la page. 213 tests verts, typecheck propre.
+- `CLAUDE.md` précise la règle : les clôtures quotidiennes de FRED sont la limite, jamais de
+  temps réel.
+**Pas poussé ni déployé.** Après le déploiement, lancer le workflow « Historique des séries »
+(sinon les écarts sur un an attendent dimanche).
 
 ### 23/11/2026 (minuit) — Écran « Chiffres » séparé du calendrier (local, non déployé)
 
@@ -98,16 +124,6 @@ repliées, « Change de l'euro » déplié par un toucher, 5 cartes) ; pas de d�
 seulement le 401 d'avant la reconnexion de MOH. 209 tests verts, typecheck propre.
 **Poussé et déployé à la demande de MOH** : Worker `cf70034b` ; accueil 200, `/api/series` sans session 401, le bundle en ligne contient la nouvelle grille (une minute de cache Cloudflare sur la page d'accueil juste après le déploiement). Pas regardé en ligne connecté.
 
-### 23/11/2026 (22 h UTC) — Horloge du Worker en service
-
-MOH a posé `GITHUB_DISPATCH_TOKEN` dans le Worker (nom vérifié dans `wrangler secret list`,
-valeur jamais lue). Le Worker a lancé la collecte à **16:47, 18:47 et 20:47 UTC**
-(`workflow_dispatch`, toutes réussies) ; le cron de GitHub n'en avait lancé que deux en 24 h et
-**jamais le briefing**. Variable de dépôt **`HORLOGE=worker` posée** (22:18 UTC), comme le prévoit
-le README : les crons de GitHub sont désormais ignorés. Le rattrapage `briefing --si-absent` dans
-la collecte reste en place. Premier briefing lancé par le Worker attendu le 24/11 vers 5 h 35 UTC :
-pas encore vu.
-
 ## Décisions (et pourquoi)
 
 - **Même architecture que la géopo** (Actions pour la collecte, Worker + D1, auth maison, MCP
@@ -133,6 +149,7 @@ pas encore vu.
 - **Recherches Google News thématiques (`gn-*`) citées sous le nom de la recherche**, comme la
   géopo : l'éditeur n'est pas gardé (choix de MOH, 22/11).
 - **Séries de la BCE, seule exception au RSS** (portail public sans clé, API statistique, pas de cours) : données mensuelles officielles, repère pour le briefing ; dans la collecte des articles, pour ne pas ajouter de workflow. Une panne du portail ne bloque pas la collecte.
+- **Clôtures de marché par FRED** (23/11, demande de MOH) : CSV public sans clé ni compte, clôtures quotidiennes, jamais de temps réel ; relevées à chaque collecte. Stooq écarté (vérification anti-robot), CoinGecko inutile (FRED a BTC et ETH via Coinbase).
 - **Horloges décalées de 30 min** : ne pas lancer les deux collectes à la même minute.
 
 ## Faits vérifiés (22/11/2026)

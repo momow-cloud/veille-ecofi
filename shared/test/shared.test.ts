@@ -737,7 +737,7 @@ describe('calendrier', () => {
   });
 });
 
-import { blocSeries, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireCsvBce, lireSerie, observationsAGarder, OBSERVATIONS_MAX, OBSERVATIONS_RECENTES, serieParId, SERIES, urlSerie } from '../src/series.ts';
+import { blocSeries, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireCsvBce, lireCsvFred, lireCsvSerie, lireSerie, observationsAGarder, OBSERVATIONS_MAX, OBSERVATIONS_MAX_QUOTIDIENNE, OBSERVATIONS_RECENTES, serieParId, SERIES, urlSerie } from '../src/series.ts';
 
 describe('séries de la BCE', () => {
   const ipch = serieParId('ipch')!;
@@ -745,7 +745,8 @@ describe('séries de la BCE', () => {
 
   it('a des identifiants uniques et des clés SDMX bien formées', () => {
     expect(new Set(SERIES.map((s) => s.id)).size).toBe(SERIES.length);
-    for (const s of SERIES) expect(s.cle, s.id).toMatch(/^[A-Z]+\/[A-Z0-9._]+$/);
+    for (const s of SERIES) expect(s.cle, s.id).toMatch(s.source === 'fred' ? /^[A-Z0-9]+$/ : /^[A-Z]+\/[A-Z0-9._]+$/);
+    for (const s of SERIES) expect(s.source === 'fred', s.id).toBe(s.frequence === 'quotidienne');
     for (const s of SERIES) expect(s.unite !== 'devise' || Boolean(s.symbole), s.id).toBe(true);
     expect(lienSerie(depot)).toBe('https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV');
     expect(urlSerie(ipch, '2023-01-01')).toContain(`lastNObservations=${OBSERVATIONS_RECENTES}`);
@@ -834,5 +835,54 @@ describe('séries de la BCE', () => {
     expect(p.message).toContain('## Derniers chiffres de la BCE (zone euro)\n- Inflation : 4,0 %');
     expect(p.systeme).toContain('jamais comme une nouvelle en soi');
     expect(promptBriefing({ date: '2026-11-23', articles: [], dossiers: [] }).message).not.toContain('Derniers chiffres');
+  });
+});
+
+describe('séries de FRED (clôtures quotidiennes)', () => {
+  const sp = serieParId('sp500')!;
+  const btc = serieParId('bitcoin')!;
+  const ust = serieParId('taux-10-usa')!;
+
+  it('a ses adresses et ses liens', () => {
+    const maintenant = new Date('2026-11-23T12:00:00Z');
+    expect(urlSerie(sp, '', false, maintenant)).toBe('https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500&cosd=2026-10-09');
+    expect(urlSerie(sp, '', true, maintenant)).toContain('cosd=2022-11-');
+    expect(lienSerie(btc)).toBe('https://fred.stlouisfed.org/series/CBBTCUSD');
+  });
+
+  it('lit le CSV, saute les séances sans cotation et trie', () => {
+    const csv = 'observation_date,SP500\r\n2026-11-20,6910.39\r\n2026-11-19,7175.83\r\n2026-11-18,\r\n2026-11-17,.\r\n';
+    expect(lireCsvFred(csv)).toEqual([
+      { periode: '2026-11-19', valeur: 7175.83 },
+      { periode: '2026-11-20', valeur: 6910.39 },
+    ]);
+    expect(lireCsvSerie(sp, csv)).toHaveLength(2);
+    expect(() => lireCsvFred('<html>erreur</html>')).toThrow();
+    const jours = Array.from({ length: 900 }, (_, i) => ({ periode: new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), valeur: i }));
+    expect(observationsAGarder(sp, jours, true)).toHaveLength(OBSERVATIONS_MAX_QUOTIDIENNE);
+    expect(observationsAGarder(sp, jours)).toHaveLength(OBSERVATIONS_RECENTES);
+  });
+
+  it('prend la séance d’un an plus tôt, ou celle d’avant si ce jour-là n’a pas coté', () => {
+    const obs = [
+      { periode: '2025-11-20', valeur: 5000 },
+      { periode: '2025-11-21', valeur: 5100 },
+      { periode: '2026-11-20', valeur: 6000 },
+      { periode: '2026-11-22', valeur: 6100 },
+    ];
+    const l = lireSerie(sp, obs)!;
+    expect(l.precedente?.periode).toBe('2026-11-20');
+    expect(l.ilYaUnAn).toEqual({ periode: '2025-11-21', valeur: 5100 });
+    expect(lireSerie(sp, obs.slice(2))!.ilYaUnAn).toBeUndefined();
+  });
+
+  it('met en forme indices, prix et taux, et les nomme au briefing', () => {
+    expect(formaterValeur(sp, 6910.39)).toBe('6 910');
+    expect(formaterEcart(sp, 7175.83, 6910.39)).toBe('−3,7 %');
+    expect(formaterValeur(btc, 60991.86)).toBe('60 992 $');
+    expect(formaterEcart(ust, 5.04, 4.92)).toBe('−0,12 pt');
+    expect(blocSeries([{ serie: sp, derniere: { periode: '2026-11-20', valeur: 6910.39 }, precedente: { periode: '2026-11-19', valeur: 7175.83 } }])).toBe(
+      '- S&P 500 (États-Unis, clôture quotidienne) : 6 910, 20/11/2026 ; séance précédente 7 176',
+    );
   });
 });

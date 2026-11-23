@@ -18,8 +18,8 @@ if (!aSec && !config) {
 
 const sources = (await lireSources()).filter((s) => s.actif);
 console.log(`Collecte de ${sources.length} sources…`);
-// Séries de la BCE en parallèle des flux : le portail est lent (environ 80 s pour les dix).
-// Une moitié des séries à chaque passage, à tour de rôle (une collecte toutes les deux heures).
+// Séries en parallèle des flux : le portail de la BCE est lent (environ 80 s pour les dix).
+// Une moitié des séries de la BCE à chaque passage, à tour de rôle ; celles de FRED à chaque fois.
 const enCours = releverSeries({ series: seriesDuPassage(Math.floor(new Date().getUTCHours() / 2), 2) });
 const resultats = await collecterTout(sources);
 
@@ -31,7 +31,7 @@ const articles = resultats.flatMap((r) => r.articles);
 const echecs = resultats.filter((r) => !r.sante.ok).length;
 console.log(`${articles.length} articles récents, ${echecs} source(s) en échec.`);
 
-// Une panne du portail de la BCE ne bloque pas la collecte.
+// Une panne du portail de la BCE ou de FRED ne bloque pas la collecte.
 const series = await enCours;
 for (const r of series) {
   const derniere = r.observations.at(-1);
@@ -44,9 +44,9 @@ if (aSec || !config) process.exit(0);
 if (seriesOk.length) {
   try {
     const { ecritures } = await envoyerSeries(config, { series: seriesOk.map((r) => ({ id: r.serie.id, observations: r.observations })) });
-    console.log(`Séries de la BCE : ${seriesOk.length} relevées, ${ecritures} observations écrites.`);
+    console.log(`Séries : ${seriesOk.length} relevées, ${ecritures} observations écrites.`);
   } catch (e) {
-    console.warn(`Séries de la BCE non envoyées : ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`Séries non envoyées : ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 

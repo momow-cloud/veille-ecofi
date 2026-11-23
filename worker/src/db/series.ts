@@ -1,14 +1,15 @@
-/** Séries de la BCE : dernières observations de chaque série (liste dans shared/src/series.ts). */
-import { lireSerie, OBSERVATIONS_MAX, SERIES, type Lecture, type Observation, type SeriesEntrantes } from '@ecofi/shared';
+/** Séries (BCE, FRED) : dernières observations de chaque série (liste dans shared/src/series.ts). */
+import { lireSerie, observationsMax, SERIES, type Lecture, type Observation, type SeriesEntrantes } from '@ecofi/shared';
 
 /** Remplace les observations reçues (une valeur peut être révisée) et purge les plus anciennes. */
 export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, maintenant = new Date().toISOString()): Promise<{ ecritures: number }> {
-  const connues = new Set(SERIES.map((s) => s.id));
+  const connues = new Map(SERIES.map((s) => [s.id, s]));
   const instructions: D1PreparedStatement[] = [];
   for (const s of d.series) {
-    if (!connues.has(s.id)) continue;
+    const serie = connues.get(s.id);
+    if (!serie) continue;
     // Insertions groupées par 25 lignes : D1 accepte 100 paramètres par requête, et le relevé
-    // historique envoie jusqu'à OBSERVATIONS_MAX observations par série.
+    // historique envoie jusqu'à observationsMax(serie) observations par série.
     for (let i = 0; i < s.observations.length; i += 25) {
       const lot = s.observations.slice(i, i + 25);
       instructions.push(
@@ -26,7 +27,7 @@ export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, main
           `DELETE FROM series_observations WHERE serie_id = ? AND periode NOT IN
              (SELECT periode FROM series_observations WHERE serie_id = ? ORDER BY periode DESC LIMIT ?)`,
         )
-        .bind(s.id, s.id, OBSERVATIONS_MAX),
+        .bind(s.id, s.id, observationsMax(serie)),
     );
   }
   if (instructions.length) await db.batch(instructions);
@@ -46,7 +47,9 @@ export async function lireSeries(db: D1Database): Promise<{ series: SerieLue[]; 
   const parSerie = new Map<string, Observation[]>();
   let releveLe: string | null = null;
   for (const l of results ?? []) {
-    parSerie.set(l.id, [...(parSerie.get(l.id) ?? []), { periode: l.periode, valeur: l.valeur }]);
+    const liste = parSerie.get(l.id);
+    if (liste) liste.push({ periode: l.periode, valeur: l.valeur });
+    else parSerie.set(l.id, [{ periode: l.periode, valeur: l.valeur }]);
     if (!releveLe || l.collecteLe > releveLe) releveLe = l.collecteLe;
   }
   return { series: SERIES.map((s) => ({ id: s.id, observations: parSerie.get(s.id) ?? [] })), releveLe };

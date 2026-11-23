@@ -3,7 +3,7 @@
  * valeur, période, écart avec la précédente et l'année d'avant, petite courbe.
  * Un toucher sur une carte ouvre le graphique de la série (deux ans de mois).
  */
-import { FAMILLES_SERIES, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireSerie, serieParId, type Lecture, type Observation } from '@ecofi/shared/series';
+import { FAMILLES_SERIES, formaterEcart, formaterValeur, libelleEcartPrecedent, libellePeriode, lienSerie, lireSerie, nomSource, serieParId, type Lecture, type Observation, type Serie } from '@ecofi/shared/series';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { useChargement } from '@/lib/hooks';
@@ -73,7 +73,7 @@ export function Indicateurs() {
       })}
       {donnees?.releveLe && (
         <p className="mt-2 text-xs text-encre-3">
-          Portail de données de la BCE, relevé le {HEURE.format(new Date(donnees.releveLe))}.
+          Portail de données de la BCE et FRED (clôtures de marché), relevé le {HEURE.format(new Date(donnees.releveLe))}.
         </p>
       )}
       <FeuilleGraphique lecture={lectures.find((l) => l.lecture.serie.id === ouverte)} fermer={() => setOuverte(null)} />
@@ -90,7 +90,7 @@ function FeuilleGraphique({ lecture, fermer }: { lecture: { lecture: Lecture; ob
           <p className="mb-3 text-[0.85rem] text-encre-3">{s.detail}</p>
           <GraphiqueSeries series={[{ serie: s, observations: lecture.observations }]} hauteur={210} />
           <a href={lienSerie(s)} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[0.85rem] text-encre-2 underline decoration-trait underline-offset-4">
-            Portail de données de la BCE <ExternalLink size={13} aria-hidden />
+            {nomSource(s)} <ExternalLink size={13} aria-hidden />
           </a>
         </>
       )}
@@ -118,7 +118,7 @@ function Carte({ lecture: { serie: s, derniere, precedente, ilYaUnAn }, observat
           <span className="mt-1 flex flex-wrap gap-x-3 text-xs tabular-nums text-encre-2">
             {precedente && (
               <span>
-                {formaterEcart(s, precedente.valeur, derniere.valeur)} <span className="text-encre-3">{changements ? `(avant ${formaterValeur(s, precedente.valeur)})` : 'sur un mois'}</span>
+                {formaterEcart(s, precedente.valeur, derniere.valeur)} <span className="text-encre-3">{changements ? `(avant ${formaterValeur(s, precedente.valeur)})` : libelleEcartPrecedent(s)}</span>
               </span>
             )}
             {ilYaUnAn && (
@@ -128,14 +128,20 @@ function Carte({ lecture: { serie: s, derniere, precedente, ilYaUnAn }, observat
             )}
           </span>
         </span>
-        {!changements && observations.length > 2 && <Courbe observations={observations.slice(-25)} libelle={s.libelle} />}
+        {!changements && observations.length > 2 && <Courbe {...courbeDe(s, observations)} />}
       </button>
     </li>
   );
 }
 
 /** Petite courbe des observations gardées (deux ans de mois au plus). */
-export function Courbe({ observations, libelle, L = 84, H = 32 }: { observations: Observation[]; libelle: string; L?: number; H?: number }) {
+/** Petite courbe d'une série : deux ans de mois, ou un an de séances pour une série quotidienne. */
+export function courbeDe(s: Serie, observations: Observation[]): { observations: Observation[]; libelle: string; duree: string } {
+  const points = observations.slice(s.frequence === 'quotidienne' ? -260 : -25);
+  return { observations: points, libelle: s.libelle, duree: s.frequence === 'quotidienne' ? `${points.length} séances` : `${points.length} mois` };
+}
+
+export function Courbe({ observations, libelle, duree, L = 84, H = 32 }: { observations: Observation[]; libelle: string; duree: string; L?: number; H?: number }) {
   const valeurs = observations.map((o) => o.valeur);
   const min = Math.min(...valeurs);
   const max = Math.max(...valeurs);
@@ -143,7 +149,7 @@ export function Courbe({ observations, libelle, L = 84, H = 32 }: { observations
   const points = valeurs.map((v, i) => `${((i / (valeurs.length - 1)) * L).toFixed(1)},${(H - 2 - ((v - min) / etendue) * (H - 4)).toFixed(1)}`);
   const dernier = points.at(-1)?.split(',') ?? ['0', '0'];
   return (
-    <svg width={L} height={H} viewBox={`-2 0 ${L + 4} ${H}`} className="mt-1 shrink-0 text-accent" role="img" aria-label={`Évolution sur ${observations.length} mois : ${libelle}`}>
+    <svg width={L} height={H} viewBox={`-2 0 ${L + 4} ${H}`} className="mt-1 shrink-0 text-accent" role="img" aria-label={`Évolution sur ${duree} : ${libelle}`}>
       <polyline points={points.join(' ')} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={dernier[0]} cy={dernier[1]} r="2.2" fill="currentColor" />
     </svg>

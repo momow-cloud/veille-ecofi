@@ -1,5 +1,5 @@
 /**
- * Graphique des séries de la BCE : le graphique générique, avec l'escalier pour le taux directeur,
+ * Graphique des séries (BCE, FRED) : le graphique générique, avec l'escalier pour le taux directeur,
  * les valeurs formatées selon la série, la période en complément, et le choix de la durée
  * (la base garde tout l'historique : depuis 1981 pour M3, 1997 pour l'inflation, 1999 pour le taux).
  */
@@ -38,7 +38,8 @@ export function GraphiqueSeries({
   dense?: boolean;
 }) {
   const [annees, setAnnees] = useState<number | null>(5);
-  const mensuelles = series.some((s) => s.serie.frequence !== 'changements');
+  // Dates au mois dès qu'une série est mensuelle, au jour si une est quotidienne (ou s'il n'y a que le taux directeur).
+  const mensuelles = series.some((s) => s.serie.frequence === 'mensuelle') && !series.some((s) => s.serie.frequence === 'quotidienne');
   const debutMin = annees === null ? undefined : Date.now() - annees * 365.25 * 86_400_000;
   // Début de l'historique disponible : une durée qui le dépasse revient à « Tout ».
   const plusAncien = Math.min(...series.map((s) => Date.parse(`${(s.observations[0]?.periode ?? '9999-12').slice(0, 7)}-01T00:00:00Z`)));

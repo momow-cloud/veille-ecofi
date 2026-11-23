@@ -11,7 +11,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { lireSeries } from './db/series.ts';
-import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, lienSerie, lireSerie, OBSERVATIONS_RECENTES, REGIONS, serieParId, THEMES } from '@ecofi/shared';
+import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, lienSerie, lireSerie, nomSource, OBSERVATIONS_RECENTES, REGIONS, serieParId, THEMES } from '@ecofi/shared';
 import { FRONTS } from '@ecofi/shared/catalogue';
 import { bearerValide } from './auth.ts';
 import { listerArticles, type ArticleVue } from './db/articles.ts';
@@ -172,15 +172,15 @@ export const OUTILS = {
 
   lire_indicateurs: definir({
     description:
-      'Derniers chiffres officiels relevés sur le portail de données de la BCE : taux de la facilité de dépôt, inflation (totale, sous-jacente, services, énergie), M3, crédit et coût du crédit, taux à 10 ans de la France, de l’Allemagne et de l’Italie, euro contre dollar, livre, franc suisse, yen et yuan (moyennes mensuelles), chômage de la zone euro. ' +
-      'Pour chaque série : la dernière valeur, la précédente, celle d’un an plus tôt et l’historique récent (jusqu’à 25 observations). Données mensuelles (le change en moyenne mensuelle), pas de cours en temps réel.',
+      'Marchés, clôtures quotidiennes (FRED) : S&P 500, Nasdaq, Dow Jones, Nikkei 225, VIX, bitcoin et ether en dollars, Brent, WTI, gaz Henry Hub, taux à 2 et 10 ans des États-Unis. Chiffres officiels du portail de données de la BCE : taux de la facilité de dépôt, inflation (totale, sous-jacente, services, énergie), M3, crédit et coût du crédit, taux à 10 ans de la France, de l’Allemagne et de l’Italie, euro contre dollar, livre, franc suisse, yen et yuan (moyennes mensuelles), chômage de la zone euro. ' +
+      'Pour chaque série : la dernière valeur, la précédente (séance ou mois), celle d’un an plus tôt et l’historique récent (jusqu’à 25 observations). Données mensuelles pour la BCE (le change en moyenne mensuelle), dernière clôture publiée pour FRED : jamais de cours en temps réel.',
     entree: z.object({}),
     lectureSeule: true,
     async executer(env) {
       const { series, releveLe } = await lireSeries(env.DB);
       return {
         releveLe,
-        source: 'BCE, portail de données (data.ecb.europa.eu)',
+        sources: 'BCE, portail de données (data.ecb.europa.eu) ; FRED, Fed de Saint-Louis (fred.stlouisfed.org)',
         series: series.map(({ id, observations }) => {
           const s = serieParId(id)!;
           const l = lireSerie(s, observations);
@@ -189,6 +189,8 @@ export const OUTILS = {
             libelle: s.libelle,
             detail: s.detail,
             unite: s.unite,
+            frequence: s.frequence,
+            source: nomSource(s),
             lien: lienSerie(s),
             derniere: l?.derniere ?? null,
             precedente: l?.precedente ?? null,

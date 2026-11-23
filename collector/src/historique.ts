@@ -1,5 +1,5 @@
 /**
- * Relevé de tout l'historique des séries de la BCE, sans les flux (workflow « Historique des
+ * Relevé de tout l'historique des séries (BCE, FRED), sans les flux (workflow « Historique des
  * séries », chaque semaine et à la main). La collecte courante ne rapatrie que les derniers mois :
  * le portail est trop lent pour tout relever toutes les deux heures.
  *
@@ -25,8 +25,10 @@ for (const r of series) {
 const ok = series.filter((r) => !r.erreur);
 if (aSec || !config) process.exit(0);
 if (!ok.length) {
-  console.error('Aucune série relevée : portail de la BCE indisponible ?');
+  console.error('Aucune série relevée : portail de la BCE et FRED indisponibles ?');
   process.exit(1);
 }
-const { ecritures } = await envoyerSeries(config, { series: ok.map((r) => ({ id: r.serie.id, observations: r.observations })) });
+// Une série par envoi : tout d'un bloc (vingt mille observations) chargerait trop une seule requête du Worker.
+let ecritures = 0;
+for (const r of ok) ecritures += (await envoyerSeries(config, { series: [{ id: r.serie.id, observations: r.observations }] })).ecritures;
 console.log(`Historique des séries : ${ok.length} séries, ${ecritures} observations écrites.`);

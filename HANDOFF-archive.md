@@ -2,6 +2,16 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (22 h UTC) — Horloge du Worker en service
+
+MOH a posé `GITHUB_DISPATCH_TOKEN` dans le Worker (nom vérifié dans `wrangler secret list`,
+valeur jamais lue). Le Worker a lancé la collecte à **16:47, 18:47 et 20:47 UTC**
+(`workflow_dispatch`, toutes réussies) ; le cron de GitHub n'en avait lancé que deux en 24 h et
+**jamais le briefing**. Variable de dépôt **`HORLOGE=worker` posée** (22:18 UTC), comme le prévoit
+le README : les crons de GitHub sont désormais ignorés. Le rattrapage `briefing --si-absent` dans
+la collecte reste en place. Premier briefing lancé par le Worker attendu le 24/11 vers 5 h 35 UTC :
+pas encore vu.
+
 ### 23/11/2026 (soir tard) — 9 séries de plus (déployé)
 
 MOH : « d'autres courbes du genre EUR/USD ». Ajoutées dans `shared/src/series.ts` (clés vérifiées par appel réel le 23/11) : taux à 10 ans France, Allemagne, Italie (taux de convergence, moyennes mensuelles), euro contre dollar, livre, franc suisse, yen, yuan (**moyennes mensuelles** du taux de référence BCE : pas de cours en temps réel), chômage zone euro. Champ `famille` (5 familles, titres à l'écran), unité `devise` (écart en % relatif). La collecte relève une moitié des séries par passage, à tour de rôle (`seriesDuPassage`) ; relevé historique : budget 8 min, job 12 min. Taux de change effectif : aucune clé n'a répondu, pas repris. Essai local : 19 séries, 6 453 observations ; terminal 1440 px sombre contrôlé ; colonne « Dernier » élargie (CHF passait à la ligne), correction **non revérifiée** à l'écran, mobile non revérifié. 209 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** (22:20 UTC) : Worker `11e274e4` ; accueil 200, `/api/series` sans session 401. Workflow « Historique des séries » relancé (run 45278773929, succès) : **19 séries, 6 453 observations écrites en ligne**. **Revérifié en local le 23/11 (23 h 30), à la demande de MOH** : colonne « Dernier » du Calendrier terminal, les 19 valeurs sur une ligne à 1440 px sombre (CHF et CNY : 83 px de texte, case de 90) et à 1024 px clair (case de 85 : **2 px de marge**) ; à 1024 px les noms de séries passent sur deux ou trois lignes (« Taux de la facilité de dépôt »). Mobile 375 px clair et sombre : 5 familles, pas de débordement, feuille du graphique (CHF) au toucher ; les échéances commencent après **3,7 écrans** de cartes.

@@ -52,7 +52,8 @@ français ; RSS seulement, pas de scraping (les recherches RSS de Google News co
 RSS) ; jamais le texte intégral d'un article (titre, extrait ≤ 600 caractères, ≤ 300 si payant,
 lien) ; pour lire un article en entier, MOH passe par Firecrawl Local en MCP, **hors de l'outil**
 (ni le collecteur ni le Worker ne scrapent, rien du texte n'entre dans D1) ; pas de cours ni de
-données de marché en temps réel ; une source n'entre dans `config/sources.yaml` qu'après un appel
+données de marché en temps réel (les clôtures quotidiennes de FRED, demandées par MOH le 23/11,
+sont la limite) ; une source n'entre dans `config/sources.yaml` qu'après un appel
 réel réussi (`npm run verifier-sources`) ; aucun secret committé, aucun secret affiché.
 
 **Clé Gemini** : une clé à part, créée par MOH sur un autre compte Google que celle de la géopo
@@ -113,7 +114,7 @@ parfois avalés. Pour écrire une regex ou un `\n` dans un fichier, utiliser Edi
 
 1. Lire ce fichier et `HANDOFF.md`.
 2. Construire. Petites étapes, tests au fur et à mesure.
-3. `npm run build -w web`, puis `npm run typecheck` et `npm test` (209 tests au 23/11/2026).
+3. `npm run build -w web`, puis `npm run typecheck` et `npm test` (213 tests au 23/11/2026).
 4. Vérifier le rendu dans le navigateur, mobile **et** grand écran, clair **et** sombre.
 5. Mettre à jour `HANDOFF.md`, committer.
 

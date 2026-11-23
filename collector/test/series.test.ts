@@ -4,7 +4,9 @@ import { releverSerie, releverSeries, seriesDuPassage } from '../src/series.ts';
 
 const CSV = 'KEY,FREQ,TIME_PERIOD,OBS_VALUE\nX,M,2026-09,3.8\nX,M,2026-10,4\n';
 const ipch = SERIES.find((s) => s.id === 'ipch')!;
-const csv = () => vi.fn().mockImplementation(async () => new Response(CSV));
+const CSV_FRED = 'observation_date,SP500\n2026-11-19,7175.83\n2026-11-20,6910.39\n';
+/** Répond comme la source interrogée : FRED ou le portail de la BCE. */
+const csv = () => vi.fn().mockImplementation(async (url: string) => new Response(String(url).includes('fred.stlouisfed.org') ? CSV_FRED : CSV));
 
 describe('relevé des séries de la BCE', () => {
   it('lit une série et demande du CSV', async () => {
@@ -38,8 +40,8 @@ describe('relevé des séries de la BCE', () => {
       .mockResolvedValueOnce(new Response('non', { status: 404 }))
       .mockRejectedValueOnce(new Error('délai dépassé'))
       .mockRejectedValueOnce(new Error('délai dépassé'))
-      .mockResolvedValueOnce(new Response('KEY,TIME_PERIOD,OBS_VALUE\n'))
-      .mockImplementation(async () => new Response(CSV));
+      .mockResolvedValueOnce(new Response('observation_date,SP500\n'))
+      .mockImplementation(async (url: string) => new Response(String(url).includes('fred.stlouisfed.org') ? CSV_FRED : CSV));
     const r = await releverSeries({ faireFetch, attenteMs: 0 });
     expect(r).toHaveLength(SERIES.length);
     expect(r.slice(0, 3).map((x) => x.erreur)).toEqual(['HTTP 404', 'délai dépassé', 'aucune observation']);
@@ -66,11 +68,13 @@ describe('relevé historique des séries', () => {
 });
 
 describe('séries à tour de rôle', () => {
-  it('partage les séries en deux moitiés disjointes qui couvrent tout', () => {
+  it('partage les séries de la BCE en deux moitiés disjointes, et relève FRED à chaque fois', () => {
+    const fred = SERIES.filter((s) => s.source === 'fred').map((s) => s.id);
     const a = seriesDuPassage(0, 2).map((s) => s.id);
     const b = seriesDuPassage(1, 2).map((s) => s.id);
-    expect(a.filter((id) => b.includes(id))).toEqual([]);
-    expect([...a, ...b].sort()).toEqual(SERIES.map((s) => s.id).sort());
+    expect(fred.length).toBeGreaterThan(0);
+    expect(a.filter((id) => b.includes(id)).sort()).toEqual([...fred].sort());
+    expect([...new Set([...a, ...b])].sort()).toEqual(SERIES.map((s) => s.id).sort());
     expect(seriesDuPassage(7, 2)).toEqual(seriesDuPassage(1, 2));
   });
 });
