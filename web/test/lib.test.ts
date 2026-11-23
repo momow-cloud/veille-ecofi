@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { groupesChronologie } from '../src/lib/chronologie';
 import { libelleDateJalon, libelleJour, joursDepuis } from '../src/lib/dates';
 import { nomFichier, pieceEnMarkdown } from '../src/lib/exportMarkdown';
-import { accrocheBriefing, rendreMarkdown } from '../src/lib/markdown';
+import { accrocheBriefing, rendreMarkdown, sectionsBriefing, sourcesCitees } from '../src/lib/markdown';
 import { parametres } from '../src/services/api';
 import type { Article, Jalon, Piece } from '../src/services/types';
 
@@ -116,6 +116,39 @@ describe('groupesChronologie', () => {
       ['12 derniers mois', ['2026-11-10', '2026', '2025-12']],
       ['2025', ['2025-11', '2025-03-01']],
       ['2022', ['2022-02-24', '2022']],
+    ]);
+  });
+});
+
+describe('briefing en mode terminal', () => {
+  const contenu = [
+    'Intro.',
+    '## L’essentiel',
+    '- un [A](https://a.fr)[B](https://b.fr)',
+    '- deux [A](https://a.fr/2)',
+    '  - sous-point',
+    '### Détail',
+    'texte',
+    '## Macro',
+    '- trois [B](https://b.fr/3)[A](https://a.fr/3)',
+    '## Vide',
+  ].join('\n');
+
+  it('découpe en sections et compte les points de premier niveau', () => {
+    const s = sectionsBriefing(contenu);
+    expect(s.map((x) => [x.titre, x.points])).toEqual([
+      ['', 0],
+      ['L’essentiel', 2],
+      ['Macro', 1],
+      ['Vide', 0],
+    ]);
+    expect(s[1]?.source).toContain('### Détail');
+  });
+
+  it('classe les sources par nombre de citations', () => {
+    expect(sourcesCitees(contenu)).toEqual([
+      { nom: 'A', citations: 3 },
+      { nom: 'B', citations: 2 },
     ]);
   });
 });

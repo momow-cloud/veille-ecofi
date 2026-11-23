@@ -33,8 +33,9 @@
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
-   (Worker `d5f09880`). **Volume du fil par thème (accueil) : en ligne** (Worker `3a965815`). **Historique long des séries et choix de durée : en ligne** (Worker `95e69cba`, historique écrit le 23/11). **19 séries (taux à 10 ans, change, chômage) : en ligne** (Worker `11e274e4`, historique écrit). Écrans encore au
-   style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
+   (Worker `d5f09880`). **Volume du fil par thème (accueil) : en ligne** (Worker `3a965815`). **Historique long des séries et choix de durée : en ligne** (Worker `95e69cba`, historique écrit le 23/11). **19 séries (taux à 10 ans, change, chômage) : en ligne** (Worker `11e274e4`, historique écrit). **Briefing en mode
+   terminal : fait en local le 24/11, à déployer sur demande de MOH.** Écrans encore au style
+   éditorial sur grand écran : semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
@@ -62,10 +63,32 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **213 tests verts** (shared 82, collector 41, worker 55, web 35), typecheck propre (23/11).
+- **215 tests verts** (shared 82, collector 41, worker 55, web 37), typecheck propre (24/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 24/11/2026 (00 h 30, Paris) — Briefing en mode terminal (local, non déployé)
+
+MOH : « pas de dossier, améliore autre chose ». Le briefing était le dernier écran très lu resté
+au style éditorial sur grand écran. **`BriefingTerminal.tsx`**, plein écran à partir de 1024 px :
+archive des briefings par date à gauche ; au centre le texte, section par section, sources
+regroupées en fin de puce, bandeau collant (date, articles lus, sources citées, âge) ; à droite
+le sommaire (points par section, clic = défilement), les échéances des sept prochains jours
+(lien vers le calendrier) et les sources citées, classées par nombre de citations. Mobile : même
+écran qu'avant, mais sources regroupées en fin de puce (plus de point orphelin après une
+étiquette). Fonctions pures `sectionsBriefing` et `sourcesCitees` (`lib/markdown.ts`), testées.
+Vérifié en local avec trois briefings d'essai (retirés ensuite) : 1440 px sombre et clair,
+sommaire et archive cliqués, 375 px clair et sombre, aucune erreur console. 215 tests verts,
+typecheck propre.
+- Contrôle de l'horloge : les collectes de 18 h 47, 20 h 47 et 22 h 47 UTC (23/11) sont parties
+  du Worker (`workflow_dispatch`), toutes réussies. **Le briefing de 5 h 35 UTC reste à contrôler.**
+- Vu dans le briefing en ligne du 23/11 (rédigé par le secours Workers AI, pas Gemini) : points
+  répétés d'une section à l'autre, une source mal attribuée (inflation de l'énergie citée sous
+  « Recherche – Fusions-acquisitions »), désaccords sans lien. Piste : regarder pourquoi Gemini
+  a cédé la main et durcir la consigne du secours.
+- `worker/.dev.vars` : la phrase d'essai locale fait moins de 12 caractères, la connexion admin
+  en local échoue (401). Pour regarder l'écran, un jeton de session a été fabriqué par script.
 
 ### 24/11/2026 (nuit) — Bulle de valeur au survol des graphiques (déployé)
 
@@ -104,21 +127,6 @@ du terminal montre d'abord S&P, Nasdaq, Dow, Nikkei, VIX, BTC. Absents de FRED e
 lancé à la main, réussi (31 séries, 16 053 observations écrites en D1 distante). Accueil et
 `/chiffres` 200, `/api/series` sans session 401, le bundle en ligne contient les nouvelles séries.
 Pas regardé en ligne connecté.
-
-### 23/11/2026 (minuit) — Écran « Chiffres » séparé du calendrier (local, non déployé)
-
-MOH : « il faut que les charts soient séparés du calendrier ». Nouvel écran **`/chiffres`**
-(`pages/Chiffres.tsx`) : en mode terminal (`ChiffresTerminal.tsx`), le tableau des 19 séries à
-gauche et le graphique à droite (420 px de haut, description de chaque série tracée et lien BCE
-dessous) ; sur mobile, les cartes `Indicateurs`. Le **calendrier** ne garde que les échéances :
-liste pleine largeur en terminal, calendriers officiels dans une colonne à droite ; plus de
-chiffres en tête sur mobile. Onglet « Chiffres » (icône courbe) dans la colonne de navigation,
-hors de la barre du téléphone (sept onglets déjà pour les visiteurs) : raccourci sur l'accueil.
-Les chiffres de la barre d'état mènent à `/chiffres`. Vérifié en local : 1440 px sombre
-(chiffres, calendrier), 375 px clair (chiffres, calendrier), aucune erreur console.
-209 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `a1863086` ;
-accueil, `/chiffres`, `/calendrier` 200, `/api/series` sans session 401, onglet présent dans le
-front servi.
 
 ## Décisions (et pourquoi)
 

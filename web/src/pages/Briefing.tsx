@@ -1,12 +1,15 @@
 import { ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { Link } from 'wouter';
 import { AvisIa, cleAvis } from '@/components/AvisIa';
+import { BriefingTerminal } from '@/components/BriefingTerminal';
 import { EnTete, Erreur, EtatVide, Markdown, Squelettes } from '@/components/ui';
+import { useGrandEcran } from '@/lib/clavier';
 import { depuis, libelleDate } from '@/lib/dates';
 import { useChargement } from '@/lib/hooks';
 import { api } from '@/services/api';
 
 export function Briefing({ date }: { date?: string | undefined }) {
+  const grandEcran = useGrandEcran();
   const { donnees, chargement, erreur, recharger } = useChargement(
     async () => {
       const [{ briefing }, { dates }] = await Promise.all([api.briefing(date), api.datesBriefings()]);
@@ -21,8 +24,12 @@ export function Briefing({ date }: { date?: string | undefined }) {
   const plusAncien = index >= 0 ? dates[index + 1] : undefined;
   const plusRecent = index > 0 ? dates[index - 1] : undefined;
 
+  // Grand écran : vue terminal dès qu'il y a un briefing. Chargement, erreur et absence gardent la
+  // vue simple, recentrée (la coquille met l'écran en pleine largeur sans marges).
+  if (grandEcran && briefing) return <BriefingTerminal briefing={briefing} dates={dates} />;
+
   return (
-    <>
+    <div className="lg:mx-auto lg:max-w-3xl lg:px-10">
       <EnTete
         titre={briefing ? libelleDate(briefing.date) : 'Briefing'}
         sousTitre={briefing && `${briefing.nbArticles} articles lus · généré ${depuis(briefing.creeLe)}`}
@@ -58,7 +65,7 @@ export function Briefing({ date }: { date?: string | undefined }) {
         </EtatVide>
       ) : (
         <article className="pt-2 pb-6">
-          <Markdown source={briefing.contenu} />
+          <Markdown source={briefing.contenu} sourcesEnFin />
           <div className="mt-8">
             <AvisIa type="briefing" cle={cleAvis('briefing', briefing.date, briefing.creeLe)} detail={briefing.date} modele={briefing.modele} contenu={briefing.contenu} />
           </div>
@@ -67,6 +74,6 @@ export function Briefing({ date }: { date?: string | undefined }) {
           </p>
         </article>
       )}
-    </>
+    </div>
   );
 }

@@ -114,3 +114,46 @@ export function accrocheBriefing(contenu: string, max = 220): string {
     .trim();
   return texte.length > max ? `${texte.slice(0, max - 1).trimEnd()}…` : texte;
 }
+
+export interface SectionBriefing {
+  /** Titre de la section (`## …`), vide pour un texte placé avant le premier titre. */
+  titre: string;
+  /** Markdown de la section, titre compris. */
+  source: string;
+  /** Nombre de puces de premier niveau (les points du briefing). */
+  points: number;
+}
+
+/** Découpe un briefing en sections `## …`, pour le sommaire du mode terminal. */
+export function sectionsBriefing(contenu: string): SectionBriefing[] {
+  const sections: SectionBriefing[] = [];
+  let courante: { titre: string; lignes: string[] } | null = null;
+  const fermer = () => {
+    if (!courante) return;
+    const source = courante.lignes.join('\n').trim();
+    if (source) sections.push({ titre: courante.titre, source, points: courante.lignes.filter((l) => /^[-*]\s/.test(l)).length });
+  };
+  for (const ligne of contenu.replace(/\r\n?/g, '\n').split('\n')) {
+    const titre = /^##\s+(.+?)\s*#*\s*$/.exec(ligne);
+    if (titre && !ligne.startsWith('###')) {
+      fermer();
+      courante = { titre: titre[1] ?? '', lignes: [ligne] };
+    } else {
+      courante ??= { titre: '', lignes: [] };
+      courante.lignes.push(ligne);
+    }
+  }
+  fermer();
+  return sections;
+}
+
+/** Sources citées dans un briefing (texte des liens), de la plus citée à la moins citée. */
+export function sourcesCitees(contenu: string): { nom: string; citations: number }[] {
+  const compte = new Map<string, number>();
+  for (const [, nom] of contenu.matchAll(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g)) {
+    if (nom) compte.set(nom, (compte.get(nom) ?? 0) + 1);
+  }
+  return [...compte]
+    .map(([nom, citations]) => ({ nom, citations }))
+    .sort((a, b) => b.citations - a.citations || a.nom.localeCompare(b.nom, 'fr'));
+}

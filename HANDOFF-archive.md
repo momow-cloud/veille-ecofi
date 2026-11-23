@@ -2,6 +2,21 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (minuit) — Écran « Chiffres » séparé du calendrier (local, non déployé)
+
+MOH : « il faut que les charts soient séparés du calendrier ». Nouvel écran **`/chiffres`**
+(`pages/Chiffres.tsx`) : en mode terminal (`ChiffresTerminal.tsx`), le tableau des 19 séries à
+gauche et le graphique à droite (420 px de haut, description de chaque série tracée et lien BCE
+dessous) ; sur mobile, les cartes `Indicateurs`. Le **calendrier** ne garde que les échéances :
+liste pleine largeur en terminal, calendriers officiels dans une colonne à droite ; plus de
+chiffres en tête sur mobile. Onglet « Chiffres » (icône courbe) dans la colonne de navigation,
+hors de la barre du téléphone (sept onglets déjà pour les visiteurs) : raccourci sur l'accueil.
+Les chiffres de la barre d'état mènent à `/chiffres`. Vérifié en local : 1440 px sombre
+(chiffres, calendrier), 375 px clair (chiffres, calendrier), aucune erreur console.
+209 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `a1863086` ;
+accueil, `/chiffres`, `/calendrier` 200, `/api/series` sans session 401, onglet présent dans le
+front servi.
+
 ### 23/11/2026 (23 h 30 UTC) — Chiffres : colonne « 1 an » à 1024 px, familles repliables sur mobile (déployé)
 
 Suite à la vérification de la colonne « Dernier » (voir la note des 9 séries), MOH a dit
