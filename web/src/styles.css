@@ -63,6 +63,76 @@
   color-scheme: dark;
 }
 
+/*
+ * Mode terminal (grand écran, fil et catalogue, plus la barre d'état) : palette façon Bloomberg.
+ * Ambre pour les repères, bandeaux sombres en capitales, angles droits. Le mobile n'est pas touché.
+ * En clair : papier, bandeaux noirs, ambre foncé lisible sur fond clair.
+ * En sombre : noir franc, ambre vif.
+ */
+:root {
+  --bandeau: #17150f;
+  --bandeau-encre: #ece7de;
+  --ambre: #ffa028;
+}
+@media (min-width: 1024px) {
+  .terminal {
+    --accent: #a4500a;
+    --accent-encre: #fffaf2;
+    --accent-doux: #fbead2;
+    --trait: #dcd6ca;
+    --radius-sm: 1px;
+    --radius-md: 2px;
+    --radius-lg: 2px;
+    --radius-xl: 2px;
+    background: var(--fond);
+    color: var(--encre);
+  }
+  :root[data-theme='sombre'] .terminal {
+    --fond: #000;
+    --surface: #070707;
+    --surface-2: #151515;
+    --encre: #f3efe7;
+    --encre-2: #c9c2b5;
+    --encre-3: #8d867a;
+    --trait: #272522;
+    --accent: #ffa028;
+    --accent-encre: #000;
+    --accent-doux: #2c1d07;
+    --bandeau: #111;
+  }
+}
+@media (min-width: 1024px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme='clair']) .terminal {
+    --fond: #000;
+    --surface: #070707;
+    --surface-2: #151515;
+    --encre: #f3efe7;
+    --encre-2: #c9c2b5;
+    --encre-3: #8d867a;
+    --trait: #272522;
+    --accent: #ffa028;
+    --accent-encre: #000;
+    --accent-doux: #2c1d07;
+    --bandeau: #111;
+  }
+}
+
+/* Barre d'état : toujours sombre, quel que soit le thème (c'est le bandeau du terminal). */
+.barre-terminal {
+  --surface-2: #1a1916;
+  --encre: #f3efe7;
+  --encre-2: #c9c2b5;
+  --encre-3: #8d867a;
+  --trait: #2e2b27;
+  --accent: #ffa028;
+  --ok: #7cc39f;
+  --attention: #e0b060;
+  --panne: #f08a80;
+  background: #0b0a08;
+  color: var(--encre-2);
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-fond: var(--fond);
   --color-surface: var(--surface);
@@ -320,6 +390,26 @@
     background: var(--encre);
     border-color: var(--encre);
     color: var(--fond);
+  }
+
+  /* Bandeau de panneau du terminal : capitales, chasse fixe, ambre sur fond sombre. */
+  .bandeau {
+    background: var(--bandeau);
+    color: var(--ambre);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  @media (min-width: 1024px) {
+    .terminal .bouton-icone {
+      border-radius: 2px;
+    }
+    .terminal .bouton-icone:hover {
+      color: var(--accent);
+    }
   }
 
   .etiquette {

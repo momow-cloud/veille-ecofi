@@ -85,12 +85,15 @@ export function FilTerminal() {
       <PanneauFiltresTerminal etat={etat} />
 
       <section className={`min-w-0 flex-col border-r border-trait ${detailAgrandi ? 'hidden' : 'flex'}`} aria-label="Fil d’articles">
-        <div className="flex items-center gap-2 border-b border-trait px-3 py-2">
+        <div className="flex items-center gap-3 border-b border-trait px-3 py-2">
           <OngletsVue dense />
+          <span className="ml-auto font-mono text-[0.66rem] tracking-wider text-encre-3 uppercase tabular-nums">
+            {fil.articles.length > 0 && `${fil.articles.length}${fil.suivant ? '+' : ''} lignes`}
+          </span>
         </div>
         <div className="flex items-center gap-2 border-b border-trait px-3 py-2">
           <div className="relative flex-1">
-            <Search size={15} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-encre-3" aria-hidden />
+            <Search size={14} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-accent" aria-hidden />
             <input
               ref={recherche}
               type="search"
@@ -98,11 +101,11 @@ export function FilTerminal() {
               onChange={(e) => filtres.modifier({ q: e.target.value })}
               placeholder="Rechercher   « expression »   -exclure"
               aria-label="Rechercher dans les articles"
-              className="h-9 w-full rounded-lg border border-trait bg-surface pr-3 pl-8 text-sm outline-none focus:border-accent"
+              className="h-8 w-full rounded-sm border border-trait bg-surface pr-3 pl-8 font-mono text-[0.8rem] caret-accent outline-none placeholder:text-encre-3 focus:border-accent"
             />
           </div>
           <FiltresActifs etat={etat} />
-          <button className="bouton-icone h-9 w-9" onClick={fil.recharger} aria-label="Actualiser" title="Actualiser">
+          <button className="bouton-icone h-8 w-8" onClick={fil.recharger} aria-label="Actualiser" title="Actualiser">
             <RotateCw size={16} />
           </button>
         </div>
@@ -188,12 +191,16 @@ function FiltresActifs({ etat }: { etat: EtatGeneral | null }) {
   return (
     <div className="flex max-w-[55%] items-center gap-1.5 overflow-hidden">
       {puces.slice(0, 3).map((p) => (
-        <button key={p.cle} onClick={p.retirer} className="flex h-7 shrink-0 items-center gap-1 rounded-md bg-encre px-2 text-xs font-medium text-fond">
+        <button
+          key={p.cle}
+          onClick={p.retirer}
+          className="flex h-7 shrink-0 items-center gap-1 rounded-sm bg-accent px-2 font-mono text-[0.68rem] font-semibold tracking-wide text-accent-encre uppercase"
+        >
           <span className="max-w-40 truncate">{p.libelle}</span> <X size={12} />
         </button>
       ))}
       {puces.length > 3 && <span className="font-mono text-xs text-encre-3">+{puces.length - 3}</span>}
-      <button onClick={f.reinitialiser} className="shrink-0 text-[0.75rem] text-encre-3 hover:text-encre" title="Effacer les filtres">
+      <button onClick={f.reinitialiser} className="shrink-0 font-mono text-[0.68rem] text-encre-3 uppercase hover:text-accent" title="Effacer les filtres">
         Effacer
       </button>
     </div>
@@ -249,16 +256,8 @@ function ListeDense({
         const duree = a.sujet ? joursDepuis(a.sujet.debut) : 0;
         return (
           <Fragment key={a.id}>
-            {moment && i === 0 && (
-              <div className="sticky top-0 z-10 border-b border-trait bg-surface-2/95 px-3 py-1 text-[0.75rem] font-semibold text-encre-3 backdrop-blur">
-                Affaires en cours, les plus actives sur 72 h
-              </div>
-            )}
-            {separateur && (
-              <div className="sticky top-0 z-10 border-b border-trait bg-surface-2/95 px-3 py-1 text-[0.75rem] font-semibold text-encre-3 backdrop-blur">
-                {libelleJour(a.publieLe)}
-              </div>
-            )}
+            {moment && i === 0 && <div className="bandeau sticky top-0 z-10 px-3 py-[0.45rem]">Affaires en cours · les plus actives sur 72 h</div>}
+            {separateur && <div className="bandeau sticky top-0 z-10 px-3 py-[0.45rem]">{libelleJour(a.publieLe)}</div>}
             <div
               role="option"
               data-index={i}
@@ -267,8 +266,11 @@ function ListeDense({
               onDoubleClick={() => choisir(i, true)}
               title="Clic : détail à droite · double-clic : en grand"
 
-              className="grid cursor-default grid-cols-[2.6rem_minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-l-2 border-b-trait/50 border-l-transparent px-3 py-[0.45rem] hover:bg-surface-2/60 aria-selected:border-l-accent aria-selected:bg-accent-doux"
+              className="grid cursor-default grid-cols-[1.9rem_2.6rem_minmax(0,1fr)_auto] items-baseline gap-x-2.5 border-b border-l-2 border-b-trait/60 border-l-transparent py-[0.4rem] pr-3 pl-2 hover:bg-surface-2/70 aria-selected:border-l-accent aria-selected:bg-accent-doux"
             >
+              <span className="text-right font-mono text-[0.68rem] font-semibold text-accent tabular-nums" aria-hidden>
+                {i + 1})
+              </span>
               {moment ? (
                 <span
                   className="font-mono text-[0.72rem] text-encre-3 tabular-nums"
@@ -277,22 +279,22 @@ function ListeDense({
                   J+{duree}
                 </span>
               ) : (
-                <time className="font-mono text-[0.72rem] text-encre-3 tabular-nums">{heureDe(a.publieLe)}</time>
+                <time className="font-mono text-[0.72rem] text-encre-2 tabular-nums">{heureDe(a.publieLe)}</time>
               )}
               <span className="truncate text-[0.88rem] text-encre" title={traduits.de(a.id) ? a.titre : undefined}>
                 {a.sujet ? titreLigne(a) : (traduits.de(a.id)?.titre ?? a.titre)}
               </span>
-              <span className="flex items-center gap-1.5 text-[0.74rem] text-encre-3">
+              <span className="flex items-center gap-1.5 font-mono text-[0.68rem] text-encre-3 uppercase">
                 {a.favori && <Bookmark size={11} className="text-accent" fill="currentColor" aria-label="favori" />}
                 {!moment && duree > 0 && (
-                  <span className="text-accent" title={`Affaire suivie depuis ${duree} jour${duree > 1 ? 's' : ''} (voir « Du moment »)`}>
+                  <span className="text-accent normal-case" title={`Affaire suivie depuis ${duree} jour${duree > 1 ? 's' : ''} (voir « Du moment »)`}>
                     ↺ {duree} j
                   </span>
                 )}
                 {moment && a.sujet?.recents ? <span title="Articles des dernières 72 h">+{a.sujet.recents}</span> : null}
                 {a.sujet ? (
                   <span
-                    className="rounded bg-surface-2 px-1.5 py-px font-semibold text-encre-2 tabular-nums"
+                    className="rounded-sm border border-trait px-1.5 py-px font-semibold text-encre-2 tabular-nums"
                     title={`${a.sujet.nbArticles} articles, ${a.sujet.nbSources} sources`}
                   >
                     {a.sujet.nbSources > 1 ? `${a.sujet.nbSources} src` : `${a.sujet.nbArticles} art`}
@@ -302,7 +304,7 @@ function ListeDense({
                 )}
               </span>
               {a.sujet?.dernierApport && (
-                <span className="col-start-2 col-end-4 truncate text-[0.78rem] text-encre-3">
+                <span className="col-start-3 col-end-5 truncate text-[0.78rem] text-encre-3">
                   <span className="text-accent">↳ </span>
                   {a.sujet.dernierApport}
                 </span>
@@ -388,9 +390,9 @@ function Detail({
   const bouton = (libelle: string, Icone: typeof Bookmark, action: () => void, actifEtat = false) => (
     <button
       onClick={action}
-      className={`flex h-8 items-center gap-1.5 rounded-md px-2 text-[0.8rem] hover:bg-surface-2 ${actifEtat ? 'text-accent' : 'text-encre-2'}`}
+      className={`flex h-7 items-center gap-1.5 rounded-sm border px-2 font-mono text-[0.68rem] font-semibold tracking-wide uppercase hover:border-accent hover:text-accent ${actifEtat ? 'border-accent text-accent' : 'border-trait text-encre-2'}`}
     >
-      <Icone size={15} fill={actifEtat ? 'currentColor' : 'none'} /> {libelle}
+      <Icone size={13} fill={actifEtat ? 'currentColor' : 'none'} /> {libelle}
     </button>
   );
 
@@ -398,15 +400,15 @@ function Detail({
     <aside className="relative min-w-0 overflow-y-auto bg-surface px-7 py-6" aria-label="Sujet sélectionné">
       {boutonReplier}
       <div className={agrandi ? 'mx-auto max-w-3xl' : ''}>
-        <div className="pr-16 text-[0.8rem] text-encre-3">
+        <div className="pr-16 font-mono text-[0.7rem] tracking-wide text-encre-3 uppercase">
           {article.sujet ? (
             <>
-              <span className="font-semibold text-encre-2">{article.sujet.nbSources} sources</span> · {article.sujet.nbArticles} articles · depuis{' '}
+              <span className="font-semibold text-accent">{article.sujet.nbSources} sources</span> · {article.sujet.nbArticles} articles · depuis{' '}
               {depuis(article.sujet.debut)}
             </>
           ) : (
             <>
-              <span className="font-semibold text-encre-2">{article.sourceNom}</span> · {date}
+              <span className="font-semibold text-accent">{article.sourceNom}</span> · {date}
               {article.payant && (
                 <>
                   {' · '}
@@ -416,10 +418,10 @@ function Detail({
             </>
           )}
         </div>
-        <h2 className="mt-2.5 font-texte text-[1.4rem] leading-snug font-semibold tracking-[-0.01em]">{traduction?.titre ?? titreLigne(article)}</h2>
+        <h2 className="mt-2.5 text-[1.3rem] leading-snug font-bold tracking-[-0.01em]">{traduction?.titre ?? titreLigne(article)}</h2>
         {!article.sujet &&
           (article.resume ? (
-            <p className="mt-3 font-texte text-[1rem] leading-relaxed text-encre-2">{traduction?.resume || article.resume}</p>
+            <p className="mt-3 text-[0.95rem] leading-relaxed text-encre-2">{traduction?.resume || article.resume}</p>
           ) : (
             <p className="mt-3 text-sm text-encre-3">Pas de chapô dans le flux.</p>
           ))}
@@ -430,7 +432,7 @@ function Detail({
           </p>
         )}
         {!article.sujet && traduits.attente && <p className="mt-2 font-mono text-[0.68rem] text-encre-3">TRADUCTION…</p>}
-        <div className="-ml-2 mt-3 flex flex-wrap gap-0.5">
+        <div className="mt-4 flex flex-wrap gap-1">
           {bouton('Voir l’original', ExternalLink, () => window.open(article.url, '_blank', 'noopener,noreferrer'))}
           {article.payant &&
             lienArchive(article.url) &&
@@ -447,7 +449,7 @@ function Detail({
 
         {notes.length > 0 && (
           <section className="mt-8">
-            <h3 className="text-[0.8rem] font-semibold text-encre-3">Tes notes · {notes.length}</h3>
+            <h3 className="bandeau px-2 py-1.5">Tes notes · {notes.length}</h3>
             <ul className="mt-2 space-y-2">
               {notes.map((n) => (
                 <li key={n.id} className="border-l-2 border-accent pl-3 font-texte text-[0.95rem] leading-relaxed">
@@ -472,7 +474,7 @@ function PanneauFiltresTerminal({ etat }: { etat: EtatGeneral | null }) {
       key={cle}
       onClick={action}
       aria-pressed={actif}
-      className="flex w-full items-center gap-2 rounded-md px-2 py-[0.3rem] text-left text-[0.82rem] text-encre-2 hover:bg-surface-2 aria-pressed:bg-encre aria-pressed:text-fond"
+      className="flex w-full items-center gap-2 rounded-sm px-2 py-[0.3rem] text-left text-[0.82rem] text-encre-2 hover:bg-surface-2 hover:text-encre aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-accent-encre"
     >
       <span className="min-w-0 flex-1 truncate">{libelle}</span>
       {compte !== undefined && <span className={`font-mono text-[0.72rem] tabular-nums ${compte === 0 ? 'opacity-40' : ''}`}>{compte}</span>}
@@ -480,8 +482,8 @@ function PanneauFiltresTerminal({ etat }: { etat: EtatGeneral | null }) {
   );
 
   const titre = (t: string, aide?: string) => (
-    <h2 className="mt-4 mb-1 flex items-baseline justify-between px-2 text-[0.74rem] font-semibold text-encre-3 first:mt-0">
-      {t} {aide && <span className="font-normal normal-case">{aide}</span>}
+    <h2 className="bandeau -mx-2 mt-4 mb-1 flex items-baseline justify-between px-4 py-1.5 first:-mt-3">
+      {t} {aide && <span className="font-normal text-[var(--bandeau-encre)] opacity-60">{aide}</span>}
     </h2>
   );
 
@@ -501,12 +503,12 @@ function PanneauFiltresTerminal({ etat }: { etat: EtatGeneral | null }) {
         <button
           onClick={() => setOuverts((o) => ({ ...o, [cle]: !o[cle] }))}
           aria-expanded={ouvert}
-          className="flex w-full items-center gap-1 px-2 text-[0.74rem] font-semibold text-encre-3 hover:text-encre"
+          className="bandeau -mx-2 flex w-[calc(100%+1rem)] items-center gap-1 px-3 py-1.5 hover:brightness-125"
         >
           <ChevronRight size={12} className={`transition-transform ${ouvert ? 'rotate-90' : ''}`} />
           {t}
           {actifs.length > 0 && (
-            <span className="ml-auto font-normal text-accent normal-case">
+            <span className="ml-auto font-normal text-[var(--bandeau-encre)]">
               {actifs.length} actif{actifs.length > 1 ? 's' : ''}
             </span>
           )}

@@ -29,8 +29,8 @@
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
-5. **Barre d'état du terminal** : en ligne avec les libellés courts (Worker `0fb41be0`, cinq
-   chiffres à 1440 px).
+5. **Terminal façon Bloomberg** (23/11, nuit) : fait en local, **ni poussé ni déployé**. À juger
+   par MOH, puis `npm run deployer` s'il valide.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
@@ -61,6 +61,19 @@
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (nuit) — Terminal façon Bloomberg (local, pas déployé)
+
+MOH : « ce terminal doit faire un peu plus Bloomberg que veille géopo ». Classe `.terminal` posée
+par `Coquille` sur le fil et le catalogue, active à partir de 1024 px seulement (mobile intact) :
+en sombre, noir franc et ambre `#ffa028` ; en clair, papier et ambre foncé `#a4500a` ; angles
+droits (rayons Tailwind redéfinis). Nouvelle classe `.bandeau` (capitales, chasse fixe, ambre sur
+fond noir) pour les séparateurs de jour, les titres du panneau de filtres et les notes. Vues du
+fil en touches de fonction, lignes numérotées « 1) », sources en capitales, boutons du détail
+encadrés, titre et chapô du détail en sans-serif. Barre d'état `.barre-terminal`, toujours sombre :
+heure sur pavé ambre, libellés `SRC`, `COLL`, `24H`, `BRIEF` (détail au survol). Mesuré : **4
+chiffres à 1024 px** (2 avant), 7 à 1440 px ; pas de débordement, console vide ; contrôlé en clair
+et en sombre, mobile 375 px inchangé. 195 tests verts, typecheck propre.
 
 ### 23/11/2026 (soir) — Barre d'état du terminal : chiffres de la BCE et prochaine échéance
 
@@ -102,26 +115,6 @@ un budget total de 150 s (séries restantes sautées au-delà). Le vrai remède 
 Worker : `GITHUB_DISPATCH_TOKEN` à créer par MOH, puis la variable `HORLOGE`.
 À surveiller : minutes d'Actions d'un dépôt privé (2 000 par mois en gratuit, partagées avec la
 géopo si elle est sur le même compte) ; 12 collectes par jour de 5 à 10 min s'en approchent.
-
-### 23/11/2026 — Séries de la BCE (fait localement, pas déployé)
-
-Le travail sur les séries, laissé non commité par la session précédente, est terminé :
-`shared/src/series.ts` (10 séries : taux de dépôt, IPCH total, sous-jacent, services, énergie,
-M3, crédit aux entreprises et aux ménages, coût du crédit), relevé par le collecteur à chaque
-collecte (`collector/src/series.ts`), table D1 `series_observations` (migration `0002_series`,
-25 observations gardées par série), route `/api/series` (visiteurs compris), outil MCP
-`lire_indicateurs`, bloc « Derniers chiffres de la BCE » dans le prompt du briefing (repère, pas
-de section), cartes en tête de l'écran Calendrier. FRED non ajouté (clé).
-Ajouté aujourd'hui : **un second essai par série** après 5 s, car le portail a des pannes
-passagères (503, et même une page d'erreur HTML servie en 200, vu ce matin sur l'énergie) ;
-14 tests (194 au total, typecheck propre) ; README et CLAUDE.md.
-Vérifié par appel réel : collecte complète vers `localhost:8787` (1 787 articles, 0 échec ;
-9 séries, l'énergie en panne passagère), puis relevé seul : 10 séries sur 10, 242 observations.
-Derniers chiffres lus : dépôt 2,50 % depuis le 16/09/2026, IPCH 4,0 % en octobre, sous-jacente
-2,6 %, énergie 21 %. **Écran contrôlé** après connexion de MOH dans le panneau : grand écran et
-mobile 375 px, clair et sombre ; 10 cartes, liens vers le portail (200), calendrier intact en
-dessous, aucune erreur console. À juger par MOH : sur mobile, les 10 cartes occupent environ
-trois écrans avant les échéances.
 
 ## Décisions (et pourquoi)
 

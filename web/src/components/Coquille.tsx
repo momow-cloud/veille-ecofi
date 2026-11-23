@@ -125,7 +125,7 @@ export function Coquille({ children }: { children: ReactNode }) {
   // Le fil et le catalogue, en mode terminal, occupent tout l'écran.
   const pleinEcran = chemin === '/fil' || chemin === '/catalogue';
   return (
-    <div className="min-h-dvh lg:flex lg:pt-8">
+    <div className={`min-h-dvh lg:flex lg:pt-8 ${pleinEcran ? 'terminal' : ''}`}>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-2">
         Aller au contenu
       </a>
@@ -135,7 +135,7 @@ export function Coquille({ children }: { children: ReactNode }) {
         className={`sticky top-8 hidden h-[calc(100dvh-2rem)] shrink-0 flex-col border-r border-trait lg:flex ${pleinEcran ? 'w-16 items-center px-2 py-4' : 'w-56 px-4 py-8'}`}
       >
         <Link href="/" className={`flex items-center gap-2.5 ${pleinEcran ? 'mb-5' : 'mb-8 px-3'}`} title="Veille éco-fi">
-          <img src="/icone.svg" alt="" className="h-8 w-8 rounded-lg" />
+          <img src="/icone.svg" alt="" className={`h-8 w-8 ${pleinEcran ? 'rounded-sm' : 'rounded-lg'}`} />
           {!pleinEcran && <span className="font-texte text-lg font-semibold">Veille éco-fi</span>}
         </Link>
         <ul className="space-y-1">
@@ -145,7 +145,7 @@ export function Coquille({ children }: { children: ReactNode }) {
                 href={href}
                 aria-current={actif(chemin) ? 'page' : undefined}
                 title={libelle}
-                className={`flex items-center gap-3 rounded-xl text-[0.95rem] font-medium text-encre-2 hover:bg-surface-2 aria-[current=page]:bg-surface-2 aria-[current=page]:text-encre ${pleinEcran ? 'h-11 w-11 justify-center' : 'px-3 py-2.5'}`}
+                className={`flex items-center gap-3 rounded-xl text-[0.95rem] font-medium text-encre-2 hover:bg-surface-2 aria-[current=page]:bg-surface-2 aria-[current=page]:text-encre ${pleinEcran ? 'h-11 w-11 justify-center border-l-2 border-transparent hover:text-accent aria-[current=page]:border-accent aria-[current=page]:text-accent' : 'px-3 py-2.5'}`}
               >
                 <Icone size={19} strokeWidth={actif(chemin) ? 2.2 : 1.8} />
                 {pleinEcran ? <span className="sr-only">{libelle}</span> : libelle}

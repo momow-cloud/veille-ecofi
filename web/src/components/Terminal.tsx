@@ -52,20 +52,29 @@ export function BarreEtat() {
   const ancienne = etat?.derniereCollecte ? Date.now() - new Date(etat.derniereCollecte).getTime() > 4 * 3_600_000 : false;
 
   return createPortal(
-    <div className="fixed inset-x-0 top-0 z-40 hidden h-8 items-center gap-5 border-b border-trait bg-surface-2/95 px-4 text-[0.76rem] whitespace-nowrap text-encre-2 backdrop-blur lg:flex">
-      <span className="font-semibold text-encre tabular-nums">{heure}</span>
+    <div className="barre-terminal fixed inset-x-0 top-0 z-40 hidden h-8 items-center gap-4 border-b border-trait px-4 font-mono text-[0.7rem] whitespace-nowrap lg:flex">
+      <span className="-ml-4 flex h-8 items-center bg-accent px-3 font-bold tracking-wider text-black tabular-nums">{heure}</span>
       {etat && (
         <>
-          <Link href="/sources" className="flex shrink-0 items-center gap-1.5 hover:text-encre">
+          <Link
+            href="/sources"
+            title={`${etat.sources.ok} sources ok · ${etat.sources.vide} silencieuse(s) · ${etat.sources.limite} limitée(s) · ${etat.sources.panne} en panne`}
+            className="flex shrink-0 items-center gap-1.5 hover:text-encre"
+          >
             <Pastille etat={etat.sources.panne > 0 ? 'panne' : etat.sources.limite > 0 || etat.sources.vide > 0 ? 'vide' : 'ok'} />
-            {etat.sources.ok} sources ok{etat.sources.vide > 0 && ` · ${etat.sources.vide} silencieuse${etat.sources.vide > 1 ? 's' : ''}`}
-            {etat.sources.limite > 0 && ` · ${etat.sources.limite} limitée${etat.sources.limite > 1 ? 's' : ''}`}
-            {etat.sources.panne > 0 && ` · ${etat.sources.panne} en panne`}
+            <span className="text-accent">SRC</span> {etat.sources.ok}
+            {etat.sources.vide > 0 && ` · ${etat.sources.vide} sil.`}
+            {etat.sources.limite > 0 && ` · ${etat.sources.limite} lim.`}
+            {etat.sources.panne > 0 && ` · ${etat.sources.panne} panne`}
           </Link>
-          <span className={`shrink-0 ${ancienne ? 'text-attention' : ''}`}>Collecte {depuis(etat.derniereCollecte)}</span>
-          <span className="shrink-0 tabular-nums">{etat.articles24h} articles en 24 h</span>
+          <span className={`shrink-0 ${ancienne ? 'text-attention' : ''}`} title="Dernière collecte">
+            <span className="text-accent">COLL</span> {depuis(etat.derniereCollecte)}
+          </span>
+          <span className="shrink-0 tabular-nums" title="Articles des dernières 24 h">
+            <span className="text-accent">24H</span> {etat.articles24h}
+          </span>
           <Link href="/briefing" className={`shrink-0 ${etat.briefingDuJour ? 'text-ok hover:underline' : 'text-encre-3 hover:underline'}`}>
-            Briefing {etat.briefingDuJour ? 'prêt' : 'en attente'}
+            <span className="text-accent">BRIEF</span> {etat.briefingDuJour ? 'prêt' : 'attente'}
           </Link>
         </>
       )}
@@ -96,10 +105,10 @@ function Chiffres({ lectures }: { lectures: Lecture[] }) {
         const titre = `${s.libelle} : ${formaterValeur(s, derniere.valeur)}, ${quand}${precedente ? ` (${ecart} ${s.frequence === 'changements' ? 'à la dernière décision' : 'sur un mois'})` : ''}`;
         return (
           <span key={s.id} title={titre} className="flex shrink-0 items-baseline gap-1 leading-8 hover:text-encre">
-            <span className="text-encre-3">{s.court}</span>
+            <span className="text-accent uppercase">{s.court}</span>
             <span className="font-semibold text-encre tabular-nums">{formaterValeur(s, derniere.valeur).replace(' %', '%')}</span>
             {ecart && ecart !== '=' && (
-              <span className="font-mono text-[0.68rem] text-encre-3 tabular-nums">
+              <span className="text-[0.66rem] text-encre-3 tabular-nums">
                 {ecart.startsWith('+') ? '▲' : '▼'}
                 {ecart.slice(1).replace(' pt', '')}
               </span>
@@ -123,7 +132,7 @@ function ProchaineEcheance() {
       title={`Prochaine échéance : ${e.institution}, ${e.libelle}${e.verifie ? '' : ' (date à vérifier)'}`}
       className="hidden max-w-[18rem] min-w-0 shrink items-baseline gap-1.5 border-l border-trait pl-4 hover:text-encre xl:flex"
     >
-      <span className={`shrink-0 font-semibold tabular-nums ${e.date === jour ? 'text-accent' : 'text-encre'}`}>{quand}</span>
+      <span className={`shrink-0 font-semibold uppercase tabular-nums ${e.date === jour ? 'text-accent' : 'text-encre'}`}>{quand}</span>
       {/* Sous 1536 px, l'institution seule : la place va aux chiffres ; l'objet reste dans la bulle. */}
       <span className="truncate">
         {e.institution}

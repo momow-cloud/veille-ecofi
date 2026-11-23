@@ -2,6 +2,26 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 — Séries de la BCE (fait localement, pas déployé)
+
+Le travail sur les séries, laissé non commité par la session précédente, est terminé :
+`shared/src/series.ts` (10 séries : taux de dépôt, IPCH total, sous-jacent, services, énergie,
+M3, crédit aux entreprises et aux ménages, coût du crédit), relevé par le collecteur à chaque
+collecte (`collector/src/series.ts`), table D1 `series_observations` (migration `0002_series`,
+25 observations gardées par série), route `/api/series` (visiteurs compris), outil MCP
+`lire_indicateurs`, bloc « Derniers chiffres de la BCE » dans le prompt du briefing (repère, pas
+de section), cartes en tête de l'écran Calendrier. FRED non ajouté (clé).
+Ajouté aujourd'hui : **un second essai par série** après 5 s, car le portail a des pannes
+passagères (503, et même une page d'erreur HTML servie en 200, vu ce matin sur l'énergie) ;
+14 tests (194 au total, typecheck propre) ; README et CLAUDE.md.
+Vérifié par appel réel : collecte complète vers `localhost:8787` (1 787 articles, 0 échec ;
+9 séries, l'énergie en panne passagère), puis relevé seul : 10 séries sur 10, 242 observations.
+Derniers chiffres lus : dépôt 2,50 % depuis le 16/09/2026, IPCH 4,0 % en octobre, sous-jacente
+2,6 %, énergie 21 %. **Écran contrôlé** après connexion de MOH dans le panneau : grand écran et
+mobile 375 px, clair et sombre ; 10 cartes, liens vers le portail (200), calendrier intact en
+dessous, aucune erreur console. À juger par MOH : sur mobile, les 10 cartes occupent environ
+trois écrans avant les échéances.
+
 ### 22/11/2026 (nuit) — Les deux points du briefing tranchés
 
 1. **Nvidia** : le fait est exact, ce n'était pas un glissement. D1 contient une vingtaine
