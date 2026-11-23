@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** Restent deux gestes de MOH (connecteur MCP, jeton de l’horloge, **devenu urgent** : voir Journal du 23/11), puis les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** Reste un geste de MOH (jeton de l’horloge, **devenu urgent** : voir Journal du 23/11), puis les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -15,11 +15,9 @@
    posée dans le Worker, connexion en ligne vérifiée (200). Elle a été écrite dans le chat ;
    Claude a conseillé une phrase plus longue. Pour la changer : `npx wrangler secret put
    APP_PASSPHRASE` dans `worker/`.
-3. **Connecteur MCP `veille-ecofi`** dans Claude Desktop : **MCP fermé depuis le 22/11 (nuit)**.
-   Claude a remplacé `MCP_TOKEN` en ligne, mais la copie dans le presse-papiers a échoué : personne
-   ne connaît le jeton actuel (un jeton vide ou court est refusé, vérifié). MOH doit lancer
-   lui-même la commande de régénération (README ou réponse de Claude du 22/11), puis coller l'URL
-   dans Claude Desktop (Réglages, Connecteurs, connecteur personnalisé). **Horloge du Worker** : il faut un `GITHUB_DISPATCH_TOKEN` (jeton à
+3. **Connecteur MCP `veille-ecofi`** dans Claude Desktop : **rouvert par MOH, vérifié le 23/11**
+   (`lire_indicateurs` répond depuis Claude Code : 10 séries, relevé du 23/11 14:00 UTC).
+   **Horloge du Worker** : il faut un `GITHUB_DISPATCH_TOKEN` (jeton à
    portée fine, ce seul dépôt, Actions en lecture-écriture) que MOH crée sur GitHub ; d'ici là,
    les cron de GitHub Actions font le travail (variable `HORLOGE` non posée).
 4. **À juger par MOH (proposé par Claude le 22/11)** :
