@@ -13,6 +13,8 @@ export type FrequenceSerie = 'mensuelle' | 'changements';
 export interface Serie {
   id: string;
   libelle: string;
+  /** Quelques lettres, pour la barre d'état du terminal. */
+  court: string;
   /** Précision affichée sous le libellé. */
   detail: string;
   /** `FLUX/CLE` de l'API SDMX de la BCE. */
@@ -27,16 +29,16 @@ export interface Serie {
 }
 
 export const SERIES: Serie[] = [
-  { id: 'bce-depot', libelle: 'Taux de la facilité de dépôt', detail: 'BCE, taux directeur', cle: 'FM/D.U2.EUR.4F.KR.DFR.LEV', frequence: 'changements', unite: '%', decimales: 2 },
-  { id: 'ipch', libelle: 'Inflation (IPCH)', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.000000.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'ipch-sous-jacente', libelle: 'Inflation sous-jacente', detail: 'Hors énergie et alimentation, sur un an', cle: 'HICP/M.U2.N.XEF000.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'ipch-services', libelle: 'Inflation des services', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.SERV00.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'ipch-energie', libelle: 'Inflation de l’énergie', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.NRGY00.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'm3', libelle: 'Masse monétaire M3', detail: 'Croissance sur un an', cle: 'BSI/M.U2.Y.V.M30.X.I.U2.2300.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'credit-entreprises', libelle: 'Crédit aux entreprises', detail: 'Encours ajusté, croissance sur un an', cle: 'BSI/M.U2.Y.U.A20T.A.I.U2.2240.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'credit-menages', libelle: 'Crédit aux ménages', detail: 'Encours ajusté, croissance sur un an', cle: 'BSI/M.U2.Y.U.A20T.A.I.U2.2250.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
-  { id: 'cout-credit-entreprises', libelle: 'Coût du crédit aux entreprises', detail: 'Nouveaux prêts, taux composite', cle: 'MIR/M.U2.B.A2I.AM.R.A.2240.EUR.N', frequence: 'mensuelle', unite: '%', decimales: 2 },
-  { id: 'cout-credit-immobilier', libelle: 'Coût du crédit immobilier', detail: 'Nouveaux prêts aux ménages, taux composite', cle: 'MIR/M.U2.B.A2C.AM.R.A.2250.EUR.N', frequence: 'mensuelle', unite: '%', decimales: 2 },
+  { id: 'bce-depot', court: 'Dépôt BCE', libelle: 'Taux de la facilité de dépôt', detail: 'BCE, taux directeur', cle: 'FM/D.U2.EUR.4F.KR.DFR.LEV', frequence: 'changements', unite: '%', decimales: 2 },
+  { id: 'ipch', court: 'IPCH', libelle: 'Inflation (IPCH)', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.000000.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
+  { id: 'ipch-sous-jacente', court: 'Sous-jac.', libelle: 'Inflation sous-jacente', detail: 'Hors énergie et alimentation, sur un an', cle: 'HICP/M.U2.N.XEF000.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
+  { id: 'ipch-services', court: 'Services', libelle: 'Inflation des services', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.SERV00.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
+  { id: 'ipch-energie', court: 'Énergie', libelle: 'Inflation de l’énergie', detail: 'Zone euro, sur un an', cle: 'HICP/M.U2.N.NRGY00.4D0.ANR', frequence: 'mensuelle', unite: '%', decimales: 1 },
+  { id: 'm3', court: 'M3', libelle: 'Masse monétaire M3', detail: 'Croissance sur un an', cle: 'BSI/M.U2.Y.V.M30.X.I.U2.2300.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
+  { id: 'credit-entreprises', court: 'Crédit ent.', libelle: 'Crédit aux entreprises', detail: 'Encours ajusté, croissance sur un an', cle: 'BSI/M.U2.Y.U.A20T.A.I.U2.2240.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
+  { id: 'credit-menages', court: 'Crédit mén.', libelle: 'Crédit aux ménages', detail: 'Encours ajusté, croissance sur un an', cle: 'BSI/M.U2.Y.U.A20T.A.I.U2.2250.Z01.A', frequence: 'mensuelle', unite: '%', decimales: 1 },
+  { id: 'cout-credit-entreprises', court: 'Taux ent.', libelle: 'Coût du crédit aux entreprises', detail: 'Nouveaux prêts, taux composite', cle: 'MIR/M.U2.B.A2I.AM.R.A.2240.EUR.N', frequence: 'mensuelle', unite: '%', decimales: 2 },
+  { id: 'cout-credit-immobilier', court: 'Taux immo.', libelle: 'Coût du crédit immobilier', detail: 'Nouveaux prêts aux ménages, taux composite', cle: 'MIR/M.U2.B.A2C.AM.R.A.2250.EUR.N', frequence: 'mensuelle', unite: '%', decimales: 2 },
 ];
 
 export const serieParId = (id: string): Serie | undefined => SERIES.find((s) => s.id === id);
@@ -94,7 +96,10 @@ export interface Lecture {
   serie: Serie;
   derniere: Observation;
   precedente?: Observation | undefined;
-  /** Même mois un an plus tôt (séries mensuelles). */
+  /**
+   * Un an plus tôt : le même mois (série mensuelle), ou le niveau en vigueur un an avant la
+   * dernière décision (série de changements), s'il est connu.
+   */
   ilYaUnAn?: Observation | undefined;
 }
 
@@ -102,12 +107,13 @@ export function lireSerie(s: Serie, obs: Observation[]): Lecture | null {
   const triees = [...obs].sort((a, b) => a.periode.localeCompare(b.periode));
   const derniere = triees.at(-1);
   if (!derniere) return null;
-  const anPasse = `${Number(derniere.periode.slice(0, 4)) - 1}${derniere.periode.slice(4, 7)}`;
+  const anPasse = `${Number(derniere.periode.slice(0, 4)) - 1}${derniere.periode.slice(4)}`;
   return {
     serie: s,
     derniere,
     precedente: triees.at(-2),
-    ilYaUnAn: s.frequence === 'mensuelle' ? triees.find((o) => o.periode === anPasse) : undefined,
+    // Série de changements : la dernière décision prise au plus tard un an avant (le niveau alors en vigueur).
+    ilYaUnAn: s.frequence === 'mensuelle' ? triees.find((o) => o.periode === anPasse) : triees.findLast((o) => o.periode <= anPasse),
   };
 }
 

@@ -29,7 +29,9 @@
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
-5. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
+5. **Barre d'état du terminal (23/11, soir) : faite en local, pas déployée.** À déployer quand
+   MOH le demande (`npm run deployer`) ; il juge alors si trois chiffres à 1440 px lui suffisent.
+6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
 ## État (22/11/2026)
@@ -59,6 +61,24 @@
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (soir) — Barre d'état du terminal : chiffres de la BCE et prochaine échéance
+
+MOH a demandé de « continuer à améliorer le terminal ». La barre d'état du grand écran
+(`web/src/components/Terminal.tsx`) montre maintenant, après la santé de l'outil, **les
+chiffres de la BCE en ligne**. Ils sont rangés par importance, avec l'écart sur la valeur
+précédente, sans couleur (une hausse n'est ni bonne ni mauvaise). Ceux qui ne tiennent pas
+entiers sont masqués : 3 à 1440 px, 2 à 1024 px. Le survol donne le détail, un clic ouvre le
+Calendrier ; les séries sont rechargées toutes les 30 min. À partir de 1280 px, la barre montre
+aussi **la prochaine échéance du calendrier** (60 jours au plus, « ? » si la date n'est pas
+vérifiée). Nouveau champ `court` dans `SERIES`.
+**Corrigé** : le « il y a un an » du taux de dépôt était toujours vide, parce qu'aucune date de
+changement ne tombe pile un an avant. C'est maintenant le niveau en vigueur un an avant la
+dernière décision (2,00 %, +0,50 pt). Le correctif vaut pour la carte du Calendrier, le prompt du
+briefing et l'outil MCP. Test réécrit, 195 verts, typecheck propre.
+Vérifié en local après connexion de MOH dans le panneau : 1440 px en clair, 1024 px en sombre,
+aucun chiffre coupé, pas de débordement, console vide, carte du dépôt « +0,50 pt sur un an ».
+**Pas déployé.**
 
 ### 23/11/2026 (après-midi) — Séries déployées ; le cron de GitHub ne tient pas
 
@@ -94,26 +114,6 @@ Derniers chiffres lus : dépôt 2,50 % depuis le 16/09/2026, IPCH 4,0 % en octob
 mobile 375 px, clair et sombre ; 10 cartes, liens vers le portail (200), calendrier intact en
 dessous, aucune erreur console. À juger par MOH : sur mobile, les 10 cartes occupent environ
 trois écrans avant les échéances.
-
-### 22/11/2026 (nuit) — Les deux points du briefing tranchés
-
-1. **Nvidia** : le fait est exact, ce n'était pas un glissement. D1 contient une vingtaine
-   d'articles de sources distinctes : Jensen Huang a démissionné le 12/11 (RFI), le conseil exclut
-   son retour (France 24, 17/11), la SEC ouvre une enquête sur les comptes (BFM, La Tribune, Le
-   Figaro, 22/11). Point clos.
-2. **Nom des sources Google News** : MOH a choisi de faire comme la géopo, c'est-à-dire de garder
-   le nom de la recherche et de ne pas conserver l'éditeur. Aucun changement de code. À savoir :
-   les flux Google News de la géopo sont tous en `site:` (un seul éditeur par source), alors
-   qu'ici les 12 recherches `gn-*` mêlent plusieurs journaux. Deux citations de la même recherche
-   ne prouvent donc pas que deux sources sont distinctes.
-3. **Grands dossiers** (MOH a demandé à Claude de juger) : comptage sur les 1 562 articles des
-   7 derniers jours, avec `frontsDe`. « IA » attrapait 65 articles (tout ce qui cite Nvidia ou
-   l'IA) : il garde maintenant l'investissement et les valorisations (10). « Indépendance de la
-   Fed » attrapait toute l'actualité de la Fed : il ne garde que les mots de l'indépendance (1).
-   « Chine » n'attrapait rien : yuan, exportations, excédent et croissance ajoutés (1). Les six
-   autres sont gardés tels quels. 180 tests verts. **Pas déployé.** `f-taux` (2) et
-   `f-dette-france` (1) paraissent faibles : à surveiller.
-4. **Jeton MCP** : voir « Prochaine étape », point 3.
 
 ## Décisions (et pourquoi)
 

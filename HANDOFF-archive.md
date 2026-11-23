@@ -2,6 +2,26 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 22/11/2026 (nuit) — Les deux points du briefing tranchés
+
+1. **Nvidia** : le fait est exact, ce n'était pas un glissement. D1 contient une vingtaine
+   d'articles de sources distinctes : Jensen Huang a démissionné le 12/11 (RFI), le conseil exclut
+   son retour (France 24, 17/11), la SEC ouvre une enquête sur les comptes (BFM, La Tribune, Le
+   Figaro, 22/11). Point clos.
+2. **Nom des sources Google News** : MOH a choisi de faire comme la géopo, c'est-à-dire de garder
+   le nom de la recherche et de ne pas conserver l'éditeur. Aucun changement de code. À savoir :
+   les flux Google News de la géopo sont tous en `site:` (un seul éditeur par source), alors
+   qu'ici les 12 recherches `gn-*` mêlent plusieurs journaux. Deux citations de la même recherche
+   ne prouvent donc pas que deux sources sont distinctes.
+3. **Grands dossiers** (MOH a demandé à Claude de juger) : comptage sur les 1 562 articles des
+   7 derniers jours, avec `frontsDe`. « IA » attrapait 65 articles (tout ce qui cite Nvidia ou
+   l'IA) : il garde maintenant l'investissement et les valorisations (10). « Indépendance de la
+   Fed » attrapait toute l'actualité de la Fed : il ne garde que les mots de l'indépendance (1).
+   « Chine » n'attrapait rien : yuan, exportations, excédent et croissance ajoutés (1). Les six
+   autres sont gardés tels quels. 180 tests verts. **Pas déployé.** `f-taux` (2) et
+   `f-dette-france` (1) paraissent faibles : à surveiller.
+4. **Jeton MCP** : voir « Prochaine étape », point 3.
+
 ### 22/11/2026 (fin d'après-midi) — Clé Gemini posée par MOH, premier briefing réel
 
 MOH a posé `GEMINI_API_KEY` (secret GitHub et secret du Worker ; présence vérifiée par le nom

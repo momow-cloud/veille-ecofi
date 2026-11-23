@@ -791,7 +791,15 @@ describe('séries de la BCE', () => {
     expect(l.precedente?.valeur).toBe(3.8);
     expect(l.ilYaUnAn?.valeur).toBe(2.1);
     expect(lireSerie(ipch, [])).toBeNull();
-    expect(lireSerie(depot, [{ periode: '2025-10-01', valeur: 2 }, { periode: '2026-10-01', valeur: 2.5 }])!.ilYaUnAn).toBeUndefined();
+    // Taux directeur : le niveau en vigueur un an avant la dernière décision.
+    const taux = [
+      { periode: '2025-03-12', valeur: 2.5 },
+      { periode: '2025-06-11', valeur: 2 },
+      { periode: '2026-06-17', valeur: 2.25 },
+      { periode: '2026-09-16', valeur: 2.5 },
+    ];
+    expect(lireSerie(depot, taux)!.ilYaUnAn).toEqual({ periode: '2025-06-11', valeur: 2 });
+    expect(lireSerie(depot, taux.slice(2))!.ilYaUnAn).toBeUndefined();
   });
 
   it('met en forme en français et donne un bloc au briefing', () => {
