@@ -63,7 +63,7 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **215 tests verts** (shared 82, collector 41, worker 55, web 37), typecheck propre (24/11).
+- **219 tests verts** (shared 82, collector 45, worker 55, web 37), typecheck propre (24/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
@@ -85,8 +85,17 @@ typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c09
   du Worker (`workflow_dispatch`), toutes réussies. **Le briefing de 5 h 35 UTC reste à contrôler.**
 - Vu dans le briefing en ligne du 23/11 (rédigé par le secours Workers AI, pas Gemini) : points
   répétés d'une section à l'autre, une source mal attribuée (inflation de l'énergie citée sous
-  « Recherche – Fusions-acquisitions »), désaccords sans lien. Piste : regarder pourquoi Gemini
-  a cédé la main et durcir la consigne du secours.
+  « Recherche – Fusions-acquisitions »), désaccords sans lien.
+- **Pourquoi le secours (vu dans les journaux d'Actions)** : de 13 h 58 à 16 h 24 UTC le 23/11,
+  Gemini répondait **HTTP 503 « high demand »** sur les trois modèles, second tour compris ; le
+  repli a joué comme prévu. Mais `--si-absent` voyait ensuite « briefing du jour déjà fait » et ne
+  le remplaçait jamais. **Corrigé (MOH : « fais-le »)** : le contexte du Worker donne aussi
+  `modeleDernierBriefing` (et `…Public`) ; `decisionBriefing` (`collector/src/creneau.ts`) rend
+  `ameliorer` si le briefing du jour vient de `workers-ai/…` ; `briefing.ts` retente alors Gemini
+  **seul**, une passe sans pause ni secours, et remplace la version du secours s'il répond (sinon
+  il la garde et le dit dans le journal ; la version des visiteurs n'est pas retentée). Un Worker
+  non redéployé ne donne pas le modèle : comportement d'avant. Tests de la décision et du
+  contexte ; 219 tests verts, typecheck propre. Pas d'essai réel (pas de clé Gemini en local).
 - `worker/.dev.vars` : la phrase d'essai locale fait moins de 12 caractères, la connexion admin
   en local échoue (401). Pour regarder l'écran, un jeton de session a été fabriqué par script.
 

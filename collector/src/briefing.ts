@@ -5,11 +5,26 @@
  *   npm run briefing                 (VEILLE_API_URL, VEILLE_INGEST_TOKEN, GEMINI_API_KEY)
  *   npm run briefing -- --a-sec      → affiche le briefing sans l'enregistrer
  *   npm run briefing -- --si-absent  → ne fait rien si le briefing du jour existe ou avant 6 h
- *                                      (rattrapage lancé après chaque collecte, voir creneau.ts)
+ *                                      (rattrapage lancé après chaque collecte, voir creneau.ts) ;
+ *                                      si celui du jour vient du secours, retente Gemini seul
  */
-import { appelerGeminiExigeant, blocEcheances, decalerJour, echeancesEntre, SECOND_TOUR_COLLECTEUR_MS, dateParis, lireModeles, promptBriefing, resoudreReferences, retirerSection } from '@ecofi/shared';
+import {
+  appelerGemini,
+  appelerGeminiExigeant,
+  blocEcheances,
+  dateParis,
+  decalerJour,
+  echeancesEntre,
+  ErreurGemini,
+  lireModeles,
+  promptBriefing,
+  type ReponseGemini,
+  resoudreReferences,
+  retirerSection,
+  SECOND_TOUR_COLLECTEUR_MS,
+} from '@ecofi/shared';
 import { configDepuisEnv, envoyerBriefing, lireContexte, secoursParWorker, type ContexteBriefing } from './api.ts';
-import { raisonDeSauter } from './creneau.ts';
+import { decisionBriefing, estModeleSecours, type DecisionBriefing } from './creneau.ts';
 
 /** Au-delà, on garde les plus récents : le palier gratuit n'aime pas les très longs prompts. */
 const MAX_ARTICLES = 350;
@@ -24,18 +39,21 @@ const aSec = process.argv.includes('--a-sec');
 
 const contexte = await lireContexte(config, 24);
 // Deux versions : la commune (membres, avec les dossiers de MOH) et celle des visiteurs (sans).
-let faireCommun = true;
-let fairePublic = true;
+// « ameliorer » : la version du jour vient du secours ; on retente Gemini seul, sinon on la garde.
+type Mode = 'generer' | 'ameliorer' | null;
+let modeCommun: Mode = 'generer';
+let modePublic: Mode = 'generer';
 if (process.argv.includes('--si-absent')) {
-  const raison = raisonDeSauter(contexte.dernierBriefing);
-  const raisonPublic = raisonDeSauter(contexte.dernierBriefingPublic);
-  faireCommun = !raison;
-  fairePublic = !raisonPublic;
-  if (raison && raisonPublic) {
-    console.log(`Pas de briefing : ${raison} ; version visiteurs : ${raisonPublic}.`);
+  const commun = decisionBriefing(contexte.dernierBriefing, contexte.modeleDernierBriefing);
+  const visiteurs = decisionBriefing(contexte.dernierBriefingPublic, contexte.modeleDernierBriefingPublic);
+  modeCommun = commun.action === 'sauter' ? null : commun.action;
+  modePublic = visiteurs.action === 'sauter' ? null : visiteurs.action;
+  const dire = (d: DecisionBriefing) => (d.action === 'generer' ? 'absent : rattrapage' : d.raison);
+  if (!modeCommun && !modePublic) {
+    console.log(`Pas de briefing : ${dire(commun)} ; version visiteurs : ${dire(visiteurs)}.`);
     process.exit(0);
   }
-  console.log(`Briefing du jour absent : rattrapage (${[faireCommun && 'commun', fairePublic && 'visiteurs'].filter(Boolean).join(', ')}).`);
+  console.log(`Briefing du jour : ${dire(commun)} ; version visiteurs : ${dire(visiteurs)}.`);
 }
 const articles = contexte.articles.slice(0, MAX_ARTICLES);
 if (articles.length === 0) {
@@ -55,7 +73,15 @@ if (ecartes > 0) {
   console.log(`Fenêtre de 24 h : ${total} articles, ${ecartes} écartés (gardés : publiés après ${coupure}).`);
 }
 
-async function generer(dossiers: ContexteBriefing['dossiers'], briefingPrecedent: string | null): Promise<{ contenu: string; modele: string }> {
+/** Vrai dès qu'un nouvel essai sur Gemini a échoué : inutile de retenter pour la version des visiteurs. */
+let geminiMuet = false;
+
+async function generer(
+  dossiers: ContexteBriefing['dossiers'],
+  briefingPrecedent: string | null,
+  mode: 'generer' | 'ameliorer',
+): Promise<{ contenu: string; modele: string } | null> {
+  if (mode === 'ameliorer' && geminiMuet) return null;
   const prompt = promptBriefing({
     date,
     articles,
@@ -65,15 +91,22 @@ async function generer(dossiers: ContexteBriefing['dossiers'], briefingPrecedent
     indicateurs: contexte.indicateurs || undefined,
   });
   console.log(`Prompt : ${(prompt.systeme.length + prompt.message.length).toLocaleString('fr-FR')} caractères.`);
-  const { texte, modele, jetons, echecs } = await appelerGeminiExigeant({
-    secondTourApresMs: SECOND_TOUR_COLLECTEUR_MS,
-    cle: cle as string,
-    modeles: lireModeles(process.env.GEMINI_MODELS),
-    secours: secoursParWorker(config!),
-    systeme: prompt.systeme,
-    message: prompt.message,
-    temperature: 0.3,
-  });
+  const base = { cle: cle as string, modeles: lireModeles(process.env.GEMINI_MODELS), systeme: prompt.systeme, message: prompt.message, temperature: 0.3 };
+  let reponse: ReponseGemini;
+  if (mode === 'ameliorer') {
+    // Une seule passe, sans secours ni pause : la collecte suivante retentera dans deux heures.
+    try {
+      reponse = await appelerGemini(base);
+    } catch (e) {
+      if (!(e instanceof ErreurGemini)) throw e;
+      geminiMuet = true;
+      console.log(`Gemini toujours indisponible, version du secours gardée : ${e.tentatives.join(' | ')}`.slice(0, 600));
+      return null;
+    }
+  } else {
+    reponse = await appelerGeminiExigeant({ ...base, secondTourApresMs: SECOND_TOUR_COLLECTEUR_MS, secours: secoursParWorker(config!) });
+  }
+  const { texte, modele, jetons, echecs } = reponse;
   for (const e of echecs ?? []) console.warn(`Modèle écarté : ${e}`);
   if (jetons) console.log(`Tokens Gemini : ${jetons.entree} en entrée, ${jetons.sortie} en sortie.`);
   const brut = resoudreReferences(texte, prompt.refs);
@@ -100,12 +133,14 @@ async function publier(contenu: string, modele: string, publique: boolean) {
 }
 
 let commun: { contenu: string; modele: string } | null = null;
-if (faireCommun) {
-  commun = await generer(contexte.dossiers, contexte.briefingPrecedent);
-  await publier(commun.contenu, commun.modele, false);
+if (modeCommun) {
+  commun = await generer(contexte.dossiers, contexte.briefingPrecedent, modeCommun);
+  if (commun) await publier(commun.contenu, commun.modele, false);
 }
-if (fairePublic) {
-  // Sans dossier chez MOH, la version commune est déjà neutre : pas d'appel de plus.
-  const neutre = commun && contexte.dossiers.length === 0 ? commun : await generer([], contexte.briefingPrecedentPublic ?? null);
-  await publier(neutre.contenu, neutre.modele, true);
+if (modePublic) {
+  // Sans dossier chez MOH, la version commune est déjà neutre : pas d'appel de plus. Sauf si elle
+  // vient du secours alors qu'on cherche justement à remplacer la version du secours.
+  const reprendre = commun && contexte.dossiers.length === 0 && (modePublic === 'generer' || !estModeleSecours(commun.modele));
+  const neutre = reprendre ? commun : await generer([], contexte.briefingPrecedentPublic ?? null, modePublic);
+  if (neutre) await publier(neutre.contenu, neutre.modele, true);
 }

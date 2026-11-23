@@ -94,6 +94,9 @@ export interface ContexteBriefing {
   /** Version des visiteurs (sans dossiers) ; absentes d'un Worker antérieur au 17/11/2026. */
   briefingPrecedentPublic?: string | null;
   dernierBriefingPublic?: string | null;
+  /** Modèle des briefings les plus récents ; absents d'un Worker antérieur au 24/11/2026. */
+  modeleDernierBriefing?: string | null;
+  modeleDernierBriefingPublic?: string | null;
 }
 
 export function lireContexte(config: ConfigApi, heures: number): Promise<ContexteBriefing> {

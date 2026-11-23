@@ -111,9 +111,9 @@ export async function contexteBriefing(db: D1Database, heures: number) {
     // Le briefing commun part des dossiers de MOH ; les visiteurs ont leur version, sans dossiers.
     db.prepare("SELECT id, titre, etat, mots_cles, these, indicateurs FROM dossiers WHERE actif = 1 AND compte_id = 'admin' ORDER BY titre"),
     db.prepare('SELECT contenu FROM briefings WHERE date < ? ORDER BY date DESC LIMIT 1').bind(dateParis()),
-    db.prepare('SELECT date FROM briefings ORDER BY date DESC LIMIT 1'),
+    db.prepare('SELECT date, modele FROM briefings ORDER BY date DESC LIMIT 1'),
     db.prepare('SELECT contenu FROM briefings_publics WHERE date < ? ORDER BY date DESC LIMIT 1').bind(dateParis()),
-    db.prepare('SELECT date FROM briefings_publics ORDER BY date DESC LIMIT 1'),
+    db.prepare('SELECT date, modele FROM briefings_publics ORDER BY date DESC LIMIT 1'),
   ]);
   return {
     articles: (articles?.results ?? []) as {
@@ -144,9 +144,12 @@ export async function contexteBriefing(db: D1Database, heures: number) {
     briefingPrecedent: ((precedent?.results ?? [])[0] as { contenu?: string } | undefined)?.contenu ?? null,
     /** Pour que le collecteur ne refasse pas le briefing du jour (rattrapage d'un cron sauté). */
     dernierBriefing: ((dernier?.results ?? [])[0] as { date?: string } | undefined)?.date ?? null,
+    /** Modèle qui l'a écrit : un briefing du secours (Workers AI) est refait quand Gemini répond. */
+    modeleDernierBriefing: ((dernier?.results ?? [])[0] as { modele?: string } | undefined)?.modele ?? null,
     /** Même chose pour la version des visiteurs. */
     briefingPrecedentPublic: ((precedentPublic?.results ?? [])[0] as { contenu?: string } | undefined)?.contenu ?? null,
     dernierBriefingPublic: ((dernierPublic?.results ?? [])[0] as { date?: string } | undefined)?.date ?? null,
+    modeleDernierBriefingPublic: ((dernierPublic?.results ?? [])[0] as { modele?: string } | undefined)?.modele ?? null,
   };
 }
 

@@ -552,6 +552,8 @@ describe('briefing', () => {
     expect(contexte.dossiers.map((d: any) => d.titre)).toContain('Sahel');
     expect(contexte.briefingPrecedent).toBe('Hier');
     expect(contexte.dernierBriefing).toBe('2020-01-01');
+    expect(contexte.modeleDernierBriefing).toBe('m');
+    expect(contexte.modeleDernierBriefingPublic).toBeNull();
 
     const r = await requete('/api/ingest/briefing', json('POST', { date: '2026-11-14', modele: 'gemini-x', contenu: '## L’essentiel', nbArticles: 3 }, auth));
     expect(r.status).toBe(200);
