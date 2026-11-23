@@ -20,7 +20,8 @@
    **Horloge du Worker : en service.** `GITHUB_DISPATCH_TOKEN` posé par MOH le 23/11,
    variable de dépôt `HORLOGE=worker` posée le 23/11 à 22:18 UTC. **À contrôler le 24/11** : que
    le workflow Briefing parte vers 5 h 35 UTC, lancé par le Worker (`workflow_dispatch`), ce
-   serait sa toute première exécution.
+   serait sa toute première exécution ; regarder aussi quel modèle l'a écrit (un briefing de
+   `workers-ai/…` doit être refait par Gemini à la collecte suivante, voir Journal du 24/11).
 4. **À juger par MOH (proposé par Claude le 22/11)** :
    - **grands dossiers : mots-clés resserrés le 22/11 (nuit), déployés le 23/11** avec les séries.
      Reste à MOH : un dixième dossier « Dette américaine et Treasuries » ? ;
@@ -42,7 +43,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `9f5c0968` (24/11, briefing en mode terminal), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `db9c96e8` (24/11, reprise des briefings du secours), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -96,6 +97,9 @@ typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c09
   il la garde et le dit dans le journal ; la version des visiteurs n'est pas retentée). Un Worker
   non redéployé ne donne pas le modèle : comportement d'avant. Tests de la décision et du
   contexte ; 219 tests verts, typecheck propre. Pas d'essai réel (pas de clé Gemini en local).
+  **Poussé et déployé à la demande de MOH** : Worker `db9c96e8` ; accueil et `/briefing` 200,
+  `/api/ingest/contexte` sans jeton 401. La reprise ne se verra que le jour où le secours écrit
+  un briefing : chercher « écrit par le secours » dans le journal des collectes suivantes.
 - `worker/.dev.vars` : la phrase d'essai locale fait moins de 12 caractères, la connexion admin
   en local échoue (401). Pour regarder l'écran, un jeton de session a été fabriqué par script.
 
