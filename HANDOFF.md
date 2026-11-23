@@ -30,8 +30,8 @@
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
-   colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : fait
-   en local, pas encore déployé** (`npm run deployer` quand MOH le demande). Écrans encore au
+   colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
+   ligne** (Worker `9bc6e804`). Écrans encore au
    style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
@@ -39,7 +39,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `ff4afa34` (23/11, nuit), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `9bc6e804` (23/11, nuit), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -64,7 +64,7 @@
 
 ## Journal
 
-### 23/11/2026 (nuit, suite) — Calendrier en mode terminal (local, pas déployé)
+### 23/11/2026 (nuit, suite) — Calendrier en mode terminal (déployé)
 
 MOH : « continue à améliorer ». L'agenda du fil et la barre d'état mènent au Calendrier, qui
 repassait au style éditorial bleu sur grand écran. Il passe en mode terminal à partir de 1024 px
@@ -76,7 +76,9 @@ TYPE · ZONE`, compte à rebours en ambre dans les 7 jours, ligne du jour surlig
 type en touches de fonction (avec leur nombre à partir de 1280 px), quinze derniers jours en bas,
 atténués. Sous 1280 px, type et zone passent sous l'événement. Mobile inchangé.
 Contrôlé en local : 1440 px en sombre, 1024 px en clair, 375 px ; pas de débordement, console
-vide. 195 tests verts, typecheck propre. **Pas poussé ni déployé** (à faire sur demande de MOH).
+vide. 195 tests verts, typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `9bc6e804` ; accueil 200, `/api/series` sans
+session 401, le bundle en ligne contient le calendrier terminal. Pas regardé en ligne connecté.
 
 ### 23/11/2026 (nuit) — Terminal façon Bloomberg (déployé)
 
