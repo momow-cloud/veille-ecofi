@@ -29,8 +29,10 @@
      (14/01/2027) reste « à vérifier » : la confirmer quand JPMorgan annonce sa date (fin
      décembre). À compléter plus tard : INSEE et Eurostat au-delà de début 2027 (leurs agendas ne
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
-   - **séries en flux** (portail de données de la BCE sans clé, FRED avec clé gratuite sans
-     carte) : non ajoutées, en attente de son accord ; elles ne sont pas du RSS.
+   - **séries de la BCE : faites le 23/11, non déployées** (voir Journal). Reste : contrôler
+     l'écran Calendrier avec MOH (connexion locale), puis déployer **sur sa demande**
+     (`npm run deployer` applique la migration `0002_series` à la D1 distante) ; les chiffres
+     arrivent à la collecte suivante. FRED (clé gratuite) : pas fait, à décider.
 5. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
@@ -39,7 +41,7 @@
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
   sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `9321cb98` (22/11), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
-  migration `0001_init` appliquée (29 tables). Secrets du Worker : `APP_PASSPHRASE`,
+  migration `0001_init` appliquée (29 tables) ; `0002_series` en local seulement. Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
   `GEMINI_API_KEY` posée par MOH ; pas encore `GITHUB_DISPATCH_TOKEN`. Vérifié par appels
   réels le 22/11 : accueil 200,
@@ -57,10 +59,28 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **180 tests verts** (shared 72, collector 34, worker 50, web 24), typecheck propre.
+- **194 tests verts** (shared 78, collector 38, worker 54, web 24), typecheck propre (23/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 — Séries de la BCE (fait localement, pas déployé)
+
+Le travail sur les séries, laissé non commité par la session précédente, est terminé :
+`shared/src/series.ts` (10 séries : taux de dépôt, IPCH total, sous-jacent, services, énergie,
+M3, crédit aux entreprises et aux ménages, coût du crédit), relevé par le collecteur à chaque
+collecte (`collector/src/series.ts`), table D1 `series_observations` (migration `0002_series`,
+25 observations gardées par série), route `/api/series` (visiteurs compris), outil MCP
+`lire_indicateurs`, bloc « Derniers chiffres de la BCE » dans le prompt du briefing (repère, pas
+de section), cartes en tête de l'écran Calendrier. FRED non ajouté (clé).
+Ajouté aujourd'hui : **un second essai par série** après 5 s, car le portail a des pannes
+passagères (503, et même une page d'erreur HTML servie en 200, vu ce matin sur l'énergie) ;
+14 tests (194 au total, typecheck propre) ; README et CLAUDE.md.
+Vérifié par appel réel : collecte complète vers `localhost:8787` (1 787 articles, 0 échec ;
+9 séries, l'énergie en panne passagère), puis relevé seul : 10 séries sur 10, 242 observations.
+Derniers chiffres lus : dépôt 2,50 % depuis le 16/09/2026, IPCH 4,0 % en octobre, sous-jacente
+2,6 %, énergie 21 %. **Écran non contrôlé dans le navigateur** : la connexion locale demande la
+phrase d'essai de `worker/.dev.vars`, que Claude n'a pas le droit de lire ; à faire avec MOH.
 
 ### 22/11/2026 (nuit) — Les deux points du briefing tranchés
 
@@ -103,20 +123,6 @@ signaux faibles, désaccords, angles), aucun conseil ni objectif de cours. Deux 
 2. **Fait à vérifier** : « après le départ de Jensen Huang » (Nvidia), cité à trois sources
    françaises ; possible glissement, à contrôler par MOH.
 
-### 22/11/2026 (soir) — Calendrier vérifié sur les sources officielles
-
-À la demande de MOH, Claude a lu dans le navigateur les calendriers officiels (lecture ponctuelle
-pour un fichier statique, pas une collecte de l'outil) : Fed, BCE, Banque d'Angleterre, Banque du
-Japon, BNS, agenda de l'INSEE, calendrier d'Eurostat, BLS (emploi et CPI). Toutes les dates de
-`shared/src/calendrier.ts` sont désormais `verifie: true`, sauf la saison des résultats. Une erreur
-corrigée : l'estimation rapide de l'inflation de la zone euro sort le **1er** décembre, pas le 2.
-Ajouts : toutes les décisions 2027 des cinq banques centrales, emploi et CPI américains de 2027,
-chômage, PIB et inflation définitive d'Eurostat en décembre, inflation définitive, climat des
-affaires et dette de Maastricht de l’INSEE. 77 entrées. Test : une seule échéance non vérifiée, pas
-de doublon, mois de référence juste en janvier. Écran contrôlé en mobile clair et grand écran
-sombre. À savoir : la PWA garde l'ancien bundle en cache après un `build` ; en local, désinscrire le
-service worker (ou recharger deux fois) avant de juger un changement.
-
 ## Décisions (et pourquoi)
 
 - **Même architecture que la géopo** (Actions pour la collecte, Worker + D1, auth maison, MCP
@@ -141,6 +147,7 @@ service worker (ou recharger deux fois) avant de juger un changement.
 - **Accent bleu encre et icône courbe-barres** : distinguer les deux PWA sur le téléphone.
 - **Recherches Google News thématiques (`gn-*`) citées sous le nom de la recherche**, comme la
   géopo : l'éditeur n'est pas gardé (choix de MOH, 22/11).
+- **Séries de la BCE, seule exception au RSS** (portail public sans clé, API statistique, pas de cours) : données mensuelles officielles, repère pour le briefing ; dans la collecte des articles, pour ne pas ajouter de workflow. Une panne du portail ne bloque pas la collecte.
 - **Horloges décalées de 30 min** : ne pas lancer les deux collectes à la même minute.
 
 ## Faits vérifiés (22/11/2026)

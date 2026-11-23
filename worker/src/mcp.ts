@@ -10,7 +10,8 @@
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, REGIONS, THEMES } from '@ecofi/shared';
+import { lireSeries } from './db/series.ts';
+import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, lienSerie, lireSerie, REGIONS, serieParId, THEMES } from '@ecofi/shared';
 import { FRONTS } from '@ecofi/shared/catalogue';
 import { bearerValide } from './auth.ts';
 import { listerArticles, type ArticleVue } from './db/articles.ts';
@@ -166,6 +167,36 @@ export const OUTILS = {
     async executer(_env, a) {
       const debut = dateParis();
       return { echeances: echeancesEntre(debut, decalerJour(debut, a.jours ?? 30)) };
+    },
+  }),
+
+  lire_indicateurs: definir({
+    description:
+      'Derniers chiffres officiels de la zone euro relevés sur le portail de données de la BCE : taux de la facilité de dépôt, inflation (totale, sous-jacente, services, énergie), M3, crédit et coût du crédit. ' +
+      'Pour chaque série : la dernière valeur, la précédente, celle d’un an plus tôt et l’historique récent (jusqu’à 25 observations). Données mensuelles, pas de cours.',
+    entree: z.object({}),
+    lectureSeule: true,
+    async executer(env) {
+      const { series, releveLe } = await lireSeries(env.DB);
+      return {
+        releveLe,
+        source: 'BCE, portail de données (data.ecb.europa.eu)',
+        series: series.map(({ id, observations }) => {
+          const s = serieParId(id)!;
+          const l = lireSerie(s, observations);
+          return {
+            id,
+            libelle: s.libelle,
+            detail: s.detail,
+            unite: s.unite,
+            lien: lienSerie(s),
+            derniere: l?.derniere ?? null,
+            precedente: l?.precedente ?? null,
+            ilYaUnAn: l?.ilYaUnAn ?? null,
+            historique: observations,
+          };
+        }),
+      };
     },
   }),
 

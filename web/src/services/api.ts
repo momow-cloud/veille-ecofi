@@ -1,6 +1,7 @@
 /**
  * Tous les appels réseau de l'app passent par ici. Un écran n'appelle jamais fetch.
  */
+import type { Observation } from '@ecofi/shared/series';
 import type { ActionAtelier, AvisEntrant, DossierSaisi, JalonEntrant, NoteEntrante, PieceEntrante } from '@ecofi/shared';
 import type {
   Article,
@@ -169,6 +170,8 @@ export const api = {
 
   sources: () => appel<{ sources: Source[] }>('/sources'),
   etat: () => appel<EtatGeneral>('/etat'),
+  /** Séries de la BCE : observations récentes de chaque série, dans l'ordre de SERIES. */
+  series: () => appel<{ series: { id: string; observations: Observation[] }[]; releveLe: string | null }>('/series'),
 
   datesBriefings: () => appel<{ dates: string[] }>('/briefings'),
   briefing: (date?: string) => appel<{ briefing: Briefing | null }>(date ? `/briefings/${date}` : '/briefings/dernier'),

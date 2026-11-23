@@ -76,6 +76,8 @@ export function promptBriefing(options: {
   briefingPrecedent?: string | null;
   /** Échéances des jours qui viennent, déjà mises en forme (blocEcheances). */
   echeances?: string | undefined;
+  /** Derniers chiffres des séries de la BCE, déjà mis en forme (blocSeries). */
+  indicateurs?: string | undefined;
 }): PromptBriefing {
   const { texte, refs } = blocArticles(options.articles);
   const avecDossiers = options.dossiers.length > 0;
@@ -118,9 +120,18 @@ Hors champ, à ignorer même en signal faible : faits divers, sport, culture, sa
 
 Les échéances des sept prochains jours (calendrier tenu à la main) sont fournies : quand un article s'y rapporte, rattache-le à l'échéance dans sa puce (ce que la presse anticipe, avec sa source). N'en fais pas une section, ne commente pas une échéance dont aucun article ne parle, et garde la mention « date à vérifier » quand elle y est.`
       : ''
+  }${
+    options.indicateurs
+      ? `
+
+Les derniers chiffres officiels de la BCE sont fournis comme repère : sers-t'en pour situer un article (un chiffre publié, une décision, une anticipation), jamais comme une nouvelle en soi ni comme une section. Un chiffre de la BCE ne se cite pas comme une référence d'article.`
+      : ''
   }`;
 
-  const message = `${options.echeances ? `## Échéances des sept prochains jours
+  const message = `${options.indicateurs ? `## Derniers chiffres de la BCE (zone euro)
+${options.indicateurs}
+
+` : ''}${options.echeances ? `## Échéances des sept prochains jours
 ${options.echeances}
 
 ` : ''}${avecDossiers ? `## Dossiers suivis et état des connaissances du lecteur\n${blocDossiers(options.dossiers)}\n\n` : ''}## Briefing de la veille (pour éviter les redites : ne le recopie pas, n'en reprends un point que s'il a changé, et ne cite pas ses sources)

@@ -242,7 +242,7 @@ La session dure 90 jours par appareil.
 
 L'adresse du serveur MCP est `https://veille-ecofi.<sous-domaine>.workers.dev/mcp`, avec l'en-tête `Authorization: Bearer <MCP_TOKEN>`.
 
-**Outils exposés** : `rechercher_articles`, `lire_briefing`, `lire_grand_dossier` (fond, « L'essentiel », grands moments), `lire_semaine`, `lire_calendrier` (échéances à venir), `lister_dossiers`, `lire_dossier`, `creer_dossier`, `modifier_dossier`, `supprimer_dossier`, `lister_notes`, `ajouter_note`, `etat_des_sources`.
+**Outils exposés** : `rechercher_articles`, `lire_briefing`, `lire_grand_dossier` (fond, « L'essentiel », grands moments), `lire_semaine`, `lire_calendrier` (échéances à venir), `lire_indicateurs` (derniers chiffres de la BCE), `lister_dossiers`, `lire_dossier`, `creer_dossier`, `modifier_dossier`, `supprimer_dossier`, `lister_notes`, `ajouter_note`, `etat_des_sources`.
 
 **Claude Code** :
 
@@ -302,13 +302,15 @@ Sur un écran de 1024 px ou plus, le fil devient un **terminal** en trois colonn
 
 ### Le briefing
 
-Chaque matin : **L'essentiel**, **Macro** (banques centrales, inflation, croissance, finances publiques, commerce, énergie), **Marchés et finance** (taux, crédit, change, banques, opérations, résultats, régulation), **Dossiers suivis** (si tu en as), **Signaux faibles**, **Désaccords entre sources** (seulement si deux sources distinctes divergent sur un même fait), **Angles possibles**. Il reçoit aussi les **échéances des sept prochains jours** du calendrier, et y rattache les articles qui en parlent.
+Chaque matin : **L'essentiel**, **Macro** (banques centrales, inflation, croissance, finances publiques, commerce, énergie), **Marchés et finance** (taux, crédit, change, banques, opérations, résultats, régulation), **Dossiers suivis** (si tu en as), **Signaux faibles**, **Désaccords entre sources** (seulement si deux sources distinctes divergent sur un même fait), **Angles possibles**. Il reçoit aussi les **échéances des sept prochains jours** du calendrier, et y rattache les articles qui en parlent, ainsi que les **derniers chiffres de la BCE** comme repère (jamais comme une nouvelle).
 
 **Commence par les dossiers.** Un dossier, c'est un sujet suivi, des mots-clés, un **état des lieux** (ce que tu sais déjà), ta **thèse** et **ce qui te ferait changer d'avis** (indicateurs). Sans état des lieux, le briefing retombe dans le résumé générique. La **grille** rappelle les dimensions à couvrir : acteurs, mécanismes de transmission, ordres de grandeur, ce que les prix intègrent, institutions et règles, économie politique, contagion, calendrier.
 
 ### Le calendrier
 
 L'écran **Calendrier** liste les échéances à venir par mois (réunions de banques centrales, publications statistiques, saisons de résultats, étapes budgétaires), puis celles des quinze derniers jours. Aucune source ne publie ce calendrier en RSS : il est **tenu à la main** dans `shared/src/calendrier.ts`, une fois par an pour les banques centrales, à partir des calendriers officiels (liens en bas de l'écran). Une date non contrôlée porte la mention **à vérifier**, dans l'écran comme dans le briefing.
+
+En tête de l'écran, les **derniers chiffres de la zone euro**, relevés à chaque collecte sur le portail de données de la BCE (sans clé, ce n'est pas du RSS mais une API statistique publique) : taux de la facilité de dépôt, inflation totale, sous-jacente, des services et de l'énergie, M3, crédit aux entreprises et aux ménages, coût du crédit. Pour chaque série : la dernière valeur, l'écart sur un mois et sur un an, une petite courbe sur deux ans. Ce sont des statistiques mensuelles, pas des cours. La liste est dans `shared/src/series.ts`.
 
 ### Les grands dossiers
 
@@ -335,11 +337,12 @@ L'écran **Sources** montre l'état de chaque flux (vert, orange sans article de
 | Ajouter ou retirer une source | `config/sources.yaml`, puis `npm run verifier-sources` : une source n'entre qu'après un appel réel réussi. |
 | Améliorer le classement zone/thème | `shared/src/taxonomie.ts` (mots-clés, sigles sensibles à la casse) |
 | Régler une cible du catalogue ou un grand dossier | `shared/src/catalogue.ts` ; requêtes de rattrapage dans `collector/src/rattrapage.ts` |
+| Ajouter une série de la BCE | `shared/src/series.ts` (clé SDMX vérifiée par un appel réel au portail) |
 | Tenir le calendrier | `shared/src/calendrier.ts` (`verifie: true` une fois la date contrôlée) |
 | Changer le ton ou la structure du briefing, ou les actions de l'atelier | `shared/src/prompts.ts` |
 | Changer de modèle Gemini | `GEMINI_MODELS` dans `worker/wrangler.jsonc` et la variable GitHub |
 | Ajouter un outil MCP | une entrée dans `OUTILS`, `worker/src/mcp.ts` |
-| Modifier la base | un nouveau fichier `worker/migrations/0002_….sql`, jamais modifier les précédents |
+| Modifier la base | un nouveau fichier `worker/migrations/0003_….sql`, jamais modifier les précédents |
 | Ajouter un écran | `web/src/pages/` + une route dans `web/src/main.tsx` + un onglet dans `web/src/components/Coquille.tsx` |
 | Changer les couleurs | les jetons en tête de `web/src/styles.css` (clair et sombre) ; l'icône : `web/public/icone.svg` puis `npm run icones -w web` |
 
@@ -351,7 +354,7 @@ Les écrans n'appellent jamais `fetch` directement (tout passe par `web/src/serv
 
 - **Contenus** : titre, extrait (600 caractères au plus, 300 pour une source payante) et lien. Jamais le texte intégral, pas de scraping : uniquement des flux RSS, y compris les recherches RSS de Google News. Pour un article payant du FT, du NYT ou du Washington Post, un lien ouvre sa version archivée sur archive.ph : c'est toi qui l'ouvres, l'outil ne télécharge rien.
 - **Pas de conseil** : les consignes de l'IA (`shared/src/prompts.ts`) interdisent toute recommandation d'achat, de vente ou d'allocation et tout objectif de cours ; une recommandation d'analyste peut être rapportée, attribuée à sa source.
-- **Pas de données de marché** : pas de cours en temps réel (ce n'est pas du RSS). Des séries en flux (portail de données de la BCE sans clé, FRED avec clé gratuite) sont possibles plus tard, sur décision.
+- **Pas de données de marché** : pas de cours en temps réel (ce n'est pas du RSS). Seules exceptions au RSS : dix séries mensuelles du portail de données de la BCE (sans clé). FRED (clé gratuite) reste possible plus tard, sur décision.
 - **Secrets** : uniquement dans Cloudflare (`wrangler secret`), dans GitHub (Secrets) et dans `worker/.dev.vars` en local, exclu du dépôt.
 - **Accès** : cookie de session HttpOnly, SameSite=Strict, signé ; droits vérifiés par le Worker ; phrases des membres gardées en empreinte HMAC ; 10 essais ratés par heure et par IP au plus ; page `noindex`.
 - **Limites connues** :

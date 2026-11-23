@@ -1,11 +1,13 @@
 /**
- * Calendrier des échéances (réunions de banques centrales, publications, résultats, budget).
+ * Derniers chiffres de la zone euro (séries de la BCE), puis calendrier des échéances
+ * (réunions de banques centrales, publications, résultats, budget).
  * Tenu à la main dans `shared/src/calendrier.ts` : aucune source ne le publie en RSS.
  * À venir d'abord, par mois ; les quinze derniers jours ensuite, atténués.
  */
 import { CALENDRIERS_OFFICIELS, decalerJour, ECHEANCES, LIBELLES_TYPES_ECHEANCE, type Echeance } from '@ecofi/shared/calendrier';
 import { LIBELLES_REGIONS } from '@ecofi/shared/constantes';
 import { CalendarDays, ExternalLink } from 'lucide-react';
+import { Indicateurs } from '@/components/Indicateurs';
 import { EnTete, EtatVide } from '@/components/ui';
 
 const MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -31,8 +33,15 @@ export function Calendrier() {
 
   return (
     <>
-      <EnTete titre="Calendrier" sousTitre="Banques centrales, publications, résultats, budget" />
+      <EnTete titre="Calendrier" sousTitre="Derniers chiffres de la zone euro, échéances à venir" />
       <div className="pb-8 lg:max-w-3xl">
+        <section className="mb-8" aria-labelledby="titre-chiffres">
+          <h2 id="titre-chiffres" className="etiquette mb-2">
+            Derniers chiffres · zone euro
+          </h2>
+          <Indicateurs />
+        </section>
+
         {aVerifier > 0 && (
           <p className="mb-4 rounded-xl border border-attention/40 bg-attention/10 px-3.5 py-2.5 text-[0.88rem] leading-relaxed text-encre-2">
             {aVerifier} date{aVerifier > 1 ? 's' : ''} à venir {aVerifier > 1 ? 'sont' : 'est'} encore à vérifier sur les calendriers officiels (liens en bas de page).

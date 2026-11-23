@@ -262,3 +262,20 @@ export const avisSchema = z.object({
   contenu: z.string().max(40_000).default(''),
 });
 export type AvisEntrant = z.infer<typeof avisSchema>;
+
+/** Séries de la BCE relevées par le collecteur (voir series.ts). */
+export const seriesEntrantesSchema = z.object({
+  series: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+        observations: z
+          .array(z.object({ periode: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/), valeur: z.number().finite() }))
+          .min(1)
+          .max(60),
+      }),
+    )
+    .min(1)
+    .max(30),
+});
+export type SeriesEntrantes = z.infer<typeof seriesEntrantesSchema>;

@@ -106,11 +106,11 @@ export const exigerSession: MiddlewareHandler<Contexte> = async (c, suite) => {
 
 /**
  * Ce qu'un visiteur peut appeler : lecture du fil, du briefing (version sans dossiers), du
- * catalogue, de la carte, de la semaine et des grands dossiers. Tout le reste : 403.
+ * catalogue, des séries de la BCE, de la semaine et des grands dossiers. Tout le reste : 403.
  * Chemins sans le préfixe /api.
  */
 const PERMIS_VISITEUR: [string, RegExp][] = [
-  ['GET', /^\/(articles|articles\/par-ids|jalons\/comptes|hebdo|sources|etat|briefings|briefings\/[^/]+)$/],
+  ['GET', /^\/(articles|articles\/par-ids|jalons\/comptes|hebdo|sources|series|etat|briefings|briefings\/[^/]+)$/],
   ['GET', /^\/sujets\/[^/]+(\/precedents)?$/],
   ['GET', /^\/fronts\/[^/]+\/(jalons|page)$/],
   ['POST', /^\/(catalogue\/comptes|traductions|hebdo)$/],

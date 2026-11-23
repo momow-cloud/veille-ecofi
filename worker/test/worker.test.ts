@@ -1074,3 +1074,49 @@ describe('chronologie des grands dossiers et précédents', () => {
   });
 });
 
+
+describe('séries de la BCE', () => {
+  const auth = { authorization: `Bearer ${JETON_INGEST}` };
+  const envoyer = (corps: unknown, entetes: Record<string, string> = auth) => requete('/api/ingest/series', json('POST', corps, entetes));
+  const mois = (n: number, depart = 0) =>
+    Array.from({ length: n }, (_, i) => ({ periode: `20${24 + Math.floor((i + depart) / 12)}-${String(((i + depart) % 12) + 1).padStart(2, '0')}`, valeur: 2 + i / 10 }));
+
+  it('exige le jeton du collecteur et rejette des données invalides', async () => {
+    expect((await envoyer({ series: [{ id: 'ipch', observations: mois(1) }] }, { authorization: 'Bearer mauvais-jeton-0123456789' })).status).toBe(401);
+    expect((await envoyer({ series: [{ id: 'ipch', observations: [{ periode: 'octobre', valeur: 1 }] }] })).status).toBe(400);
+  });
+
+  it('enregistre, révise, purge au-delà de 25 observations et ignore une série inconnue', async () => {
+    const r = await envoyer({ series: [{ id: 'ipch', observations: mois(20) }, { id: 'inconnue', observations: mois(2) }] });
+    expect(await r.json()).toEqual({ ecritures: 20 });
+    await envoyer({ series: [{ id: 'ipch', observations: [...mois(10, 20), { periode: '2025-01', valeur: 9 }] }] });
+
+    const { corps } = await api('/series');
+    const ipch = corps.series.find((s: any) => s.id === 'ipch');
+    expect(ipch.observations).toHaveLength(25);
+    expect(ipch.observations[0].periode).toBe('2024-06');
+    expect(ipch.observations.find((o: any) => o.periode === '2025-01').valeur).toBe(9);
+    expect(corps.series.map((s: any) => s.id)).not.toContain('inconnue');
+    expect(corps.series.find((s: any) => s.id === 'm3').observations).toEqual([]);
+    expect(corps.releveLe).toMatch(/^\d{4}-/);
+  });
+
+  it('nourrit le contexte du briefing et le MCP', async () => {
+    await envoyer({ series: [{ id: 'ipch', observations: [{ periode: '2025-10', valeur: 2.1 }, { periode: '2026-09', valeur: 3.8 }, { periode: '2026-10', valeur: 4 }] }] });
+    const contexte = (await (await requete('/api/ingest/contexte?heures=24', { headers: auth })).json()) as any;
+    expect(contexte.indicateurs).toBe('- Inflation (IPCH) (Zone euro, sur un an) : 4,0 %, oct. 2026 ; mois précédent 3,8 % ; un an plus tôt 2,1 %');
+
+    const rpc = (corps: unknown) => requete('/mcp', json('POST', corps, { authorization: `Bearer ${JETON_MCP}`, accept: 'application/json, text/event-stream' }));
+    const r = (await (await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'lire_indicateurs', arguments: {} } })).json()) as any;
+    const ipch = r.result.structuredContent.series.find((s: any) => s.id === 'ipch');
+    expect(ipch).toMatchObject({ libelle: 'Inflation (IPCH)', derniere: { periode: '2026-10', valeur: 4 }, ilYaUnAn: { valeur: 2.1 } });
+    expect(ipch.lien).toContain('data.ecb.europa.eu');
+  });
+
+  it('se lit aussi en visiteur', async () => {
+    await api('/comptes', json('POST', { nom: 'Public', role: 'visiteur', phrase: 'phrase des visiteurs' }));
+    const c = await requete('/api/auth/connexion', json('POST', { phrase: 'phrase des visiteurs' }));
+    const cookie = (c.headers.get('set-cookie') ?? '').split(';')[0] as string;
+    expect((await requete('/api/series', { headers: { cookie } })).status).toBe(200);
+  });
+});

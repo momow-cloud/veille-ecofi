@@ -1,10 +1,11 @@
 /** Routes du collecteur GitHub Actions (jeton INGEST_TOKEN). */
 import { Hono } from 'hono';
-import { briefingEntrantSchema, histoireEntranteSchema, ingestionSchema, jalonsEntrantSchema, rattrapageEntrantSchema, sujetsEntrantSchema } from '@ecofi/shared';
+import { blocSeries, briefingEntrantSchema, histoireEntranteSchema, ingestionSchema, jalonsEntrantSchema, rattrapageEntrantSchema, seriesEntrantesSchema, sujetsEntrantSchema } from '@ecofi/shared';
 import { FRONTS } from '@ecofi/shared/catalogue';
 import { exigerJetonIngestion } from '../auth.ts';
 import { contexteBriefing, contexteSujets, enregistrerBriefing, enregistrerSujets, ingerer } from '../db/ingestion.ts';
 import { contexteJalons, enregistrerHistoire, enregistrerJalons, enregistrerRattrapage } from '../db/jalons.ts';
+import { enregistrerSeries, lecturesSeries } from '../db/series.ts';
 import type { Contexte } from '../env.ts';
 import { demanderSecours } from '../secours.ts';
 import { z } from 'zod';
@@ -20,9 +21,16 @@ ingest.post('/', async (c) => {
   return c.json(await ingerer(c.env.DB, r.data, retention));
 });
 
+ingest.post('/series', async (c) => {
+  const r = seriesEntrantesSchema.safeParse(await c.req.json().catch(() => undefined));
+  if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
+  return c.json(await enregistrerSeries(c.env.DB, r.data));
+});
+
 ingest.get('/contexte', async (c) => {
   const heures = Math.min(Math.max(Number(c.req.query('heures') ?? 24) || 24, 1), 168);
-  return c.json(await contexteBriefing(c.env.DB, heures));
+  const [contexte, lectures] = await Promise.all([contexteBriefing(c.env.DB, heures), lecturesSeries(c.env.DB)]);
+  return c.json({ ...contexte, indicateurs: blocSeries(lectures) });
 });
 
 ingest.post('/briefing', async (c) => {

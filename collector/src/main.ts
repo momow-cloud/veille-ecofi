@@ -4,8 +4,9 @@
  *   npm run collecter                 → collecte et envoie (VEILLE_API_URL + VEILLE_INGEST_TOKEN)
  *   npm run collecter -- --a-sec      → collecte et affiche, sans rien envoyer
  */
-import { configDepuisEnv, envoyerIngestion } from './api.ts';
+import { configDepuisEnv, envoyerIngestion, envoyerSeries } from './api.ts';
 import { collecterTout } from './collecte.ts';
+import { releverSeries } from './series.ts';
 import { lireSources } from './sources.ts';
 
 const aSec = process.argv.includes('--a-sec');
@@ -27,7 +28,24 @@ const articles = resultats.flatMap((r) => r.articles);
 const echecs = resultats.filter((r) => !r.sante.ok).length;
 console.log(`${articles.length} articles récents, ${echecs} source(s) en échec.`);
 
+// Séries de la BCE : quelques requêtes, une panne du portail ne bloque pas la collecte.
+const series = await releverSeries();
+for (const r of series) {
+  const derniere = r.observations.at(-1);
+  console.log(r.erreur ? `  ✗ série ${r.serie.id.padEnd(24)} ${r.erreur}` : `  ✓ série ${r.serie.id.padEnd(24)} ${derniere?.periode} ${derniere?.valeur}`);
+}
+const seriesOk = series.filter((r) => !r.erreur);
+
 if (aSec || !config) process.exit(0);
+
+if (seriesOk.length) {
+  try {
+    const { ecritures } = await envoyerSeries(config, { series: seriesOk.map((r) => ({ id: r.serie.id, observations: r.observations })) });
+    console.log(`Séries de la BCE : ${seriesOk.length} relevées, ${ecritures} observations écrites.`);
+  } catch (e) {
+    console.warn(`Séries de la BCE non envoyées : ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
 
 const { inseres } = await envoyerIngestion(config, {
   sources,

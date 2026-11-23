@@ -2,6 +2,20 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 22/11/2026 (soir) — Calendrier vérifié sur les sources officielles
+
+À la demande de MOH, Claude a lu dans le navigateur les calendriers officiels (lecture ponctuelle
+pour un fichier statique, pas une collecte de l'outil) : Fed, BCE, Banque d'Angleterre, Banque du
+Japon, BNS, agenda de l'INSEE, calendrier d'Eurostat, BLS (emploi et CPI). Toutes les dates de
+`shared/src/calendrier.ts` sont désormais `verifie: true`, sauf la saison des résultats. Une erreur
+corrigée : l'estimation rapide de l'inflation de la zone euro sort le **1er** décembre, pas le 2.
+Ajouts : toutes les décisions 2027 des cinq banques centrales, emploi et CPI américains de 2027,
+chômage, PIB et inflation définitive d'Eurostat en décembre, inflation définitive, climat des
+affaires et dette de Maastricht de l’INSEE. 77 entrées. Test : une seule échéance non vérifiée, pas
+de doublon, mois de référence juste en janvier. Écran contrôlé en mobile clair et grand écran
+sombre. À savoir : la PWA garde l'ancien bundle en cache après un `build` ; en local, désinscrire le
+service worker (ou recharger deux fois) avant de juger un changement.
+
 ### 22/11/2026 — Création de la veille éco-fi à partir de la géopo
 
 Fait : copie, renommage, LF partout ; taxonomie (9 zones, 21 thèmes en deux familles) ;

@@ -736,3 +736,85 @@ describe('calendrier', () => {
     expect(promptBriefing({ date: '2026-12-08', articles: [], dossiers: [] }).message).not.toContain('Échéances');
   });
 });
+
+import { blocSeries, formaterEcart, formaterValeur, libellePeriode, lienSerie, lireCsvBce, lireSerie, observationsAGarder, OBSERVATIONS_GARDEES, serieParId, SERIES, urlSerie } from '../src/series.ts';
+
+describe('séries de la BCE', () => {
+  const ipch = serieParId('ipch')!;
+  const depot = serieParId('bce-depot')!;
+
+  it('a des identifiants uniques et des clés SDMX bien formées', () => {
+    expect(new Set(SERIES.map((s) => s.id)).size).toBe(SERIES.length);
+    for (const s of SERIES) expect(s.cle, s.id).toMatch(/^[A-Z]+\/[A-Z0-9.]+$/);
+    expect(lienSerie(depot)).toBe('https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV');
+    expect(urlSerie(ipch, '2023-01-01')).toContain(`lastNObservations=${OBSERVATIONS_GARDEES}`);
+    expect(urlSerie(depot, '2023-01-01')).toContain('startPeriod=2023-01-01');
+  });
+
+  it('lit le CSV du portail, saute les valeurs vides et trie', () => {
+    const csv = [
+      'KEY,FREQ,REF_AREA,ADJUSTMENT,ICP_ITEM,DATA_PROVIDER,ICP_SUFFIX,TIME_PERIOD,OBS_VALUE',
+      'HICP.M.U2.N.000000.4D0.ANR,M,U2,N,000000,4D0,ANR,2026-10,4',
+      'HICP.M.U2.N.000000.4D0.ANR,M,U2,N,000000,4D0,ANR,2026-08,3.2',
+      'HICP.M.U2.N.000000.4D0.ANR,M,U2,N,000000,4D0,ANR,2026-09,',
+      '',
+    ].join('\r\n');
+    expect(lireCsvBce(csv)).toEqual([
+      { periode: '2026-08', valeur: 3.2 },
+      { periode: '2026-10', valeur: 4 },
+    ]);
+    expect(() => lireCsvBce('<html>erreur</html>')).toThrow();
+  });
+
+  it('réduit le taux directeur à ses changements', () => {
+    const jours = [
+      { periode: '2025-06-10', valeur: 2.25 },
+      { periode: '2025-06-11', valeur: 2.25 },
+      { periode: '2025-06-12', valeur: 2 },
+      { periode: '2025-06-13', valeur: 2 },
+      { periode: '2026-11-01', valeur: 2.5 },
+    ];
+    expect(observationsAGarder(depot, jours).map((o) => o.periode)).toEqual(['2025-06-10', '2025-06-12', '2026-11-01']);
+    const mois = Array.from({ length: 30 }, (_, i) => ({ periode: `20${24 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`, valeur: i / 3 }));
+    const gardees = observationsAGarder(ipch, mois);
+    expect(gardees).toHaveLength(OBSERVATIONS_GARDEES);
+    expect(gardees.at(-1)).toEqual({ periode: '2026-06', valeur: 9.6667 });
+  });
+
+  it('lit la dernière valeur, la précédente et celle d’un an plus tôt', () => {
+    const l = lireSerie(ipch, [
+      { periode: '2026-10', valeur: 4 },
+      { periode: '2025-10', valeur: 2.1 },
+      { periode: '2026-09', valeur: 3.8 },
+    ])!;
+    expect(l.derniere.periode).toBe('2026-10');
+    expect(l.precedente?.valeur).toBe(3.8);
+    expect(l.ilYaUnAn?.valeur).toBe(2.1);
+    expect(lireSerie(ipch, [])).toBeNull();
+    expect(lireSerie(depot, [{ periode: '2025-10-01', valeur: 2 }, { periode: '2026-10-01', valeur: 2.5 }])!.ilYaUnAn).toBeUndefined();
+  });
+
+  it('met en forme en français et donne un bloc au briefing', () => {
+    expect(libellePeriode('2026-10')).toBe('oct. 2026');
+    expect(libellePeriode('2026-11-01')).toBe('01/11/2026');
+    expect(formaterValeur(depot, 2.5)).toBe('2,50 %');
+    expect(formaterEcart(ipch, 3.8, 4)).toBe('+0,2 pt');
+    expect(formaterEcart(depot, 2.5, 2.25)).toBe('−0,25 pt');
+    expect(formaterEcart(ipch, 4, 4.01)).toBe('=');
+    const bloc = blocSeries([
+      { serie: depot, derniere: { periode: '2026-11-01', valeur: 2.5 }, precedente: { periode: '2025-06-12', valeur: 2 } },
+      { serie: ipch, derniere: { periode: '2026-10', valeur: 4 }, precedente: { periode: '2026-09', valeur: 3.8 }, ilYaUnAn: { periode: '2025-10', valeur: 2.1 } },
+    ]);
+    expect(bloc).toBe(
+      '- Taux de la facilité de dépôt (BCE, taux directeur) : 2,50 %, depuis le 01/11/2026 ; avant 2,00 %\n' +
+        '- Inflation (IPCH) (Zone euro, sur un an) : 4,0 %, oct. 2026 ; mois précédent 3,8 % ; un an plus tôt 2,1 %',
+    );
+  });
+
+  it('passe les chiffres au briefing comme repère, pas comme section', () => {
+    const p = promptBriefing({ date: '2026-11-23', articles: [], dossiers: [], indicateurs: '- Inflation : 4,0 %' });
+    expect(p.message).toContain('## Derniers chiffres de la BCE (zone euro)\n- Inflation : 4,0 %');
+    expect(p.systeme).toContain('jamais comme une nouvelle en soi');
+    expect(promptBriefing({ date: '2026-11-23', articles: [], dossiers: [] }).message).not.toContain('Derniers chiffres');
+  });
+});

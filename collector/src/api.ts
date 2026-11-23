@@ -1,5 +1,5 @@
 /** Échanges avec le Worker (l'API privée de l'app). */
-import type { Article, BriefingEntrant, Secours, HistoireEntrante, Ingestion, JalonsEntrant, RattrapageEntrant, SujetsEntrant } from '@ecofi/shared';
+import type { Article, BriefingEntrant, Secours, HistoireEntrante, Ingestion, JalonsEntrant, RattrapageEntrant, SeriesEntrantes, SujetsEntrant } from '@ecofi/shared';
 import type { ContexteJalons } from './jalons.ts';
 import type { ContexteSujets } from './sujets.ts';
 
@@ -70,6 +70,8 @@ export async function envoyerIngestion(config: ConfigApi, donnees: Ingestion, pa
 
 export interface ContexteBriefing {
   date: string;
+  /** Derniers chiffres des séries de la BCE (blocSeries), vide si aucune n'a été relevée. */
+  indicateurs?: string;
   articles: {
     id: string;
     source: string;
@@ -96,6 +98,11 @@ export interface ContexteBriefing {
 
 export function lireContexte(config: ConfigApi, heures: number): Promise<ContexteBriefing> {
   return appeler(config, `/api/ingest/contexte?heures=${heures}`, {}, true);
+}
+
+/** Séries de la BCE : on remplace les observations déjà connues (une valeur peut être révisée). */
+export function envoyerSeries(config: ConfigApi, d: SeriesEntrantes): Promise<{ ecritures: number }> {
+  return appeler(config, '/api/ingest/series', { method: 'POST', body: JSON.stringify(d) }, true);
 }
 
 export function envoyerBriefing(config: ConfigApi, briefing: BriefingEntrant): Promise<unknown> {

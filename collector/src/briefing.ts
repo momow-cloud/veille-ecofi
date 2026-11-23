@@ -62,6 +62,7 @@ async function generer(dossiers: ContexteBriefing['dossiers'], briefingPrecedent
     dossiers,
     briefingPrecedent,
     echeances: echeances.length ? blocEcheances(echeances) : undefined,
+    indicateurs: contexte.indicateurs || undefined,
   });
   console.log(`Prompt : ${(prompt.systeme.length + prompt.message.length).toLocaleString('fr-FR')} caractères.`);
   const { texte, modele, jetons, echecs } = await appelerGeminiExigeant({

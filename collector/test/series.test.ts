@@ -1,0 +1,49 @@
+import { describe, expect, it, vi } from 'vitest';
+import { SERIES } from '@ecofi/shared';
+import { releverSerie, releverSeries } from '../src/series.ts';
+
+const CSV = 'KEY,FREQ,TIME_PERIOD,OBS_VALUE\nX,M,2026-09,3.8\nX,M,2026-10,4\n';
+const ipch = SERIES.find((s) => s.id === 'ipch')!;
+const csv = () => vi.fn().mockImplementation(async () => new Response(CSV));
+
+describe('relevé des séries de la BCE', () => {
+  it('lit une série et demande du CSV', async () => {
+    const faireFetch = csv();
+    const r = await releverSerie(ipch, { faireFetch });
+    expect(r.erreur).toBeUndefined();
+    expect(r.observations).toEqual([{ periode: '2026-09', valeur: 3.8 }, { periode: '2026-10', valeur: 4 }]);
+    expect(faireFetch.mock.calls[0]![0]).toContain('data-api.ecb.europa.eu/service/data/HICP/M.U2.N.000000.4D0.ANR?format=csvdata');
+  });
+
+  it('cherche le taux directeur sur trois ans', async () => {
+    const faireFetch = csv();
+    await releverSerie(SERIES.find((s) => s.id === 'bce-depot')!, { faireFetch, maintenant: new Date('2026-11-23T00:00:00Z') });
+    expect(faireFetch.mock.calls[0]![0]).toContain('startPeriod=2023-01-01');
+  });
+
+  it('refait un essai après une panne passagère, y compris une page d’erreur servie en 200', async () => {
+    const faireFetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('<html>ECB Data Portal… HTTP status code: 503</html>'))
+      .mockImplementation(async () => new Response(CSV));
+    const r = await releverSerie(ipch, { faireFetch, attenteMs: 0 });
+    expect(r.erreur).toBeUndefined();
+    expect(faireFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('une série en échec n’arrête pas les autres', async () => {
+    const faireFetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('non', { status: 404 }))
+      .mockResolvedValueOnce(new Response('non', { status: 404 }))
+      .mockRejectedValueOnce(new Error('délai dépassé'))
+      .mockRejectedValueOnce(new Error('délai dépassé'))
+      .mockResolvedValueOnce(new Response('KEY,TIME_PERIOD,OBS_VALUE\n'))
+      .mockImplementation(async () => new Response(CSV));
+    const r = await releverSeries({ faireFetch, attenteMs: 0 });
+    expect(r).toHaveLength(SERIES.length);
+    expect(r.slice(0, 3).map((x) => x.erreur)).toEqual(['HTTP 404', 'délai dépassé', 'aucune observation']);
+    expect(r.slice(3).every((x) => !x.erreur && x.observations.length === 2)).toBe(true);
+    expect(faireFetch).toHaveBeenCalledTimes(SERIES.length + 2);
+  });
+});

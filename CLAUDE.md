@@ -66,8 +66,8 @@ que MOH le demande.
 
 - Monorepo npm workspaces, **TypeScript partout**, Node ≥ 24 (exécution `.ts` native, sans build).
 - `shared/` : schémas zod, taxonomie, catalogue, calendrier, prompts, client Gemini.
-  `shared/src/constantes.ts`, `catalogue.ts` et `calendrier.ts` sont sans zod : le front les
-  importe par `@ecofi/shared/constantes`, `/catalogue`, `/calendrier`.
+  `shared/src/constantes.ts`, `catalogue.ts`, `calendrier.ts` et `series.ts` sont sans zod : le
+  front les importe par `@ecofi/shared/constantes`, `/catalogue`, `/calendrier`, `/series`.
 - `collector/` : collecte RSS (`@rowanmanning/feed-parser`), sujets, briefing, jalons, lancés par
   GitHub Actions ; `scripts/verifier-sources.ts` pour l'appel réel des flux.
 - `worker/` : Cloudflare Worker (Hono) + D1 (SQLite, FTS5) : API, auth, MCP, sert la PWA.
@@ -112,7 +112,7 @@ parfois avalés. Pour écrire une regex ou un `\n` dans un fichier, utiliser Edi
 
 1. Lire ce fichier et `HANDOFF.md`.
 2. Construire. Petites étapes, tests au fur et à mesure.
-3. `npm run build -w web`, puis `npm run typecheck` et `npm test` (180 tests au 22/11/2026).
+3. `npm run build -w web`, puis `npm run typecheck` et `npm test` (194 tests au 23/11/2026).
 4. Vérifier le rendu dans le navigateur, mobile **et** grand écran, clair **et** sombre.
 5. Mettre à jour `HANDOFF.md`, committer.
 

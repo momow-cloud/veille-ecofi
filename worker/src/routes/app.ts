@@ -46,6 +46,7 @@ import {
 } from '../db/articles.ts';
 import * as atelier from '../db/atelier.ts';
 import { datesBriefings, etatGeneral, exporter, lireBriefing, listerSources } from '../db/lecture.ts';
+import { lireSeries } from '../db/series.ts';
 import { secoursIa } from '../secours.ts';
 import * as jalons from '../db/jalons.ts';
 import * as hebdo from '../db/hebdo.ts';
@@ -655,6 +656,9 @@ app.delete('/avis/:cle', async (c) =>
 
 
 app.get('/sources', async (c) => c.json({ sources: await listerSources(c.env.DB) }));
+
+// Séries de la BCE (taux directeur, inflation, monnaie, crédit) : lecture pour tous les comptes.
+app.get('/series', async (c) => c.json(await lireSeries(c.env.DB)));
 
 app.get('/etat', async (c) => c.json(await etatGeneral(c.env.DB, dateParis(), moi(c).id)));
 
