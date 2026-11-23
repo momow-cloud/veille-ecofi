@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { fenetre, graduations, instant, moisGradues, points, valeurA, type Courbe } from '../src/lib/graphique';
+
+const mensuelle: Courbe = { id: 'ipch', escalier: false, observations: [{ periode: '2025-01', valeur: 2.5 }, { periode: '2025-02', valeur: 2.3 }, { periode: '2025-03', valeur: 2.2 }] };
+const escalier: Courbe = { id: 'depot', escalier: true, observations: [{ periode: '2024-06-12', valeur: 3.75 }, { periode: '2025-01-29', valeur: 2.75 }, { periode: '2025-03-12', valeur: 2.5 }] };
+
+describe('graphique des séries', () => {
+  it('place un mois au premier du mois et une date à son jour', () => {
+    expect(instant('2025-02')).toBe(Date.UTC(2025, 1, 1));
+    expect(instant('2025-02-14')).toBe(Date.UTC(2025, 1, 14));
+  });
+
+  it('cale la fenêtre sur les séries mensuelles quand un escalier est mêlé', () => {
+    const maintenant = Date.UTC(2025, 3, 10);
+    expect(fenetre([mensuelle, escalier], maintenant)).toEqual([instant('2025-01'), maintenant]);
+    expect(fenetre([escalier], maintenant)).toEqual([instant('2024-06-12'), maintenant]);
+    expect(fenetre([mensuelle], maintenant)).toEqual([instant('2025-01'), instant('2025-03')]);
+  });
+
+  it("lit l'escalier au niveau en vigueur et la série mensuelle au mois le plus proche", () => {
+    expect(valeurA(escalier, instant('2025-02-01'))?.valeur).toBe(2.75);
+    expect(valeurA(escalier, instant('2024-01-01'))).toBeUndefined();
+    expect(valeurA(mensuelle, instant('2025-02-10'))?.valeur).toBe(2.3);
+    expect(valeurA(mensuelle, instant('2025-06-01'))).toBeUndefined();
+  });
+
+  it("fait partir l'escalier du niveau en vigueur au début de la fenêtre et le prolonge jusqu'à la fin", () => {
+    const f: [number, number] = [instant('2025-01'), instant('2025-04')];
+    expect(points(escalier, f)).toEqual([
+      { t: instant('2025-01'), v: 3.75 },
+      { t: instant('2025-01-29'), v: 2.75 },
+      { t: instant('2025-03-12'), v: 2.5 },
+      { t: instant('2025-04'), v: 2.5 },
+    ]);
+  });
+
+  it('donne des graduations rondes qui encadrent les valeurs', () => {
+    expect(graduations(1.7, 2.6)).toEqual([1.5, 1.75, 2, 2.25, 2.5, 2.75]);
+    expect(graduations(-0.4, 21.9)).toEqual([-10, 0, 10, 20, 30]);
+    expect(graduations(2, 2)).toEqual([1.5, 1.75, 2, 2.25, 2.5]);
+  });
+
+  it("étiquette l'axe du temps sans dépasser six mois gradués", () => {
+    const g = moisGradues(instant('2024-10'), instant('2026-10'));
+    expect(g.length).toBeLessThanOrEqual(6);
+    expect(g.map((t) => new Date(t).toISOString().slice(0, 7))).toEqual(['2025-01', '2025-07', '2026-01', '2026-07']);
+    expect(moisGradues(instant('2025-01'), instant('2025-04')).map((t) => new Date(t).toISOString().slice(0, 7))).toEqual(['2025-01', '2025-02', '2025-03', '2025-04']);
+  });
+});

@@ -31,7 +31,8 @@
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
-   ligne** (Worker `9bc6e804`). Écrans encore au
+   ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : faits en local, pas encore
+   déployés** (`npm run deployer` quand MOH le demande). Écrans encore au
    style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
@@ -59,10 +60,30 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **195 tests verts** (shared 78, collector 39, worker 54, web 24), typecheck propre (23/11).
+- **201 tests verts** (shared 78, collector 39, worker 54, web 30), typecheck propre (23/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (nuit, fin) — Graphiques des séries de la BCE (local, pas déployé)
+
+MOH a demandé si on pouvait « mettre des charts ». Fait d'abord pour les séries de la BCE (les
+25 observations déjà gardées, rien ne change côté serveur ni dans D1). Graphique en **SVG fait
+main**, sans bibliothèque (`web/src/components/GraphiqueSeries.tsx`, calculs purs dans
+`web/src/lib/graphique.ts`, 6 tests) : axes gradués « ronds », survol qui donne la valeur de chaque
+série à la date pointée (calé sur les mois), **escalier pour le taux de dépôt** (niveau en vigueur
+au début de la fenêtre, prolongé jusqu'à aujourd'hui), jusqu'à 4 séries superposées (couleur et
+tirets), pas de couleur de jugement.
+- **Terminal** (Calendrier) : graphique en tête de la colonne de droite, repliable ; un clic sur
+  le nom d'une série l'affiche seule, le « + » de la ligne la superpose (IPCH et sous-jacente par
+  défaut). Le lien vers le portail de la BCE passe en petite icône au survol de la ligne.
+- **Mobile** : un toucher sur une carte des chiffres ouvre une feuille avec le graphique.
+Contrôlé en local : 1440 px en sombre (3 séries, survol), 1024 px en clair, 375 px (feuille) ;
+pas de débordement. Console : seulement des `ERR_CONNECTION_REFUSED` laissés par l'onglet
+pendant que le serveur local était arrêté entre deux sessions. **201 tests verts** (web 30),
+typecheck propre. **Pas poussé ni déployé.**
+Pistes suivantes proposées à MOH : volume du fil par thème ou zone dans le temps (demande une
+route d'agrégation dans le Worker).
 
 ### 23/11/2026 (nuit, suite) — Calendrier en mode terminal (déployé)
 
@@ -103,32 +124,6 @@ replier ; **agenda des 14 jours** (six échéances au plus, lien vers le Calendr
 colonne de gauche ; colonne source réduite sous 1280 px. Contrôlé à 1440 px en sombre et 1024 px
 en clair ; pas de débordement, console vide ; 195 tests verts, typecheck propre.
 Vérifié en ligne : accueil 200, `/api/series` sans session 401, le bundle contient l'agenda.
-
-### 23/11/2026 (soir) — Barre d'état du terminal : chiffres de la BCE et prochaine échéance
-
-MOH a demandé de « continuer à améliorer le terminal ». La barre d'état du grand écran
-(`web/src/components/Terminal.tsx`) montre maintenant, après la santé de l'outil, **les
-chiffres de la BCE en ligne**. Ils sont rangés par importance, avec l'écart sur la valeur
-précédente, sans couleur (une hausse n'est ni bonne ni mauvaise). Ceux qui ne tiennent pas
-entiers sont masqués : 3 à 1440 px, 2 à 1024 px. Le survol donne le détail, un clic ouvre le
-Calendrier ; les séries sont rechargées toutes les 30 min. À partir de 1280 px, la barre montre
-aussi **la prochaine échéance du calendrier** (60 jours au plus, « ? » si la date n'est pas
-vérifiée). Nouveau champ `court` dans `SERIES`.
-**Corrigé** : le « il y a un an » du taux de dépôt était toujours vide, parce qu'aucune date de
-changement ne tombe pile un an avant. C'est maintenant le niveau en vigueur un an avant la
-dernière décision (2,00 %, +0,50 pt). Le correctif vaut pour la carte du Calendrier, le prompt du
-briefing et l'outil MCP. Test réécrit, 195 verts, typecheck propre.
-Vérifié en local après connexion de MOH dans le panneau : 1440 px en clair, 1024 px en sombre,
-aucun chiffre coupé, pas de débordement, console vide, carte du dépôt « +0,50 pt sur un an ».
-**Poussé et déployé à la demande de MOH** : Worker `d8320c59`. Vérifié : accueil 200,
-`/api/series` sans session 401, le bundle en ligne contient la nouvelle barre. La barre en ligne
-n'a pas été regardée dans un navigateur connecté.
-**Ensuite, à la demande de MOH (« plus de chiffres »)** : libellés raccourcis (`Dépôt`, `Sous-j.`,
-`Serv.`, `Énerg.`, `Cr. ent.`, `Tx immo.`…), espacement resserré, et sous 1536 px l'échéance ne
-montre que la date et l'institution (l'objet reste dans la bulle). Mesuré en local : 2 chiffres
-à 1024 px, **5 à 1440 px** (énergie comprise), 8 à 1920 px ; pas de débordement, console vide.
-**Poussé et déployé à la demande de MOH** : Worker `0fb41be0` ; accueil 200, `/api/series` sans
-session 401, le bundle en ligne contient les libellés courts.
 
 ## Décisions (et pourquoi)
 

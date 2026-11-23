@@ -2,6 +2,32 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (soir) — Barre d'état du terminal : chiffres de la BCE et prochaine échéance
+
+MOH a demandé de « continuer à améliorer le terminal ». La barre d'état du grand écran
+(`web/src/components/Terminal.tsx`) montre maintenant, après la santé de l'outil, **les
+chiffres de la BCE en ligne**. Ils sont rangés par importance, avec l'écart sur la valeur
+précédente, sans couleur (une hausse n'est ni bonne ni mauvaise). Ceux qui ne tiennent pas
+entiers sont masqués : 3 à 1440 px, 2 à 1024 px. Le survol donne le détail, un clic ouvre le
+Calendrier ; les séries sont rechargées toutes les 30 min. À partir de 1280 px, la barre montre
+aussi **la prochaine échéance du calendrier** (60 jours au plus, « ? » si la date n'est pas
+vérifiée). Nouveau champ `court` dans `SERIES`.
+**Corrigé** : le « il y a un an » du taux de dépôt était toujours vide, parce qu'aucune date de
+changement ne tombe pile un an avant. C'est maintenant le niveau en vigueur un an avant la
+dernière décision (2,00 %, +0,50 pt). Le correctif vaut pour la carte du Calendrier, le prompt du
+briefing et l'outil MCP. Test réécrit, 195 verts, typecheck propre.
+Vérifié en local après connexion de MOH dans le panneau : 1440 px en clair, 1024 px en sombre,
+aucun chiffre coupé, pas de débordement, console vide, carte du dépôt « +0,50 pt sur un an ».
+**Poussé et déployé à la demande de MOH** : Worker `d8320c59`. Vérifié : accueil 200,
+`/api/series` sans session 401, le bundle en ligne contient la nouvelle barre. La barre en ligne
+n'a pas été regardée dans un navigateur connecté.
+**Ensuite, à la demande de MOH (« plus de chiffres »)** : libellés raccourcis (`Dépôt`, `Sous-j.`,
+`Serv.`, `Énerg.`, `Cr. ent.`, `Tx immo.`…), espacement resserré, et sous 1536 px l'échéance ne
+montre que la date et l'institution (l'objet reste dans la bulle). Mesuré en local : 2 chiffres
+à 1024 px, **5 à 1440 px** (énergie comprise), 8 à 1920 px ; pas de débordement, console vide.
+**Poussé et déployé à la demande de MOH** : Worker `0fb41be0` ; accueil 200, `/api/series` sans
+session 401, le bundle en ligne contient les libellés courts.
+
 ### 23/11/2026 (après-midi) — Séries déployées ; le cron de GitHub ne tient pas
 
 Sur demande de MOH : `main` poussée, `npm run deployer` (migration `0002_series` appliquée à la
