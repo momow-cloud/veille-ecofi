@@ -2,6 +2,48 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (nuit, après) — Volume du fil par thème (déployé)
+
+MOH : « fais le graphique du volume du fil par thème ». Nouvelle route **`GET /api/volumes?jours=N`**
+(7 à 120 jours, 60 par défaut, ouverte aux visiteurs) : articles par jour (UTC, sans trou) et par
+thème, hors champ exclus (`volumesParTheme`, `worker/src/db/lecture.ts`, 1 test). Sur l'**accueil**,
+rubrique « Volume du fil par thème » (`web/src/components/VolumesThemes.tsx`) : moyenne mobile sur
+7 jours, aujourd'hui exclu (incomplet), 30/60/120 j, **« Articles / jour » ou « Part du fil »**
+(rapporté au total du jour lissé), trois thèmes les plus présents par défaut, jusqu'à quatre au
+choix par des pastilles (avec le total de la période), survol qui donne le compte brut du jour.
+Le graphique part du **premier jour où la base a des articles** (la base date du 22/11 : en ligne,
+il n'y aura d'abord qu'une dizaine de jours).
+Le graphique des séries est devenu un composant générique `Graphique.tsx` (`GraphiqueSeries` n'est
+plus qu'une enveloppe) ; axe du temps par jours ou lundis sous quatre mois, étiquettes espacées
+selon la largeur ; 3e couleur passée en magenta (le bleu se confondait avec l'accent hors terminal).
+Contrôlé en local : accueil à 1440 px en sombre (survol), 375 px en clair (« Part du fil »), sans
+débordement après correction (les longs libellés de pastilles passent à la ligne) ; Calendrier
+terminal inchangé. README mis à jour. **206 tests verts** (worker 55, web 34), typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `3a965815` ; accueil 200, `/api/volumes` sans
+session 401, le bundle en ligne contient le graphique. Pas regardé en ligne connecté.
+
+### 23/11/2026 (nuit, fin) — Graphiques des séries de la BCE (déployé)
+
+MOH a demandé si on pouvait « mettre des charts ». Fait d'abord pour les séries de la BCE (les
+25 observations déjà gardées, rien ne change côté serveur ni dans D1). Graphique en **SVG fait
+main**, sans bibliothèque (`web/src/components/GraphiqueSeries.tsx`, calculs purs dans
+`web/src/lib/graphique.ts`, 6 tests) : axes gradués « ronds », survol qui donne la valeur de chaque
+série à la date pointée (calé sur les mois), **escalier pour le taux de dépôt** (niveau en vigueur
+au début de la fenêtre, prolongé jusqu'à aujourd'hui), jusqu'à 4 séries superposées (couleur et
+tirets), pas de couleur de jugement.
+- **Terminal** (Calendrier) : graphique en tête de la colonne de droite, repliable ; un clic sur
+  le nom d'une série l'affiche seule, le « + » de la ligne la superpose (IPCH et sous-jacente par
+  défaut). Le lien vers le portail de la BCE passe en petite icône au survol de la ligne.
+- **Mobile** : un toucher sur une carte des chiffres ouvre une feuille avec le graphique.
+Contrôlé en local : 1440 px en sombre (3 séries, survol), 1024 px en clair, 375 px (feuille) ;
+pas de débordement. Console : seulement des `ERR_CONNECTION_REFUSED` laissés par l'onglet
+pendant que le serveur local était arrêté entre deux sessions. **201 tests verts** (web 30),
+typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `d5f09880` ; accueil 200, `/api/series` sans
+session 401, le bundle en ligne contient le graphique. Pas regardé en ligne connecté.
+Pistes suivantes proposées à MOH : volume du fil par thème ou zone dans le temps (demande une
+route d'agrégation dans le Worker).
+
 ### 23/11/2026 (nuit, suite) — Calendrier en mode terminal (déployé)
 
 MOH : « continue à améliorer ». L'agenda du fil et la barre d'état mènent au Calendrier, qui

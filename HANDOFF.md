@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** Reste un geste de MOH (jeton de l’horloge, **devenu urgent** : voir `HANDOFF-archive.md`, note du 23/11 après-midi), puis les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -17,9 +17,10 @@
    APP_PASSPHRASE` dans `worker/`.
 3. **Connecteur MCP `veille-ecofi`** dans Claude Desktop : **rouvert par MOH, vérifié le 23/11**
    (`lire_indicateurs` répond depuis Claude Code : 10 séries, relevé du 23/11 14:00 UTC).
-   **Horloge du Worker** : il faut un `GITHUB_DISPATCH_TOKEN` (jeton à
-   portée fine, ce seul dépôt, Actions en lecture-écriture) que MOH crée sur GitHub ; d'ici là,
-   les cron de GitHub Actions font le travail (variable `HORLOGE` non posée).
+   **Horloge du Worker : en service.** `GITHUB_DISPATCH_TOKEN` posé par MOH le 23/11,
+   variable de dépôt `HORLOGE=worker` posée le 23/11 à 22:18 UTC. **À contrôler le 24/11** : que
+   le workflow Briefing parte vers 5 h 35 UTC, lancé par le Worker (`workflow_dispatch`), ce
+   serait sa toute première exécution.
 4. **À juger par MOH (proposé par Claude le 22/11)** :
    - **grands dossiers : mots-clés resserrés le 22/11 (nuit), déployés le 23/11** avec les séries.
      Reste à MOH : un dixième dossier « Dette américaine et Treasuries » ? ;
@@ -44,7 +45,8 @@
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
-  `GEMINI_API_KEY` posée par MOH ; pas encore `GITHUB_DISPATCH_TOKEN`. Vérifié par appels
+  `GEMINI_API_KEY` et `GITHUB_DISPATCH_TOKEN` posés par MOH. Variable de dépôt
+  `HORLOGE=worker` (le cron de GitHub ne sert plus que de secours). Vérifié par appels
   réels le 22/11 : accueil 200,
   API sans session 401, connexion admin 200, MCP `lire_calendrier` OK.
 - **Dépôt privé `momow-cloud/veille-ecofi`**, `main` poussée, CI Tests verte. Secrets GitHub :
@@ -64,6 +66,16 @@
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (22 h UTC) — Horloge du Worker en service
+
+MOH a posé `GITHUB_DISPATCH_TOKEN` dans le Worker (nom vérifié dans `wrangler secret list`,
+valeur jamais lue). Le Worker a lancé la collecte à **16:47, 18:47 et 20:47 UTC**
+(`workflow_dispatch`, toutes réussies) ; le cron de GitHub n'en avait lancé que deux en 24 h et
+**jamais le briefing**. Variable de dépôt **`HORLOGE=worker` posée** (22:18 UTC), comme le prévoit
+le README : les crons de GitHub sont désormais ignorés. Le rattrapage `briefing --si-absent` dans
+la collecte reste en place. Premier briefing lancé par le Worker attendu le 24/11 vers 5 h 35 UTC :
+pas encore vu.
 
 ### 23/11/2026 (soir tard) — 9 séries de plus (local, pas déployé)
 
@@ -92,48 +104,6 @@ succès, 3 114 observations) ; vérifié dans la D1 distante : M3 depuis 1981-01
 1997-01 (358), services 2000-12, crédit 2003-2004, dépôt depuis 1999 (65 dont un faux « changement »
 au 2023-01-01, bord de l'ancienne fenêtre de collecte, sans effet sur la courbe). MOH avait vu l'axe
 limité à 2025-2026 avant la fin du workflow. Pas regardé en ligne connecté.
-
-### 23/11/2026 (nuit, après) — Volume du fil par thème (déployé)
-
-MOH : « fais le graphique du volume du fil par thème ». Nouvelle route **`GET /api/volumes?jours=N`**
-(7 à 120 jours, 60 par défaut, ouverte aux visiteurs) : articles par jour (UTC, sans trou) et par
-thème, hors champ exclus (`volumesParTheme`, `worker/src/db/lecture.ts`, 1 test). Sur l'**accueil**,
-rubrique « Volume du fil par thème » (`web/src/components/VolumesThemes.tsx`) : moyenne mobile sur
-7 jours, aujourd'hui exclu (incomplet), 30/60/120 j, **« Articles / jour » ou « Part du fil »**
-(rapporté au total du jour lissé), trois thèmes les plus présents par défaut, jusqu'à quatre au
-choix par des pastilles (avec le total de la période), survol qui donne le compte brut du jour.
-Le graphique part du **premier jour où la base a des articles** (la base date du 22/11 : en ligne,
-il n'y aura d'abord qu'une dizaine de jours).
-Le graphique des séries est devenu un composant générique `Graphique.tsx` (`GraphiqueSeries` n'est
-plus qu'une enveloppe) ; axe du temps par jours ou lundis sous quatre mois, étiquettes espacées
-selon la largeur ; 3e couleur passée en magenta (le bleu se confondait avec l'accent hors terminal).
-Contrôlé en local : accueil à 1440 px en sombre (survol), 375 px en clair (« Part du fil »), sans
-débordement après correction (les longs libellés de pastilles passent à la ligne) ; Calendrier
-terminal inchangé. README mis à jour. **206 tests verts** (worker 55, web 34), typecheck propre.
-**Poussé et déployé à la demande de MOH** : Worker `3a965815` ; accueil 200, `/api/volumes` sans
-session 401, le bundle en ligne contient le graphique. Pas regardé en ligne connecté.
-
-### 23/11/2026 (nuit, fin) — Graphiques des séries de la BCE (déployé)
-
-MOH a demandé si on pouvait « mettre des charts ». Fait d'abord pour les séries de la BCE (les
-25 observations déjà gardées, rien ne change côté serveur ni dans D1). Graphique en **SVG fait
-main**, sans bibliothèque (`web/src/components/GraphiqueSeries.tsx`, calculs purs dans
-`web/src/lib/graphique.ts`, 6 tests) : axes gradués « ronds », survol qui donne la valeur de chaque
-série à la date pointée (calé sur les mois), **escalier pour le taux de dépôt** (niveau en vigueur
-au début de la fenêtre, prolongé jusqu'à aujourd'hui), jusqu'à 4 séries superposées (couleur et
-tirets), pas de couleur de jugement.
-- **Terminal** (Calendrier) : graphique en tête de la colonne de droite, repliable ; un clic sur
-  le nom d'une série l'affiche seule, le « + » de la ligne la superpose (IPCH et sous-jacente par
-  défaut). Le lien vers le portail de la BCE passe en petite icône au survol de la ligne.
-- **Mobile** : un toucher sur une carte des chiffres ouvre une feuille avec le graphique.
-Contrôlé en local : 1440 px en sombre (3 séries, survol), 1024 px en clair, 375 px (feuille) ;
-pas de débordement. Console : seulement des `ERR_CONNECTION_REFUSED` laissés par l'onglet
-pendant que le serveur local était arrêté entre deux sessions. **201 tests verts** (web 30),
-typecheck propre.
-**Poussé et déployé à la demande de MOH** : Worker `d5f09880` ; accueil 200, `/api/series` sans
-session 401, le bundle en ligne contient le graphique. Pas regardé en ligne connecté.
-Pistes suivantes proposées à MOH : volume du fil par thème ou zone dans le temps (demande une
-route d'agrégation dans le Worker).
 
 ## Décisions (et pourquoi)
 
