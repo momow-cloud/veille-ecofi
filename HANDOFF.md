@@ -29,16 +29,15 @@
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
-5. **Barre d'état du terminal** : en ligne (Worker `d8320c59`, trois chiffres à 1440 px).
-   **Libellés raccourcis (23/11, nuit) : commités, pas déployés** ; à déployer quand MOH le
-   demande (`npm run deployer`).
+5. **Barre d'état du terminal** : en ligne avec les libellés courts (Worker `0fb41be0`, cinq
+   chiffres à 1440 px).
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `d8320c59` (23/11, soir), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `0fb41be0` (23/11, nuit), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -86,7 +85,8 @@ n'a pas été regardée dans un navigateur connecté.
 `Serv.`, `Énerg.`, `Cr. ent.`, `Tx immo.`…), espacement resserré, et sous 1536 px l'échéance ne
 montre que la date et l'institution (l'objet reste dans la bulle). Mesuré en local : 2 chiffres
 à 1024 px, **5 à 1440 px** (énergie comprise), 8 à 1920 px ; pas de débordement, console vide.
-Commité, **pas déployé**.
+**Poussé et déployé à la demande de MOH** : Worker `0fb41be0` ; accueil 200, `/api/series` sans
+session 401, le bundle en ligne contient les libellés courts.
 
 ### 23/11/2026 (après-midi) — Séries déployées ; le cron de GitHub ne tient pas
 
