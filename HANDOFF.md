@@ -32,7 +32,7 @@
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
-   (Worker `d5f09880`). **Volume du fil par thème (accueil) : fait en local, pas encore déployé.** Écrans encore au
+   (Worker `d5f09880`). **Volume du fil par thème (accueil) : en ligne** (Worker `3a965815`). Écrans encore au
    style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
@@ -40,7 +40,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `d5f09880` (23/11, nuit), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `3a965815` (23/11, nuit), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -65,7 +65,7 @@
 
 ## Journal
 
-### 23/11/2026 (nuit, après) — Volume du fil par thème (local, pas déployé)
+### 23/11/2026 (nuit, après) — Volume du fil par thème (déployé)
 
 MOH : « fais le graphique du volume du fil par thème ». Nouvelle route **`GET /api/volumes?jours=N`**
 (7 à 120 jours, 60 par défaut, ouverte aux visiteurs) : articles par jour (UTC, sans trou) et par
@@ -82,7 +82,8 @@ selon la largeur ; 3e couleur passée en magenta (le bleu se confondait avec l'a
 Contrôlé en local : accueil à 1440 px en sombre (survol), 375 px en clair (« Part du fil »), sans
 débordement après correction (les longs libellés de pastilles passent à la ligne) ; Calendrier
 terminal inchangé. README mis à jour. **206 tests verts** (worker 55, web 34), typecheck propre.
-**Pas poussé ni déployé.**
+**Poussé et déployé à la demande de MOH** : Worker `3a965815` ; accueil 200, `/api/volumes` sans
+session 401, le bundle en ligne contient le graphique. Pas regardé en ligne connecté.
 
 ### 23/11/2026 (nuit, fin) — Graphiques des séries de la BCE (déployé)
 
