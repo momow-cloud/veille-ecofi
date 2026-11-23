@@ -34,7 +34,7 @@
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
    (Worker `d5f09880`). **Volume du fil par thème (accueil) : en ligne** (Worker `3a965815`). **Historique long des séries et choix de durée : en ligne** (Worker `95e69cba`, historique écrit le 23/11). **19 séries (taux à 10 ans, change, chômage) : en ligne** (Worker `11e274e4`, historique écrit). **Briefing en mode
-   terminal : fait en local le 24/11, à déployer sur demande de MOH.** Écrans encore au style
+   terminal : en ligne** (Worker `9f5c0968`). Écrans encore au style
    éditorial sur grand écran : semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
@@ -42,7 +42,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `b6d87cbe` (24/11, bulle au survol), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `9f5c0968` (24/11, briefing en mode terminal), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -68,7 +68,7 @@
 
 ## Journal
 
-### 24/11/2026 (00 h 30, Paris) — Briefing en mode terminal (local, non déployé)
+### 24/11/2026 (00 h 30, Paris) — Briefing en mode terminal (déployé)
 
 MOH : « pas de dossier, améliore autre chose ». Le briefing était le dernier écran très lu resté
 au style éditorial sur grand écran. **`BriefingTerminal.tsx`**, plein écran à partir de 1024 px :
@@ -80,7 +80,7 @@ le sommaire (points par section, clic = défilement), les échéances des sept p
 étiquette). Fonctions pures `sectionsBriefing` et `sourcesCitees` (`lib/markdown.ts`), testées.
 Vérifié en local avec trois briefings d'essai (retirés ensuite) : 1440 px sombre et clair,
 sommaire et archive cliqués, 375 px clair et sombre, aucune erreur console. 215 tests verts,
-typecheck propre.
+typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c0968` ; accueil, `/briefing`, `/chiffres` 200, `/api/briefings` sans session 401, le nouvel écran est dans le bundle en ligne. Pas regardé en ligne connecté.
 - Contrôle de l'horloge : les collectes de 18 h 47, 20 h 47 et 22 h 47 UTC (23/11) sont parties
   du Worker (`workflow_dispatch`), toutes réussies. **Le briefing de 5 h 35 UTC reste à contrôler.**
 - Vu dans le briefing en ligne du 23/11 (rédigé par le secours Workers AI, pas Gemini) : points
@@ -97,7 +97,7 @@ légende au-dessus du graphique. **Bulle à côté du curseur** (`Graphique.tsx`
 valeur de chaque courbe ; à gauche du trait dans la moitié droite, au-dessus du point le plus haut
 ou en dessous s'il n'y a pas la place. Sert à tous les graphiques (séries, volume du fil).
 Vérifié en local : 1440 px sombre (bitcoin seul, S&P 500 et Nasdaq superposés, bulle à gauche et à
-droite), 375 px clair au toucher dans la feuille du S&P 500. 213 tests verts, typecheck propre.
+droite), 375 px clair au toucher dans la feuille du S&P 500. 213 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c0968` ; accueil, `/briefing`, `/chiffres` 200, `/api/briefings` sans session 401, le nouvel écran est dans le bundle en ligne. Pas regardé en ligne connecté.
 **Poussé et déployé à la demande de MOH** : Worker `b6d87cbe` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la bulle est dans le bundle en ligne.
 
 ### 23/11/2026 (23 h 50 UTC) — Cours de marché et crypto (FRED), déployé
