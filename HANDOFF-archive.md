@@ -2,6 +2,27 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 22/11/2026 (fin d'après-midi) — Clé Gemini posée par MOH, premier briefing réel
+
+MOH a posé `GEMINI_API_KEY` (secret GitHub et secret du Worker ; présence vérifiée par le nom
+seulement). Collecte relancée (run 45040377848, succès) : tri par `gemini-3.5-flash-lite`,
+200 articles jugés, 35 hors champ ; « neuf » des sujets : les trois modèles Gemini en HTTP 503
+« high demand », le secours Workers AI (`mistral-small-3.1`) a pris le relais (74 articles
+évalués dont 22 sans rien de neuf, 30 titres, 9 fusions) ; briefing commun et visiteurs
+écrits par `gemini-3.8-flash` (350 articles, 250 écartés par le plafond, 67 614 caractères de
+prompt) ; jalons : 4 retenus, 11 jalons antérieurs proposés pour `f-taux`.
+
+Briefing du 22/11 relu par Claude : structure respectée (L'essentiel, Macro, Marchés et finance,
+signaux faibles, désaccords, angles), aucun conseil ni objectif de cours. Deux défauts :
+1. **Désaccords entre sources** : les deux camps citent surtout « Recherche – Introductions en
+   bourse (EN) ». Les recherches Google News ciblées portent le nom de la recherche, pas celui du
+   journal, donc deux citations de la même recherche peuvent venir du même journal, ou de deux
+   journaux différents, sans qu'on le sache. Remède proposé (non fait, à décider) : pour les
+   recherches `gn-*`, garder l'éditeur que Google News met en fin de titre comme nom de source
+   affiché et cité.
+2. **Fait à vérifier** : « après le départ de Jensen Huang » (Nvidia), cité à trois sources
+   françaises ; possible glissement, à contrôler par MOH.
+
 ### 22/11/2026 (soir) — Calendrier vérifié sur les sources officielles
 
 À la demande de MOH, Claude a lu dans le navigateur les calendriers officiels (lecture ponctuelle

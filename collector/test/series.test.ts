@@ -46,4 +46,11 @@ describe('relevé des séries de la BCE', () => {
     expect(r.slice(3).every((x) => !x.erreur && x.observations.length === 2)).toBe(true);
     expect(faireFetch).toHaveBeenCalledTimes(SERIES.length + 2);
   });
+
+  it("saute les séries restantes une fois le temps du relevé écoulé", async () => {
+    const faireFetch = csv();
+    const r = await releverSeries({ faireFetch, budgetMs: 0 });
+    expect(r.every((x) => x.erreur === "temps du relevé dépassé")).toBe(true);
+    expect(faireFetch).not.toHaveBeenCalled();
+  });
 });

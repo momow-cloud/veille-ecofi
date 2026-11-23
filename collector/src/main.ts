@@ -18,6 +18,8 @@ if (!aSec && !config) {
 
 const sources = (await lireSources()).filter((s) => s.actif);
 console.log(`Collecte de ${sources.length} sources…`);
+// Séries de la BCE en parallèle des flux : le portail est lent (environ 80 s pour les dix).
+const enCours = releverSeries();
 const resultats = await collecterTout(sources);
 
 for (const { sante } of resultats) {
@@ -28,8 +30,8 @@ const articles = resultats.flatMap((r) => r.articles);
 const echecs = resultats.filter((r) => !r.sante.ok).length;
 console.log(`${articles.length} articles récents, ${echecs} source(s) en échec.`);
 
-// Séries de la BCE : quelques requêtes, une panne du portail ne bloque pas la collecte.
-const series = await releverSeries();
+// Une panne du portail de la BCE ne bloque pas la collecte.
+const series = await enCours;
 for (const r of series) {
   const derniere = r.observations.at(-1);
   console.log(r.erreur ? `  ✗ série ${r.serie.id.padEnd(24)} ${r.erreur}` : `  ✓ série ${r.serie.id.padEnd(24)} ${derniere?.periode} ${derniere?.valeur}`);

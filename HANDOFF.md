@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** Restent deux gestes de MOH (connecteur MCP, jeton de l’horloge), puis les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** Restent deux gestes de MOH (connecteur MCP, jeton de l’horloge, **devenu urgent** : voir Journal du 23/11), puis les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -23,25 +23,23 @@
    portée fine, ce seul dépôt, Actions en lecture-écriture) que MOH crée sur GitHub ; d'ici là,
    les cron de GitHub Actions font le travail (variable `HORLOGE` non posée).
 4. **À juger par MOH (proposé par Claude le 22/11)** :
-   - **grands dossiers : mots-clés resserrés le 22/11 (nuit), non déployés** (voir Journal).
+   - **grands dossiers : mots-clés resserrés le 22/11 (nuit), déployés le 23/11** avec les séries.
      Reste à MOH : un dixième dossier « Dette américaine et Treasuries » ? ;
    - **calendrier : fait le 22/11** (voir Journal). Seule la saison des résultats du 4e trimestre
      (14/01/2027) reste « à vérifier » : la confirmer quand JPMorgan annonce sa date (fin
      décembre). À compléter plus tard : INSEE et Eurostat au-delà de début 2027 (leurs agendas ne
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
-   - **séries de la BCE : faites le 23/11, non déployées** (voir Journal). Écran contrôlé.
-     Reste : déployer **sur sa demande**
-     (`npm run deployer` applique la migration `0002_series` à la D1 distante) ; les chiffres
-     arrivent à la collecte suivante. FRED (clé gratuite) : pas fait, à décider.
+   - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
+     cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
 5. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `9321cb98` (22/11), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `35aa748b` (23/11), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
-  migration `0001_init` appliquée (29 tables) ; `0002_series` en local seulement. Secrets du Worker : `APP_PASSPHRASE`,
+  migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
   `GEMINI_API_KEY` posée par MOH ; pas encore `GITHUB_DISPATCH_TOKEN`. Vérifié par appels
   réels le 22/11 : accueil 200,
@@ -59,10 +57,25 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **194 tests verts** (shared 78, collector 38, worker 54, web 24), typecheck propre (23/11).
+- **195 tests verts** (shared 78, collector 39, worker 54, web 24), typecheck propre (23/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (après-midi) — Séries déployées ; le cron de GitHub ne tient pas
+
+Sur demande de MOH : `main` poussée, `npm run deployer` (migration `0002_series` appliquée à la
+D1 distante, Worker `35aa748b`, qui embarque aussi les mots-clés des grands dossiers du 22/11).
+Vérifié : accueil 200, `/api/series` sans session 401 ; collecte lancée à la main (run
+45189213965) : 1 790 articles, **10 séries sur 10, 242 observations écrites en ligne**.
+Ce run a **dépassé les 10 minutes du job** et a été annulé pendant `jalons` : séries 80 s
+(portail lent), `sujets` 2 min 44, et rattrapage du briefing du jour (2 min 11, par le secours
+Mistral) parce que **GitHub n'a lancé ni le workflow Briefing (jamais exécuté) ni aucune
+collecte entre 03:08 et 14:00 UTC**. Corrigé : les séries partent en parallèle des flux, avec
+un budget total de 150 s (séries restantes sautées au-delà). Le vrai remède reste l'horloge du
+Worker : `GITHUB_DISPATCH_TOKEN` à créer par MOH, puis la variable `HORLOGE`.
+À surveiller : minutes d'Actions d'un dépôt privé (2 000 par mois en gratuit, partagées avec la
+géopo si elle est sur le même compte) ; 12 collectes par jour de 5 à 10 min s'en approchent.
 
 ### 23/11/2026 — Séries de la BCE (fait localement, pas déployé)
 
@@ -103,27 +116,6 @@ trois écrans avant les échéances.
    autres sont gardés tels quels. 180 tests verts. **Pas déployé.** `f-taux` (2) et
    `f-dette-france` (1) paraissent faibles : à surveiller.
 4. **Jeton MCP** : voir « Prochaine étape », point 3.
-
-### 22/11/2026 (fin d'après-midi) — Clé Gemini posée par MOH, premier briefing réel
-
-MOH a posé `GEMINI_API_KEY` (secret GitHub et secret du Worker ; présence vérifiée par le nom
-seulement). Collecte relancée (run 45040377848, succès) : tri par `gemini-3.5-flash-lite`,
-200 articles jugés, 35 hors champ ; « neuf » des sujets : les trois modèles Gemini en HTTP 503
-« high demand », le secours Workers AI (`mistral-small-3.1`) a pris le relais (74 articles
-évalués dont 22 sans rien de neuf, 30 titres, 9 fusions) ; briefing commun et visiteurs
-écrits par `gemini-3.8-flash` (350 articles, 250 écartés par le plafond, 67 614 caractères de
-prompt) ; jalons : 4 retenus, 11 jalons antérieurs proposés pour `f-taux`.
-
-Briefing du 22/11 relu par Claude : structure respectée (L'essentiel, Macro, Marchés et finance,
-signaux faibles, désaccords, angles), aucun conseil ni objectif de cours. Deux défauts :
-1. **Désaccords entre sources** : les deux camps citent surtout « Recherche – Introductions en
-   bourse (EN) ». Les recherches Google News ciblées portent le nom de la recherche, pas celui du
-   journal, donc deux citations de la même recherche peuvent venir du même journal, ou de deux
-   journaux différents, sans qu'on le sache. Remède proposé (non fait, à décider) : pour les
-   recherches `gn-*`, garder l'éditeur que Google News met en fin de titre comme nom de source
-   affiché et cité.
-2. **Fait à vérifier** : « après le départ de Jensen Huang » (Nvidia), cité à trois sources
-   françaises ; possible glissement, à contrôler par MOH.
 
 ## Décisions (et pourquoi)
 

@@ -19,6 +19,11 @@ export interface OptionsReleve {
    * HTML servie en 200, constaté le 23/11/2026) : un second essai suffit le plus souvent.
    */
   attenteMs?: number;
+  /**
+   * Temps total accordé au relevé : passé ce délai, les séries restantes sont sautées (le job
+   * de collecte a 10 minutes en tout ; un relevé complet prend environ 80 s, le 23/11/2026).
+   */
+  budgetMs?: number;
 }
 
 /** Pour le taux directeur (série quotidienne) : trois ans suffisent à voir les derniers changements. */
@@ -49,7 +54,10 @@ export async function releverSerie(s: Serie, { faireFetch = fetch, maintenant = 
 
 /** Les séries l'une après l'autre : le portail bloque les rafales. */
 export async function releverSeries(options: OptionsReleve = {}): Promise<ResultatSerie[]> {
+  const fin = Date.now() + (options.budgetMs ?? 150_000);
   const sortie: ResultatSerie[] = [];
-  for (const s of SERIES) sortie.push(await releverSerie(s, options));
+  for (const s of SERIES) {
+    sortie.push(Date.now() < fin ? await releverSerie(s, options) : { serie: s, observations: [], erreur: 'temps du relevé dépassé' });
+  }
   return sortie;
 }
