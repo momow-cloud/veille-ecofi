@@ -41,7 +41,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `8930eedf` (23/11, clôtures FRED), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `b6d87cbe` (24/11, bulle au survol), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -67,7 +67,7 @@
 
 ## Journal
 
-### 24/11/2026 (nuit) — Bulle de valeur au survol des graphiques (local, non déployé)
+### 24/11/2026 (nuit) — Bulle de valeur au survol des graphiques (déployé)
 
 MOH : « quand je mets le curseur à un endroit, le prix est affiché ». Le survol ne changeait que la
 légende au-dessus du graphique. **Bulle à côté du curseur** (`Graphique.tsx`) : la date et la
@@ -75,7 +75,7 @@ valeur de chaque courbe ; à gauche du trait dans la moitié droite, au-dessus d
 ou en dessous s'il n'y a pas la place. Sert à tous les graphiques (séries, volume du fil).
 Vérifié en local : 1440 px sombre (bitcoin seul, S&P 500 et Nasdaq superposés, bulle à gauche et à
 droite), 375 px clair au toucher dans la feuille du S&P 500. 213 tests verts, typecheck propre.
-**Pas poussé ni déployé.**
+**Poussé et déployé à la demande de MOH** : Worker `b6d87cbe` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la bulle est dans le bundle en ligne.
 
 ### 23/11/2026 (23 h 50 UTC) — Cours de marché et crypto (FRED), déployé
 
