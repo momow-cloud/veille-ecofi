@@ -67,6 +67,16 @@
 
 ## Journal
 
+### 24/11/2026 (nuit) — Bulle de valeur au survol des graphiques (local, non déployé)
+
+MOH : « quand je mets le curseur à un endroit, le prix est affiché ». Le survol ne changeait que la
+légende au-dessus du graphique. **Bulle à côté du curseur** (`Graphique.tsx`) : la date et la
+valeur de chaque courbe ; à gauche du trait dans la moitié droite, au-dessus du point le plus haut
+ou en dessous s'il n'y a pas la place. Sert à tous les graphiques (séries, volume du fil).
+Vérifié en local : 1440 px sombre (bitcoin seul, S&P 500 et Nasdaq superposés, bulle à gauche et à
+droite), 375 px clair au toucher dans la feuille du S&P 500. 213 tests verts, typecheck propre.
+**Pas poussé ni déployé.**
+
 ### 23/11/2026 (23 h 50 UTC) — Cours de marché et crypto (FRED), déployé
 
 MOH : « ajoute aussi tous les cours principaux de la finance et crypto (btc eth) ». Source :
@@ -109,22 +119,6 @@ Les chiffres de la barre d'état mènent à `/chiffres`. Vérifié en local : 14
 209 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `a1863086` ;
 accueil, `/chiffres`, `/calendrier` 200, `/api/series` sans session 401, onglet présent dans le
 front servi.
-
-### 23/11/2026 (23 h 30 UTC) — Chiffres : colonne « 1 an » à 1024 px, familles repliables sur mobile (déployé)
-
-Suite à la vérification de la colonne « Dernier » (voir la note des 9 séries), MOH a dit
-« corrige » :
-- **Calendrier en mode terminal, sous 1280 px** : la colonne « 1 an » est masquée, et l'écart sur
-  un an passe dans la bulle de la valeur. « Dernier » s'élargit à 5,6 rem (90 px, soit 7 px de
-  marge pour « 0,9282 CHF »). Les noms prennent au plus deux lignes (5 sur 19) au lieu de trois.
-  À 1440 px, rien ne change (colonne « 1 an » et courbes présentes).
-- **Mobile** (`Indicateurs.tsx`) : chaque famille a un titre qui se déplie. Seule la première
-  (prix et taux directeur) est ouverte par défaut. Une famille repliée montre ses chiffres sur
-  une ligne (`court` + valeur). Les échéances commencent après **1,5 écran au lieu de 3,7**.
-Contrôlé en local : 1024 px en clair, 1440 px en sombre, 375 px en clair et en sombre (familles
-repliées, « Change de l'euro » déplié par un toucher, 5 cartes) ; pas de débordement. Console :
-seulement le 401 d'avant la reconnexion de MOH. 209 tests verts, typecheck propre.
-**Poussé et déployé à la demande de MOH** : Worker `cf70034b` ; accueil 200, `/api/series` sans session 401, le bundle en ligne contient la nouvelle grille (une minute de cache Cloudflare sur la page d'accueil juste après le déploiement). Pas regardé en ligne connecté.
 
 ## Décisions (et pourquoi)
 

@@ -2,6 +2,22 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (23 h 30 UTC) — Chiffres : colonne « 1 an » à 1024 px, familles repliables sur mobile (déployé)
+
+Suite à la vérification de la colonne « Dernier » (voir la note des 9 séries), MOH a dit
+« corrige » :
+- **Calendrier en mode terminal, sous 1280 px** : la colonne « 1 an » est masquée, et l'écart sur
+  un an passe dans la bulle de la valeur. « Dernier » s'élargit à 5,6 rem (90 px, soit 7 px de
+  marge pour « 0,9282 CHF »). Les noms prennent au plus deux lignes (5 sur 19) au lieu de trois.
+  À 1440 px, rien ne change (colonne « 1 an » et courbes présentes).
+- **Mobile** (`Indicateurs.tsx`) : chaque famille a un titre qui se déplie. Seule la première
+  (prix et taux directeur) est ouverte par défaut. Une famille repliée montre ses chiffres sur
+  une ligne (`court` + valeur). Les échéances commencent après **1,5 écran au lieu de 3,7**.
+Contrôlé en local : 1024 px en clair, 1440 px en sombre, 375 px en clair et en sombre (familles
+repliées, « Change de l'euro » déplié par un toucher, 5 cartes) ; pas de débordement. Console :
+seulement le 401 d'avant la reconnexion de MOH. 209 tests verts, typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `cf70034b` ; accueil 200, `/api/series` sans session 401, le bundle en ligne contient la nouvelle grille (une minute de cache Cloudflare sur la page d'accueil juste après le déploiement). Pas regardé en ligne connecté.
+
 ### 23/11/2026 (22 h UTC) — Horloge du Worker en service
 
 MOH a posé `GITHUB_DISPATCH_TOKEN` dans le Worker (nom vérifié dans `wrangler secret list`,

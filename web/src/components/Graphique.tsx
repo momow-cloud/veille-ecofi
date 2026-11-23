@@ -109,6 +109,44 @@ export function Graphique({
 
   const lectureA = (c: (typeof avecDonnees)[number], t: number | null) => (t === null ? c.observations.at(-1) : valeurA(c, t));
 
+  /**
+   * Bulle au point survolé : la date et la valeur de chaque courbe, à côté du curseur. Elle passe à
+   * gauche du trait dans la moitié droite du graphique, pour ne jamais sortir du cadre.
+   */
+  function Bulle() {
+    if (survol === null) return null;
+    const lues = avecDonnees.flatMap((c) => {
+      const o = valeurA(c, survol);
+      return o ? [{ c, o }] : [];
+    });
+    if (lues.length === 0) return null;
+    const px = x(survol);
+    const aGauche = px > L / 2;
+    // Au-dessus du point le plus haut, sans le couvrir ; en dessous du plus bas s'il n'y a pas la place.
+    const hauteurBulle = 22 + lues.length * 17;
+    const ys = lues.map(({ o }) => y(o.valeur));
+    const dessus = Math.min(...ys) - hauteurBulle - 8;
+    const haut = dessus >= 0 ? dessus : Math.min(Math.max(...ys) + 10, H - hauteurBulle);
+    return (
+      <div
+        aria-hidden
+        className="pointer-events-none absolute z-10 rounded-md border border-trait bg-surface px-2 py-1 font-mono text-[0.72rem] whitespace-nowrap shadow-md tabular-nums"
+        style={{ top: Math.max(haut, 0), left: px, transform: aGauche ? 'translateX(calc(-100% - 10px))' : 'translateX(10px)' }}
+      >
+        <div className="text-[0.62rem] tracking-wider text-encre-3 uppercase">{libelleDate(survol)}</div>
+        {lues.map(({ c, o }) => (
+          <div key={c.id} className="flex items-center gap-1.5">
+            <svg width="10" height="6" aria-hidden className="shrink-0">
+              <line x1="0" y1="3" x2="10" y2="3" stroke={trace(c.id).couleur} strokeWidth="2" strokeDasharray={trace(c.id).tirets} />
+            </svg>
+            {lues.length > 1 && <span className="text-encre-3">{c.libelle}</span>}
+            <span className="font-semibold text-encre">{c.formater(o.valeur)}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <figure className="m-0">
       {/* Légende : valeur de chaque courbe à la date survolée, ou sa dernière valeur. */}
@@ -184,6 +222,7 @@ export function Graphique({
             </g>
           )}
         </svg>
+        {survol !== null && <Bulle />}
       </div>
     </figure>
   );
