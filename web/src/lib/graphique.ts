@@ -66,6 +66,7 @@ export function points(c: Courbe, [debut, fin]: [number, number]): { t: number; 
 
 /** Graduations « rondes » de l'axe des valeurs (pas de 1, 2, 2,5 ou 5 × 10ⁿ), qui encadrent min et max. */
 export function graduations(min: number, max: number, cible = 4): number[] {
+  if (min === max && min === 0) max = 1;
   if (min === max) {
     min -= 0.5;
     max += 0.5;
@@ -77,6 +78,42 @@ export function graduations(min: number, max: number, cible = 4): number[] {
   const sortie: number[] = [];
   for (let v = premier; v < max + pas - 1e-9; v += pas) sortie.push(Math.round(v / pas) * pas);
   return sortie.map((v) => Number(v.toFixed(6)));
+}
+
+const JOUR_AXE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const MOIS_AXE = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+
+/**
+ * Graduations de l'axe du temps : des lundis (toutes les 1, 2 ou 4 semaines) sur moins de
+ * quatre mois, des débuts de mois au-delà. Sept étiquettes au plus.
+ */
+export function gradesTemps(debut: number, fin: number): { t: number; libelle: string }[] {
+  const jours = (fin - debut) / JOUR_MS;
+  if (jours > 120) return moisGradues(debut, fin).map((t) => ({ t, libelle: MOIS_AXE.format(new Date(t)).replace('.', '') }));
+  if (jours <= 14) {
+    // Fenêtre courte : un jour sur un ou deux, à partir du premier.
+    const pasJours = Math.ceil((jours + 1) / 7);
+    const tous: { t: number; libelle: string }[] = [];
+    for (let t = debut; t <= fin; t += pasJours * JOUR_MS) tous.push({ t, libelle: JOUR_AXE.format(new Date(t)).replace('.', '') });
+    return tous;
+  }
+  const pas = [1, 2, 4].find((s) => jours / (7 * s) <= 7) ?? 4;
+  const d = new Date(debut);
+  // Premier lundi à partir du début (getUTCDay : 0 = dimanche).
+  let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  if (t < debut) t += JOUR_MS;
+  while (new Date(t).getUTCDay() !== 1) t += JOUR_MS;
+  const sortie: { t: number; libelle: string }[] = [];
+  for (; t <= fin; t += pas * 7 * JOUR_MS) sortie.push({ t, libelle: JOUR_AXE.format(new Date(t)).replace('.', '') });
+  return sortie;
+}
+
+/** Moyenne mobile sur `n` valeurs (les premières sur ce qu'il y a). */
+export function moyenneMobile(valeurs: number[], n: number): number[] {
+  return valeurs.map((_, i) => {
+    const fenetre = valeurs.slice(Math.max(0, i - n + 1), i + 1);
+    return fenetre.reduce((a, b) => a + b, 0) / fenetre.length;
+  });
 }
 
 /** Débuts de mois à étiqueter sur l'axe du temps : tous les 1, 2, 3, 6 ou 12 mois, six au plus. */

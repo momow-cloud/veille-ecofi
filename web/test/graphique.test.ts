@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fenetre, graduations, instant, moisGradues, points, valeurA, type Courbe } from '../src/lib/graphique';
+import { fenetre, gradesTemps, graduations, instant, moisGradues, moyenneMobile, points, valeurA, type Courbe } from '../src/lib/graphique';
 
 const mensuelle: Courbe = { id: 'ipch', escalier: false, observations: [{ periode: '2025-01', valeur: 2.5 }, { periode: '2025-02', valeur: 2.3 }, { periode: '2025-03', valeur: 2.2 }] };
 const escalier: Courbe = { id: 'depot', escalier: true, observations: [{ periode: '2024-06-12', valeur: 3.75 }, { periode: '2025-01-29', valeur: 2.75 }, { periode: '2025-03-12', valeur: 2.5 }] };
@@ -45,5 +45,31 @@ describe('graphique des séries', () => {
     expect(g.length).toBeLessThanOrEqual(6);
     expect(g.map((t) => new Date(t).toISOString().slice(0, 7))).toEqual(['2025-01', '2025-07', '2026-01', '2026-07']);
     expect(moisGradues(instant('2025-01'), instant('2025-04')).map((t) => new Date(t).toISOString().slice(0, 7))).toEqual(['2025-01', '2025-02', '2025-03', '2025-04']);
+  });
+});
+
+describe('axe des jours et moyenne mobile', () => {
+  it('gradue par lundis sur moins de quatre mois', () => {
+    const g = gradesTemps(instant('2026-09-25'), instant('2026-11-23'));
+    expect(g.length).toBeLessThanOrEqual(7);
+    expect(g.every(({ t }) => new Date(t).getUTCDay() === 1)).toBe(true);
+    expect(g[0]?.t).toBe(instant('2026-09-28'));
+    expect(gradesTemps(instant('2025-01'), instant('2026-10')).every(({ t }) => new Date(t).getUTCDate() === 1)).toBe(true);
+  });
+
+  it('lisse sur sept jours, en commençant sur ce qui existe', () => {
+    expect(moyenneMobile([7, 0, 7, 0, 7, 0, 7, 0], 7).map((v) => Math.round(v * 100) / 100)).toEqual([7, 3.5, 4.67, 3.5, 4.2, 3.5, 4, 3]);
+  });
+
+  it('gradue une série toute à zéro', () => {
+    expect(graduations(0, 0)[0]).toBe(0);
+  });
+});
+
+describe('axe des jours sur une fenêtre courte', () => {
+  it('gradue un jour sur un ou deux, sept étiquettes au plus', () => {
+    const g = gradesTemps(instant('2026-11-16'), instant('2026-11-22'));
+    expect(g).toHaveLength(7);
+    expect(gradesTemps(instant('2026-11-09'), instant('2026-11-22')).length).toBeLessThanOrEqual(7);
   });
 });

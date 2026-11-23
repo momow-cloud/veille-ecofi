@@ -2,6 +2,30 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 23/11/2026 (nuit) — Terminal façon Bloomberg (déployé)
+
+MOH : « ce terminal doit faire un peu plus Bloomberg que veille géopo ». Classe `.terminal` posée
+par `Coquille` sur le fil et le catalogue, active à partir de 1024 px seulement (mobile intact) :
+en sombre, noir franc et ambre `#ffa028` ; en clair, papier et ambre foncé `#a4500a` ; angles
+droits (rayons Tailwind redéfinis). Nouvelle classe `.bandeau` (capitales, chasse fixe, ambre sur
+fond noir) pour les séparateurs de jour, les titres du panneau de filtres et les notes. Vues du
+fil en touches de fonction, lignes numérotées « 1) », sources en capitales, boutons du détail
+encadrés, titre et chapô du détail en sans-serif. Barre d'état `.barre-terminal`, toujours sombre :
+heure sur pavé ambre, libellés `SRC`, `COLL`, `24H`, `BRIEF` (détail au survol). Mesuré : **4
+chiffres à 1024 px** (2 avant), 7 à 1440 px ; pas de débordement, console vide ; contrôlé en clair
+et en sombre, mobile 375 px inchangé. 195 tests verts, typecheck propre.
+**Poussé et déployé à la demande de MOH** : Worker `1f963a41` ; accueil 200, `/api/series` sans
+session 401, la feuille de style en ligne contient `.barre-terminal`. Pas regardé en ligne dans un
+navigateur connecté.
+**Ensuite (« continue à améliorer le terminal »), déployé (Worker `ff4afa34`)** : en-têtes de colonnes
+au-dessus du fil (`N° · HEURE · TITRE · SOURCE`, `DURÉE · AFFAIRE` en « Du moment », grille
+commune `GRILLE`) ; heure en ambre gras pour un article de moins d'une heure ; bandeau en tête du
+détail (« Article », « Article · abonné », « Affaire suivie ») qui porte les boutons agrandir et
+replier ; **agenda des 14 jours** (six échéances au plus, lien vers le Calendrier) en bas de la
+colonne de gauche ; colonne source réduite sous 1280 px. Contrôlé à 1440 px en sombre et 1024 px
+en clair ; pas de débordement, console vide ; 195 tests verts, typecheck propre.
+Vérifié en ligne : accueil 200, `/api/series` sans session 401, le bundle contient l'agenda.
+
 ### 23/11/2026 (soir) — Barre d'état du terminal : chiffres de la BCE et prochaine échéance
 
 MOH a demandé de « continuer à améliorer le terminal ». La barre d'état du grand écran

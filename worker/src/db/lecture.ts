@@ -130,6 +130,39 @@ export interface EtatGeneral {
   dossiers: { id: string; titre: string; nouveaux24h: number }[];
 }
 
+export interface VolumesThemes {
+  /** Jours (AAAA-MM-JJ, UTC), du plus ancien à aujourd'hui, sans trou. */
+  jours: string[];
+  /** Articles retenus par jour (hors champ exclus). */
+  total: number[];
+  /** Pour chaque thème, articles par jour, aligné sur `jours`. */
+  themes: Record<string, number[]>;
+}
+
+/** Volume du fil par jour et par thème sur les `jours` derniers jours (aujourd'hui compris, encore incomplet). */
+export async function volumesParTheme(db: D1Database, jours: number, maintenant = new Date()): Promise<VolumesThemes> {
+  const fin = maintenant.toISOString().slice(0, 10);
+  const debut = new Date(Date.parse(`${fin}T00:00:00Z`) - (jours - 1) * 86_400_000).toISOString().slice(0, 10);
+  const liste = Array.from({ length: jours }, (_, i) => new Date(Date.parse(`${debut}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10));
+  // Les noms de colonnes viennent des constantes du code, jamais de l'utilisateur.
+  const sommes = THEMES.map((t) => `SUM(themes LIKE '%,${t},%') AS "${t}"`).join(', ');
+  const { results } = await db
+    .prepare(
+      `SELECT substr(publie_le, 1, 10) AS jour, COUNT(*) AS total, ${sommes}
+       FROM articles WHERE publie_le >= ? AND publie_le <= ? AND COALESCE(hors_champ, 0) = 0
+       GROUP BY jour`,
+    )
+    .bind(`${debut}T00:00:00`, maintenant.toISOString())
+    .all<Record<string, number | string | null>>();
+  const parJour = new Map(results.map((r) => [String(r.jour), r]));
+  const lire = (j: string, col: string) => Number(parJour.get(j)?.[col] ?? 0);
+  return {
+    jours: liste,
+    total: liste.map((j) => lire(j, 'total')),
+    themes: Object.fromEntries(THEMES.map((t) => [t, liste.map((j) => lire(j, t))])),
+  };
+}
+
 /** Vue d'ensemble pour la barre d'état et le panneau latéral du mode terminal. */
 export async function etatGeneral(db: D1Database, aujourdhui: string, compte: string): Promise<EtatGeneral> {
   const depuis = new Date(Date.now() - 86_400_000).toISOString();

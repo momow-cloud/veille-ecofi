@@ -254,6 +254,7 @@ describe('comptes', () => {
     expect((await api('/briefings/dernier')).corps.briefing.contenu).toContain('Ukraine');
     expect((await en(visiteur, '/articles')).statut).toBe(200);
     expect((await en(visiteur, '/etat')).corps.dossiers).toEqual([]);
+    expect((await en(visiteur, '/volumes')).statut).toBe(200);
     for (const [methode, chemin] of [
       ['GET', '/dossiers'],
       ['GET', '/pieces'],
@@ -517,6 +518,24 @@ describe('état général', () => {
     expect(corps.dossiers).toEqual([expect.objectContaining({ titre: 'Taïwan', nouveaux24h: 1 })]);
     expect(corps.briefingDuJour).toBeNull();
     expect(corps.derniereCollecte).toBeTruthy();
+  });
+
+  it('compte le volume du fil par jour et par thème, sans trou ni article hors fenêtre', async () => {
+    const donnees = await jeuDeDonnees();
+    donnees.articles.push(
+      await article('https://rfi.fr/ancien', { themes: ['commerce'], publieLe: ilYa(24 * 20) }),
+      await article('https://rfi.fr/tres-ancien', { themes: ['commerce'], publieLe: ilYa(24 * 40) }),
+    );
+    await ingerer(donnees);
+    const { statut, corps } = await api('/volumes?jours=30');
+    expect(statut).toBe(200);
+    expect(corps.jours).toHaveLength(30);
+    expect(corps.jours.at(-1)).toBe(new Date().toISOString().slice(0, 10));
+    expect(corps.total.reduce((a: number, b: number) => a + b, 0)).toBe(4);
+    expect(corps.themes['commerce'].reduce((a: number, b: number) => a + b, 0)).toBe(2);
+    expect(corps.themes['politique-monetaire'].reduce((a: number, b: number) => a + b, 0)).toBe(1);
+    expect((await api('/volumes?jours=9999')).corps.jours).toHaveLength(120);
+    expect((await api('/volumes?jours=abc')).corps.jours).toHaveLength(60);
   });
 });
 

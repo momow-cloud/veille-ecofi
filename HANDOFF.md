@@ -32,7 +32,7 @@
 5. **Terminal façon Bloomberg** (23/11, nuit) : en ligne avec la deuxième passe (en-têtes de
    colonnes, agenda, bandeau du détail), Worker `ff4afa34`. **Calendrier en mode terminal : en
    ligne** (Worker `9bc6e804`). **Graphiques des séries de la BCE : en ligne**
-   (Worker `d5f09880`). Écrans encore au
+   (Worker `d5f09880`). **Volume du fil par thème (accueil) : fait en local, pas encore déployé.** Écrans encore au
    style éditorial sur grand écran : briefing, semaine, dossiers, grands dossiers.
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
@@ -60,10 +60,29 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **201 tests verts** (shared 78, collector 39, worker 54, web 30), typecheck propre (23/11).
+- **206 tests verts** (shared 78, collector 39, worker 55, web 34), typecheck propre (23/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 23/11/2026 (nuit, après) — Volume du fil par thème (local, pas déployé)
+
+MOH : « fais le graphique du volume du fil par thème ». Nouvelle route **`GET /api/volumes?jours=N`**
+(7 à 120 jours, 60 par défaut, ouverte aux visiteurs) : articles par jour (UTC, sans trou) et par
+thème, hors champ exclus (`volumesParTheme`, `worker/src/db/lecture.ts`, 1 test). Sur l'**accueil**,
+rubrique « Volume du fil par thème » (`web/src/components/VolumesThemes.tsx`) : moyenne mobile sur
+7 jours, aujourd'hui exclu (incomplet), 30/60/120 j, **« Articles / jour » ou « Part du fil »**
+(rapporté au total du jour lissé), trois thèmes les plus présents par défaut, jusqu'à quatre au
+choix par des pastilles (avec le total de la période), survol qui donne le compte brut du jour.
+Le graphique part du **premier jour où la base a des articles** (la base date du 22/11 : en ligne,
+il n'y aura d'abord qu'une dizaine de jours).
+Le graphique des séries est devenu un composant générique `Graphique.tsx` (`GraphiqueSeries` n'est
+plus qu'une enveloppe) ; axe du temps par jours ou lundis sous quatre mois, étiquettes espacées
+selon la largeur ; 3e couleur passée en magenta (le bleu se confondait avec l'accent hors terminal).
+Contrôlé en local : accueil à 1440 px en sombre (survol), 375 px en clair (« Part du fil »), sans
+débordement après correction (les longs libellés de pastilles passent à la ligne) ; Calendrier
+terminal inchangé. README mis à jour. **206 tests verts** (worker 55, web 34), typecheck propre.
+**Pas poussé ni déployé.**
 
 ### 23/11/2026 (nuit, fin) — Graphiques des séries de la BCE (déployé)
 
@@ -102,30 +121,6 @@ Contrôlé en local : 1440 px en sombre, 1024 px en clair, 375 px ; pas de débo
 vide. 195 tests verts, typecheck propre.
 **Poussé et déployé à la demande de MOH** : Worker `9bc6e804` ; accueil 200, `/api/series` sans
 session 401, le bundle en ligne contient le calendrier terminal. Pas regardé en ligne connecté.
-
-### 23/11/2026 (nuit) — Terminal façon Bloomberg (déployé)
-
-MOH : « ce terminal doit faire un peu plus Bloomberg que veille géopo ». Classe `.terminal` posée
-par `Coquille` sur le fil et le catalogue, active à partir de 1024 px seulement (mobile intact) :
-en sombre, noir franc et ambre `#ffa028` ; en clair, papier et ambre foncé `#a4500a` ; angles
-droits (rayons Tailwind redéfinis). Nouvelle classe `.bandeau` (capitales, chasse fixe, ambre sur
-fond noir) pour les séparateurs de jour, les titres du panneau de filtres et les notes. Vues du
-fil en touches de fonction, lignes numérotées « 1) », sources en capitales, boutons du détail
-encadrés, titre et chapô du détail en sans-serif. Barre d'état `.barre-terminal`, toujours sombre :
-heure sur pavé ambre, libellés `SRC`, `COLL`, `24H`, `BRIEF` (détail au survol). Mesuré : **4
-chiffres à 1024 px** (2 avant), 7 à 1440 px ; pas de débordement, console vide ; contrôlé en clair
-et en sombre, mobile 375 px inchangé. 195 tests verts, typecheck propre.
-**Poussé et déployé à la demande de MOH** : Worker `1f963a41` ; accueil 200, `/api/series` sans
-session 401, la feuille de style en ligne contient `.barre-terminal`. Pas regardé en ligne dans un
-navigateur connecté.
-**Ensuite (« continue à améliorer le terminal »), déployé (Worker `ff4afa34`)** : en-têtes de colonnes
-au-dessus du fil (`N° · HEURE · TITRE · SOURCE`, `DURÉE · AFFAIRE` en « Du moment », grille
-commune `GRILLE`) ; heure en ambre gras pour un article de moins d'une heure ; bandeau en tête du
-détail (« Article », « Article · abonné », « Affaire suivie ») qui porte les boutons agrandir et
-replier ; **agenda des 14 jours** (six échéances au plus, lien vers le Calendrier) en bas de la
-colonne de gauche ; colonne source réduite sous 1280 px. Contrôlé à 1440 px en sombre et 1024 px
-en clair ; pas de débordement, console vide ; 195 tests verts, typecheck propre.
-Vérifié en ligne : accueil 200, `/api/series` sans session 401, le bundle contient l'agenda.
 
 ## Décisions (et pourquoi)
 

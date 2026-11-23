@@ -45,7 +45,7 @@ import {
   type PageArticles,
 } from '../db/articles.ts';
 import * as atelier from '../db/atelier.ts';
-import { datesBriefings, etatGeneral, exporter, lireBriefing, listerSources } from '../db/lecture.ts';
+import { datesBriefings, etatGeneral, exporter, lireBriefing, listerSources, volumesParTheme } from '../db/lecture.ts';
 import { lireSeries } from '../db/series.ts';
 import { secoursIa } from '../secours.ts';
 import * as jalons from '../db/jalons.ts';
@@ -659,6 +659,12 @@ app.get('/sources', async (c) => c.json({ sources: await listerSources(c.env.DB)
 
 // Séries de la BCE (taux directeur, inflation, monnaie, crédit) : lecture pour tous les comptes.
 app.get('/series', async (c) => c.json(await lireSeries(c.env.DB)));
+
+// Volume du fil par jour et par thème (7 à 120 jours, 60 par défaut) : lecture pour tous les comptes.
+app.get('/volumes', async (c) => {
+  const jours = Math.min(120, Math.max(7, Math.trunc(Number(c.req.query('jours') ?? 60)) || 60));
+  return c.json(await volumesParTheme(c.env.DB, jours));
+});
 
 app.get('/etat', async (c) => c.json(await etatGeneral(c.env.DB, dateParis(), moi(c).id)));
 

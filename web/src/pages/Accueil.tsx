@@ -8,6 +8,7 @@ import {
   Activity,
   ArrowRight,
   CalendarRange,
+  ChartLine,
   Crosshair,
   Hourglass,
   FileText,
@@ -31,6 +32,7 @@ import { useDroits, useFiltres, useSession } from '@/stores';
 import { useDeconnexion } from '@/components/Compte';
 import { titreLigne } from '@/components/Sujet';
 import { ListeGrandsDossiers } from '@/components/GrandsDossiers';
+import { VolumesThemes } from '@/components/VolumesThemes';
 
 export function Accueil() {
   const [, aller] = useLocation();
@@ -134,6 +136,10 @@ export function Accueil() {
           </Grille>
         </Rubrique>
       ))}
+
+      <Rubrique titre="Volume du fil par thème" aide="pour voir un thème monter" icone={<ChartLine size={16} />}>
+        <VolumesThemes />
+      </Rubrique>
 
       {etat && etat.dossiers.length > 0 && (
         <Rubrique titre="Mes dossiers">
