@@ -29,15 +29,15 @@
      vont pas plus loin), réunion de décembre 2027 de la Fed (pas encore publiée) ;
    - **séries de la BCE : en ligne le 23/11**, chiffres relevés. À juger : sur mobile, les 10
      cartes passent avant les échéances (replier ?). FRED (clé gratuite) : pas fait, à décider.
-5. **Barre d'état du terminal (23/11, soir) : faite en local, pas déployée.** À déployer quand
-   MOH le demande (`npm run deployer`) ; il juge alors si trois chiffres à 1440 px lui suffisent.
+5. **Barre d'état du terminal (23/11, soir) : en ligne** (Worker `d8320c59`). À juger par MOH :
+   trois chiffres à 1440 px lui suffisent-ils (sinon libellés plus courts, ou sans les écarts) ?
 6. Ensuite, comme pour la géopo : **écrire les premiers dossiers** (état des lieux, thèse,
    indicateurs). Sans eux, le briefing sort un digest générique.
 
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `35aa748b` (23/11), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `d8320c59` (23/11, soir), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -78,7 +78,9 @@ dernière décision (2,00 %, +0,50 pt). Le correctif vaut pour la carte du Calen
 briefing et l'outil MCP. Test réécrit, 195 verts, typecheck propre.
 Vérifié en local après connexion de MOH dans le panneau : 1440 px en clair, 1024 px en sombre,
 aucun chiffre coupé, pas de débordement, console vide, carte du dépôt « +0,50 pt sur un an ».
-**Pas déployé.**
+**Poussé et déployé à la demande de MOH** : Worker `d8320c59`. Vérifié : accueil 200,
+`/api/series` sans session 401, le bundle en ligne contient la nouvelle barre. La barre en ligne
+n'a pas été regardée dans un navigateur connecté.
 
 ### 23/11/2026 (après-midi) — Séries déployées ; le cron de GitHub ne tient pas
 
