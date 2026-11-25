@@ -8,9 +8,11 @@
 
 **En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). Reste : les dossiers.
 
-0. **Pistes suivantes de la liste quantleak (voir Décisions, 25/11)** : taux directeurs de la BRI,
-   positions CFTC, Fiscal Data (adjudications du Trésor), CAC 40 / DAX / or (le scraping est
-   permis désormais). À choisir avec MOH.
+0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
+   (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
+   SOFR, banques centrales BRI, panneau « Mouvements », CFTC, CAC/DAX par Boursorama après
+   lecture de ses conditions). À choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
+   attendent sa décision.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
