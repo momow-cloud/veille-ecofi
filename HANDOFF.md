@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; les collectes remplissent la dernière séance, le premier relevé historique de la semaine (ou un lancement à la main du workflow Historique des séries) remplira l'année de comparaison. Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). Reste : les dossiers.
 
 0. **Pistes suivantes de la liste quantleak (voir Décisions, 25/11)** : taux directeurs de la BRI,
    positions CFTC, Fiscal Data (adjudications du Trésor), CAC 40 / DAX / or (le scraping est
@@ -93,8 +93,10 @@ des maturités logarithmique. Vérifié en local avec le vrai historique (21 sé
 1440 px sombre, 375 px clair et sombre, onglet zone euro, case « 1 sem. » ; aucune erreur
 console. 227 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
 `5878dc1e` ; accueil et `/chiffres` 200, `/api/courbes` sans session 401, l'écran est dans le
-bundle en ligne. Courbes vides en ligne jusqu'à la collecte suivante (22 h 47 UTC) ; la
-comparaison à un an attend le relevé historique. Pas regardé en ligne connecté.
+bundle en ligne. Workflow **Historique des séries** lancé à la main (demande de MOH) : 50
+séries, 31 253 observations, aucun échec ; `lire_indicateurs` (MCP, en ligne) rend les deux
+courbes aux quatre dates (séance du 24/11, un an : 24/11/2025). Écran pas regardé en ligne
+connecté.
 
 ### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (déployé)
 
