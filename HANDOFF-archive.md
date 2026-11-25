@@ -2,6 +2,16 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 24/11/2026 (nuit) — Bulle de valeur au survol des graphiques (déployé)
+
+MOH : « quand je mets le curseur à un endroit, le prix est affiché ». Le survol ne changeait que la
+légende au-dessus du graphique. **Bulle à côté du curseur** (`Graphique.tsx`) : la date et la
+valeur de chaque courbe ; à gauche du trait dans la moitié droite, au-dessus du point le plus haut
+ou en dessous s'il n'y a pas la place. Sert à tous les graphiques (séries, volume du fil).
+Vérifié en local : 1440 px sombre (bitcoin seul, S&P 500 et Nasdaq superposés, bulle à gauche et à
+droite), 375 px clair au toucher dans la feuille du S&P 500. 213 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c0968` ; accueil, `/briefing`, `/chiffres` 200, `/api/briefings` sans session 401, le nouvel écran est dans le bundle en ligne. Pas regardé en ligne connecté.
+**Poussé et déployé à la demande de MOH** : Worker `b6d87cbe` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la bulle est dans le bundle en ligne.
+
 ### 23/11/2026 (23 h 50 UTC) — Cours de marché et crypto (FRED), déployé
 
 MOH : « ajoute aussi tous les cours principaux de la finance et crypto (btc eth) ». Source :

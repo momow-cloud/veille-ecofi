@@ -19,8 +19,10 @@ import { Markdown } from './ui';
 /** Titre à afficher pour une ligne du fil : celui du sujet s'il existe. */
 export const titreLigne = (a: Article) => a.sujet?.titre ?? a.titre;
 
-export function useSujet(id: string | null | undefined): DetailSujet | null | 'chargement' {
-  const [detail, setDetail] = useState<DetailSujet | null | 'chargement'>(null);
+/** Détail d'un sujet ; `erreur` : le chargement a échoué (la feuille le dit au lieu d'attendre). */
+export function useSujet(id: string | null | undefined): { detail: DetailSujet | null | 'chargement' | 'erreur'; recharger: () => void } {
+  const [detail, setDetail] = useState<DetailSujet | null | 'chargement' | 'erreur'>(null);
+  const [essai, setEssai] = useState(0);
   useEffect(() => {
     if (!id) {
       setDetail(null);
@@ -30,13 +32,13 @@ export function useSujet(id: string | null | undefined): DetailSujet | null | 'c
     setDetail('chargement');
     api.sujet(id).then(
       (d) => actif && setDetail(d),
-      () => actif && setDetail(null),
+      () => actif && setDetail('erreur'),
     );
     return () => {
       actif = false;
     };
-  }, [id]);
-  return detail;
+  }, [id, essai]);
+  return { detail, recharger: useCallback(() => setEssai((n) => n + 1), []) };
 }
 
 export function ChronologieSujet({ detail, courant }: { detail: DetailSujet; courant?: string }) {
@@ -144,7 +146,7 @@ export function SuiviSujet({ id, courant }: { id: string; courant?: string }) {
   const [pile, setPile] = useState<{ id: string; titre: string }[]>([]);
   useEffect(() => setPile([]), [id]);
   const affiche = pile.at(-1);
-  const detail = useSujet(affiche?.id ?? id);
+  const { detail, recharger } = useSujet(affiche?.id ?? id);
 
   return (
     <div>
@@ -157,15 +159,22 @@ export function SuiviSujet({ id, courant }: { id: string; courant?: string }) {
             <ArrowLeft size={12} /> Retour
           </button>
           <h3 className="mt-1.5 font-texte text-[1.1rem] leading-snug font-semibold">{affiche.titre}</h3>
-          {detail && detail !== 'chargement' && (
+          {detail && detail !== 'chargement' && detail !== 'erreur' && (
             <p className="mt-0.5 font-mono text-[0.68rem] tracking-wide text-encre-3 uppercase">
               {detail.sujet.nbSources} sources · {detail.sujet.nbArticles} articles · depuis {depuis(detail.sujet.debut)}
             </p>
           )}
         </div>
       )}
-      {detail === 'chargement' || detail === null ? (
-        <p className="font-mono text-xs text-encre-3">…</p>
+      {detail === 'erreur' ? (
+        <div className="text-[0.88rem] text-encre-2">
+          <p>Le suivi de ce sujet n’a pas pu être chargé.</p>
+          <button type="button" onClick={recharger} className="mt-2 flex min-h-10 items-center gap-1.5 font-semibold text-accent">
+            <RotateCw size={14} aria-hidden /> Réessayer
+          </button>
+        </div>
+      ) : detail === 'chargement' || detail === null ? (
+        <p className="animate-pulse font-mono text-xs text-encre-3">Chargement du suivi…</p>
       ) : (
         <>
           <ChronologieSujet detail={detail} {...(affiche ? {} : { courant })} />

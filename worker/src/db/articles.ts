@@ -436,15 +436,32 @@ export async function listerMoment(db: D1Database, f: FiltresArticles, limite = 
   return { articles, suivant: null };
 }
 
+/**
+ * D1 en ligne refuse une requête de plus de 100 paramètres liés (la D1 locale l'accepte : le
+ * défaut ne se voyait qu'en production). Les listes `IN (…)` de longueur variable passent donc
+ * par paquets. Le 25/11/2026, le suivi des sujets de plus de 99 articles restait sur « … ».
+ */
+export const PAQUET_D1 = 90;
+
+export function paquets<T>(liste: T[], taille = PAQUET_D1): T[][] {
+  const sortie: T[][] = [];
+  for (let i = 0; i < liste.length; i += taille) sortie.push(liste.slice(i, i + taille));
+  return sortie;
+}
+
 export async function articlesParIds(db: D1Database, ids: string[]): Promise<ArticleVue[]> {
   if (ids.length === 0) return [];
-  const { results } = await db
-    .prepare(
-      `SELECT ${COLONNES} FROM articles a LEFT JOIN sources s ON s.id = a.source_id
-       WHERE a.id IN (${ids.map(() => '?').join(',')})`,
-    )
-    .bind(...ids)
-    .all<LigneArticle>();
+  const lots = await db.batch<LigneArticle>(
+    paquets([...new Set(ids)]).map((p) =>
+      db
+        .prepare(
+          `SELECT ${COLONNES} FROM articles a LEFT JOIN sources s ON s.id = a.source_id
+           WHERE a.id IN (${p.map(() => '?').join(',')})`,
+        )
+        .bind(...p),
+    ),
+  );
+  const results = lots.flatMap((l) => l.results ?? []);
   const parId = new Map(results.map((l) => [l.id, versVue(l)]));
   return ids.map((id) => parId.get(id)).filter((a): a is ArticleVue => Boolean(a));
 }
@@ -464,11 +481,12 @@ export async function marquerFavori(db: D1Database, compte: string, id: string, 
 /** Remplace le drapeau `favori` (« favori de quelqu'un ») par celui du compte connecté. */
 export async function avecFavoris<T extends { id: string; favori: boolean }>(db: D1Database, compte: string, articles: T[]): Promise<T[]> {
   if (articles.length === 0) return articles;
-  const ids = [...new Set(articles.map((a) => a.id))].slice(0, 400);
-  const { results } = await db
-    .prepare(`SELECT article_id FROM favoris WHERE compte_id = ? AND article_id IN (${ids.map(() => '?').join(',')})`)
-    .bind(compte, ...ids)
-    .all<{ article_id: string }>();
-  const siens = new Set(results.map((r) => r.article_id));
+  const ids = [...new Set(articles.map((a) => a.id))];
+  const lots = await db.batch<{ article_id: string }>(
+    paquets(ids).map((p) =>
+      db.prepare(`SELECT article_id FROM favoris WHERE compte_id = ? AND article_id IN (${p.map(() => '?').join(',')})`).bind(compte, ...p),
+    ),
+  );
+  const siens = new Set(lots.flatMap((l) => l.results ?? []).map((r) => r.article_id));
   return articles.map((a) => ({ ...a, favori: siens.has(a.id) }));
 }

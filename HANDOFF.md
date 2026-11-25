@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé en local le 25/11, à déployer sur demande de MOH.** Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -64,10 +64,25 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **219 tests verts** (shared 82, collector 45, worker 55, web 37), typecheck propre (24/11).
+- **221 tests verts** (shared 82, collector 45, worker 57, web 37), typecheck propre (24/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (local, non déployé)
+
+MOH : dans le fil « Du moment », toucher le nombre de sources ouvrait une feuille vide, « … ».
+**Cause** : `avecFavoris` liait jusqu'à 400 paramètres dans une requête ; D1 en ligne en refuse
+plus de 100 (la D1 locale les accepte, d'où un défaut invisible en local). `/api/sujets/:id`
+échouait donc pour tout sujet de 100 articles ou plus (4 en ligne le 25/11, le plus gros à 141,
+vu par une requête en lecture seule sur la D1 distante), et la feuille, qui confondait erreur et
+chargement, restait sur « … ». **Correction** : `paquets` (`worker/src/db/articles.ts`, 90
+identifiants par requête, en `batch`) pour `avecFavoris` et `articlesParIds` ; test
+`worker/test/paquets.test.ts` qui compte les paramètres de chaque requête (150 articles,
+jamais plus de 100). Côté écran, `useSujet` distingue l'échec : message et « Réessayer ».
+Vérifié en local après une collecte et un regroupement sans Gemini : les 60 sujets du moment
+s'ouvrent avec le bon nombre d'articles ; feuille d'échec contrôlée à 375 px en forçant une
+erreur. 221 tests verts, typecheck propre.
 
 ### 25/11/2026 — Menu latéral sur téléphone (déployé)
 
@@ -117,16 +132,6 @@ typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c09
   un briefing : chercher « écrit par le secours » dans le journal des collectes suivantes.
 - `worker/.dev.vars` : la phrase d'essai locale fait moins de 12 caractères, la connexion admin
   en local échoue (401). Pour regarder l'écran, un jeton de session a été fabriqué par script.
-
-### 24/11/2026 (nuit) — Bulle de valeur au survol des graphiques (déployé)
-
-MOH : « quand je mets le curseur à un endroit, le prix est affiché ». Le survol ne changeait que la
-légende au-dessus du graphique. **Bulle à côté du curseur** (`Graphique.tsx`) : la date et la
-valeur de chaque courbe ; à gauche du trait dans la moitié droite, au-dessus du point le plus haut
-ou en dessous s'il n'y a pas la place. Sert à tous les graphiques (séries, volume du fil).
-Vérifié en local : 1440 px sombre (bitcoin seul, S&P 500 et Nasdaq superposés, bulle à gauche et à
-droite), 375 px clair au toucher dans la feuille du S&P 500. 213 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c0968` ; accueil, `/briefing`, `/chiffres` 200, `/api/briefings` sans session 401, le nouvel écran est dans le bundle en ligne. Pas regardé en ligne connecté.
-**Poussé et déployé à la demande de MOH** : Worker `b6d87cbe` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la bulle est dans le bundle en ligne.
 
 ## Décisions (et pourquoi)
 
