@@ -48,10 +48,12 @@ Pour relire un texte rédigé, la skill `humanizer` (dans `.claude/skills`) chas
 d'IA ; en français, garder les guillemets « » et le tiret d'incise quand il est correct.
 
 **Contraintes non négociables** : 0 €, aucun service qui exige une carte bancaire ; interface en
-français ; RSS seulement, pas de scraping (les recherches RSS de Google News comptent comme du
-RSS) ; jamais le texte intégral d'un article (titre, extrait ≤ 600 caractères, ≤ 300 si payant,
-lien) ; pour lire un article en entier, MOH passe par Firecrawl Local en MCP, **hors de l'outil**
-(ni le collecteur ni le Worker ne scrapent, rien du texte n'entre dans D1) ; pas de cours ni de
+français ; **scraping autorisé depuis le 25/11/2026** (décision de MOH : « tant que c'est
+gratuit ») : le collecteur peut lire des pages web et des API publiques, pas seulement des flux
+RSS ; rester poli (`robots.txt`, peu de requêtes, pas de contournement d'anti-robot ni de
+connexion) ; jamais le texte intégral d'un article (titre, extrait ≤ 600 caractères, ≤ 300 si
+payant, lien), scraping ou pas : rien du texte complet n'entre dans D1 ; pour lire un article en
+entier, MOH passe par Firecrawl Local en MCP, hors de l'outil ; pas de cours ni de
 données de marché en temps réel (les clôtures quotidiennes de FRED, demandées par MOH le 23/11,
 sont la limite) ; une source n'entre dans `config/sources.yaml` qu'après un appel
 réel réussi (`npm run verifier-sources`) ; aucun secret committé, aucun secret affiché.

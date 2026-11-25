@@ -137,6 +137,11 @@ typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c09
 
 ## Décisions (et pourquoi)
 
+- **Scraping autorisé (25/11, MOH : « tant que c'est gratuit »)** : fin de la règle « RSS
+  seulement ». Restent : 0 €, pas de texte intégral dans D1, pas de temps réel, appel réel avant
+  d'ajouter une source, respect de `robots.txt` et pas de contournement d'anti-robot. Pistes
+  ouvertes par la liste quantleak.zip/bloomberg (25/11) : courbe des taux (FRED + BCE `YC`),
+  taux directeurs de la BRI, positions CFTC, Fiscal Data, indices européens et or.
 - **Même architecture que la géopo** (Actions pour la collecte, Worker + D1, auth maison, MCP
   dans le Worker) : mêmes contraintes, mêmes raisons (voir le HANDOFF de la géopo, section
   Décisions). Ressources en ligne toutes distinctes.
