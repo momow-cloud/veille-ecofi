@@ -5,8 +5,11 @@ import { releverSerie, releverSeries, seriesDuPassage } from '../src/series.ts';
 const CSV = 'KEY,FREQ,TIME_PERIOD,OBS_VALUE\nX,M,2026-09,3.8\nX,M,2026-10,4\n';
 const ipch = SERIES.find((s) => s.id === 'ipch')!;
 const CSV_FRED = 'observation_date,SP500\n2026-11-19,7175.83\n2026-11-20,6910.39\n';
-/** Répond comme la source interrogée : FRED ou le portail de la BCE. */
-const csv = () => vi.fn().mockImplementation(async (url: string) => new Response(String(url).includes('fred.stlouisfed.org') ? CSV_FRED : CSV));
+const CSV_OFR = 'Date,OFR FSI,Credit\n2026-11-20,-0.9,0.1\n2026-11-23,-1.082,-0.806\n';
+/** Répond comme la source interrogée : FRED, l'OFR ou le portail de la BCE. */
+const reponse = (url: string) =>
+  new Response(url.includes('fred.stlouisfed.org') ? CSV_FRED : url.includes('financialresearch.gov') ? CSV_OFR : CSV);
+const csv = () => vi.fn().mockImplementation(async (url: string) => reponse(String(url)));
 
 describe('relevé des séries de la BCE', () => {
   it('lit une série et demande du CSV', async () => {
@@ -41,7 +44,7 @@ describe('relevé des séries de la BCE', () => {
       .mockRejectedValueOnce(new Error('délai dépassé'))
       .mockRejectedValueOnce(new Error('délai dépassé'))
       .mockResolvedValueOnce(new Response('observation_date,SP500\n'))
-      .mockImplementation(async (url: string) => new Response(String(url).includes('fred.stlouisfed.org') ? CSV_FRED : CSV));
+      .mockImplementation(async (url: string) => reponse(String(url)));
     const r = await releverSeries({ faireFetch, attenteMs: 0 });
     expect(r).toHaveLength(TOUTES_LES_SERIES.length);
     expect(r.slice(0, 3).map((x) => x.erreur)).toEqual(['HTTP 404', 'délai dépassé', 'aucune observation']);
@@ -78,12 +81,21 @@ describe('relevé historique des séries', () => {
 
 describe('séries à tour de rôle', () => {
   it('partage les séries de la BCE en deux moitiés disjointes, et relève FRED à chaque fois', () => {
-    const fred = TOUTES_LES_SERIES.filter((s) => s.source === 'fred').map((s) => s.id);
+    const fred = TOUTES_LES_SERIES.filter((s) => s.source !== 'bce').map((s) => s.id);
     const a = seriesDuPassage(0, 2).map((s) => s.id);
     const b = seriesDuPassage(1, 2).map((s) => s.id);
     expect(fred.length).toBeGreaterThan(0);
     expect(a.filter((id) => b.includes(id)).sort()).toEqual([...fred].sort());
     expect([...new Set([...a, ...b])].sort()).toEqual(TOUTES_LES_SERIES.map((s) => s.id).sort());
     expect(seriesDuPassage(7, 2)).toEqual(seriesDuPassage(1, 2));
+  });
+});
+
+describe('indice de stress de l’OFR', () => {
+  it('lit la colonne de l’indice dans le fichier de l’OFR', async () => {
+    const faireFetch = csv();
+    const r = await releverSerie(SERIES.find((s) => s.id === 'ofr-stress')!, { faireFetch });
+    expect(faireFetch.mock.calls[0]![0]).toBe('https://www.financialresearch.gov/financial-stress-index/data/fsi.csv');
+    expect(r.observations).toEqual([{ periode: '2026-11-20', valeur: -0.9 }, { periode: '2026-11-23', valeur: -1.082 }]);
   });
 });

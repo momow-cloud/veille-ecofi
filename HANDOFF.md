@@ -6,12 +6,12 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : fait en local, commit sans push ni déploiement** (voir Journal) ; une fois déployé, lancer le workflow Historique des séries pour avoir trois ans d'un coup. Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR, banques centrales BRI, panneau « Mouvements », CFTC, CAC/DAX par Boursorama après
-   lecture de ses conditions). À choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
+   SOFR **(fait le 25/11)**, banques centrales BRI, panneau « Mouvements », CFTC, CAC/DAX par
+   Boursorama après lecture de ses conditions). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
@@ -71,10 +71,25 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **227 tests verts** (shared 86, collector 46, worker 58, web 37), typecheck propre (25/11).
+- **230 tests verts** (shared 88, collector 47, worker 58, web 37), typecheck propre (25/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 25/11/2026 (4) — 61 liens passés au crible ; famille « Stress et financement » (local)
+
+MOH : « ouvre tous les liens ». Les 61 liens de quantleak.zip/bloomberg lus (accueil par
+Firecrawl, requête ciblée) et les organismes publics appelés pour de vrai : rapport dans
+`docs/alternatives-bloomberg.md` (sources sans clé, trou CAC/DAX/or, bloqués, idées
+d'interface, ordre). Puis la première piste : **famille « Stress et financement »** dans
+Chiffres. Nouvelle source **`ofr`** (`series.ts` : `lireCsvOfr`, `sigleSource`) : indice de
+stress financier de l'OFR, CSV public quotidien (500 Ko, tout depuis 2000) ; plus le **SOFR**
+et l'**IORB** par FRED (un SOFR au-dessus de l'IORB = tension sur le repo : 3,94 contre
+3,90 % au 24/11). L'OFR et FRED sont relevés à chaque passage (`seriesDuPassage` : tout sauf
+la BCE). `lire_indicateurs` (MCP) et le briefing les reçoivent avec les autres séries. Vérifié
+en local avec le vrai historique (800 séances chacune) : 1440 px sombre (tableau, graphique de
+l'indice avec sa ligne zéro, SOFR et IORB superposés), 375 px clair ; aucune erreur console.
+230 tests verts, typecheck propre. **Pas poussé, pas déployé.**
 
 ### 25/11/2026 (3) — Courbe des taux (déployé)
 
@@ -116,21 +131,6 @@ s'ouvrent avec le bon nombre d'articles ; feuille d'échec contrôlée à 375 px
 erreur. 221 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
 `3f4d23b5` ; accueil 200, `/api/sujets/…` sans session 401, la feuille d'échec est dans le bundle
 en ligne. Pas rouvert en ligne connecté (pas de session de MOH ici) : à vérifier sur le téléphone.
-
-### 25/11/2026 — Menu latéral sur téléphone (déployé)
-
-MOH : « sur la version mobile, une barre latérale dépliante [...] au lieu de choisir parmi la barre
-du bas ». **La barre du bas disparaît.** `MenuMobile.tsx` : un bouton flottant en bas à gauche
-(au pouce), qui affiche la section en cours (« ☰ Fil ») et ouvre un panneau glissant depuis la
-gauche avec **toutes** les sections du rôle, rangées en Veille, Analyse, Repères, Suivi (champ
-`groupe` des onglets de `Coquille.tsx`, à la place de `mobile`). Le panneau se ferme sur un
-lien, un toucher hors du panneau, la croix ou Échap ; nom du compte et déconnexion en bas. Grand
-écran inchangé. Les bandeaux posés au-dessus de l'ancienne barre (mise à jour, messages, barre
-du catalogue) restent au-dessus du bouton. Vérifié en local à 375 px en clair et en sombre
-(ouverture, lien vers Chiffres, Échap, focus rendu au bouton) et à 1440 px ; aucune erreur
-console. 219 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
-`7db2d7ff` ; accueil 200, `/api/briefings` sans session 401, le menu est dans le bundle en ligne
-(premier push refusé par GitHub, erreur 500, passé au second essai). Pas regardé en ligne sur un téléphone.
 
 ## Décisions (et pourquoi)
 

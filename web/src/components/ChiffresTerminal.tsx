@@ -5,7 +5,7 @@
  *            seule, « + » la superpose), puis la description des séries tracées. « Courbe des
  *            taux » : Treasuries ou AAA zone euro, à plusieurs dates (CourbesTaux).
  */
-import { FAMILLES_SERIES, formaterEcart, formaterValeur, libelleEcartPrecedent, libellePeriode, libellePrecedente, lienSerie, lireSerie, nomSource, serieParId, type Observation } from '@ecofi/shared/series';
+import { FAMILLES_SERIES, formaterEcart, formaterValeur, libelleEcartPrecedent, libellePeriode, libellePrecedente, lienSerie, lireSerie, nomSource, serieParId, sigleSource, type Observation } from '@ecofi/shared/series';
 import { ExternalLink, Plus } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { useChargement } from '@/lib/hooks';
@@ -98,7 +98,7 @@ export function ChiffresTerminal() {
                     <strong className="font-semibold">{s.libelle}</strong> <span className="text-encre-2">· {s.detail}</span>
                   </span>
                   <a href={lienSerie(s)} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 font-mono text-[0.66rem] tracking-wider text-encre-3 uppercase hover:text-accent">
-                    {s.source === 'fred' ? 'FRED' : 'BCE'} <ExternalLink size={11} aria-hidden />
+                    {sigleSource(s)} <ExternalLink size={11} aria-hidden />
                   </a>
                 </li>
               ))}

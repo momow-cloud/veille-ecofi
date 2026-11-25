@@ -745,8 +745,8 @@ describe('séries de la BCE', () => {
 
   it('a des identifiants uniques et des clés SDMX bien formées', () => {
     expect(new Set(SERIES.map((s) => s.id)).size).toBe(SERIES.length);
-    for (const s of SERIES) expect(s.cle, s.id).toMatch(s.source === 'fred' ? /^[A-Z0-9]+$/ : /^[A-Z]+\/[A-Z0-9._]+$/);
-    for (const s of SERIES) expect(s.source === 'fred', s.id).toBe(s.frequence === 'quotidienne');
+    for (const s of SERIES) if (s.source !== 'ofr') expect(s.cle, s.id).toMatch(s.source === 'fred' ? /^[A-Z0-9]+$/ : /^[A-Z]+\/[A-Z0-9._]+$/);
+    for (const s of SERIES) expect(s.source !== 'bce', s.id).toBe(s.frequence === 'quotidienne');
     for (const s of SERIES) expect(s.unite !== 'devise' || Boolean(s.symbole), s.id).toBe(true);
     expect(lienSerie(depot)).toBe('https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV');
     expect(urlSerie(ipch, '2023-01-01')).toContain(`lastNObservations=${OBSERVATIONS_RECENTES}`);
@@ -927,5 +927,23 @@ describe('courbes des taux', () => {
     expect(formaterPb(0)).toBe('=');
     expect(formaterPente(-35)).toBe('−35 pb');
     expect(formaterPente(0)).toBe('0 pb');
+  });
+});
+
+import { lireCsvOfr, nomSource, sigleSource } from '../src/index.ts';
+
+describe('séries de l’OFR', () => {
+  it('lit la colonne demandée, saute les vides, refuse un fichier sans la colonne', () => {
+    const csv = 'Date,OFR FSI,Credit\r\n2026-11-23,-1.082,-0.806\r\n2026-11-20,,0.1\r\n2026-11-19,0.5,0.2\r\n';
+    expect(lireCsvOfr(csv, 'OFR FSI')).toEqual([{ periode: '2026-11-19', valeur: 0.5 }, { periode: '2026-11-23', valeur: -1.082 }]);
+    expect(() => lireCsvOfr(csv, 'Volatilite')).toThrow();
+  });
+
+  it('écrit l’indice et ses écarts en points, cite l’OFR', () => {
+    const s = serieParId('ofr-stress')!;
+    expect(formaterValeur(s, -1.082)).toBe('-1,08 pt');
+    expect(formaterEcart(s, -0.9, -1.082)).toBe('−0,18 pt');
+    expect(sigleSource(s)).toBe('OFR');
+    expect(nomSource(s)).toContain('Office of Financial Research');
   });
 });

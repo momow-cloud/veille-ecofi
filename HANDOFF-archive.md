@@ -2,6 +2,21 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 25/11/2026 — Menu latéral sur téléphone (déployé)
+
+MOH : « sur la version mobile, une barre latérale dépliante [...] au lieu de choisir parmi la barre
+du bas ». **La barre du bas disparaît.** `MenuMobile.tsx` : un bouton flottant en bas à gauche
+(au pouce), qui affiche la section en cours (« ☰ Fil ») et ouvre un panneau glissant depuis la
+gauche avec **toutes** les sections du rôle, rangées en Veille, Analyse, Repères, Suivi (champ
+`groupe` des onglets de `Coquille.tsx`, à la place de `mobile`). Le panneau se ferme sur un
+lien, un toucher hors du panneau, la croix ou Échap ; nom du compte et déconnexion en bas. Grand
+écran inchangé. Les bandeaux posés au-dessus de l'ancienne barre (mise à jour, messages, barre
+du catalogue) restent au-dessus du bouton. Vérifié en local à 375 px en clair et en sombre
+(ouverture, lien vers Chiffres, Échap, focus rendu au bouton) et à 1440 px ; aucune erreur
+console. 219 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
+`7db2d7ff` ; accueil 200, `/api/briefings` sans session 401, le menu est dans le bundle en ligne
+(premier push refusé par GitHub, erreur 500, passé au second essai). Pas regardé en ligne sur un téléphone.
+
 ### 24/11/2026 (00 h 30, Paris) — Briefing en mode terminal (déployé)
 
 MOH : « pas de dossier, améliore autre chose ». Le briefing était le dernier écran très lu resté

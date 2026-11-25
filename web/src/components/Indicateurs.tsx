@@ -73,7 +73,7 @@ export function Indicateurs() {
       })}
       {donnees?.releveLe && (
         <p className="mt-2 text-xs text-encre-3">
-          Portail de données de la BCE et FRED (clôtures de marché), relevé le {HEURE.format(new Date(donnees.releveLe))}.
+          Portail de données de la BCE, FRED (clôtures de marché) et OFR (stress financier), relevé le {HEURE.format(new Date(donnees.releveLe))}.
         </p>
       )}
       <FeuilleGraphique lecture={lectures.find((l) => l.lecture.serie.id === ouverte)} fermer={() => setOuverte(null)} />

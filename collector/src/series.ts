@@ -57,13 +57,13 @@ export async function releverSerie(s: Serie, { faireFetch = fetch, maintenant = 
 /**
  * Séries d'un passage de collecte. Celles de la BCE : une sur `total`, à tour de rôle (`numero`
  * de 0 à total − 1) ; dix-neuf d'un coup dépasseraient le temps du relevé, et des chiffres mensuels
- * relevés toutes les quatre heures au lieu de deux ne perdent rien. Celles de FRED, rapides
+ * relevés toutes les quatre heures au lieu de deux ne perdent rien. Celles de FRED et de l'OFR, rapides
  * (moins d'une seconde chacune) et quotidiennes : à chaque passage.
  */
 export function seriesDuPassage(numero: number, total: number): Serie[] {
   const bce = TOUTES_LES_SERIES.filter((s) => s.source === 'bce');
   const tour = bce.filter((_, i) => i % total === ((numero % total) + total) % total);
-  return TOUTES_LES_SERIES.filter((s) => s.source === 'fred' || tour.includes(s));
+  return TOUTES_LES_SERIES.filter((s) => s.source !== 'bce' || tour.includes(s));
 }
 
 /** Les séries l'une après l'autre : le portail bloque les rafales. */

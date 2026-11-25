@@ -14,14 +14,17 @@
  * H42) : pas repris.
  * FRED, vérifié par appel réel le 23/11/2026. Pas d'indice européen (CAC 40, DAX, Euro Stoxx 50)
  * ni d'or sur FRED (licences) ; Stooq oppose une vérification anti-robot : pas repris.
+ * Stress et financement (25/11/2026, appels réels) : l'indice de stress financier de l'OFR
+ * (Office of Financial Research, CSV public quotidien), le SOFR et l'IORB (FRED).
  */
 
 export type FrequenceSerie = 'mensuelle' | 'changements' | 'quotidienne';
-export type SourceSerie = 'bce' | 'fred';
+export type SourceSerie = 'bce' | 'fred' | 'ofr';
 
 /** Familles, pour regrouper les séries à l'écran (dans l'ordre d'affichage). */
 export const FAMILLES_SERIES = [
   { id: 'actions', libelle: 'Actions et volatilité' },
+  { id: 'stress-financement', libelle: 'Stress et financement' },
   { id: 'crypto', libelle: 'Crypto-actifs' },
   { id: 'energie', libelle: 'Énergie' },
   { id: 'prix-taux', libelle: 'Prix et taux directeur' },
@@ -40,7 +43,7 @@ export interface Serie {
   /** Précision affichée sous le libellé. */
   detail: string;
   source: SourceSerie;
-  /** BCE : `FLUX/CLE` de l'API SDMX. FRED : identifiant de la série (`SP500`). */
+  /** BCE : `FLUX/CLE` de l'API SDMX. FRED : identifiant de la série (`SP500`). OFR : nom de la colonne du CSV. */
   cle: string;
   /**
    * `mensuelle` : une valeur par mois. `changements` : série quotidienne qui ne bouge qu'aux
@@ -65,6 +68,9 @@ export const SERIES: Serie[] = [
   { id: 'dow-jones', court: 'Dow', libelle: 'Dow Jones', detail: 'États-Unis, clôture quotidienne', source: 'fred', cle: 'DJIA', frequence: 'quotidienne', unite: 'indice', decimales: 0, famille: 'actions' },
   { id: 'nikkei', court: 'Nikkei', libelle: 'Nikkei 225', detail: 'Japon, clôture quotidienne', source: 'fred', cle: 'NIKKEI225', frequence: 'quotidienne', unite: 'indice', decimales: 0, famille: 'actions' },
   { id: 'vix', court: 'VIX', libelle: 'VIX', detail: 'Volatilité implicite du S&P 500, clôture', source: 'fred', cle: 'VIXCLS', frequence: 'quotidienne', unite: 'indice', decimales: 2, famille: 'actions' },
+  { id: 'ofr-stress', court: 'Stress', libelle: 'Indice de stress financier', detail: 'OFR, 33 marchés ; au-dessus de 0 : stress supérieur à la moyenne', source: 'ofr', cle: 'OFR FSI', frequence: 'quotidienne', unite: 'pt', decimales: 2, famille: 'stress-financement' },
+  { id: 'sofr', court: 'SOFR', libelle: 'SOFR', detail: 'Repo au jour le jour contre Treasuries (Fed de New York)', source: 'fred', cle: 'SOFR', frequence: 'quotidienne', unite: '%', decimales: 2, famille: 'stress-financement' },
+  { id: 'iorb', court: 'IORB', libelle: 'Taux des réserves (IORB)', detail: 'Fed ; un SOFR au-dessus signale des tensions sur le repo', source: 'fred', cle: 'IORB', frequence: 'quotidienne', unite: '%', decimales: 2, famille: 'stress-financement' },
   { id: 'bitcoin', court: 'BTC', libelle: 'Bitcoin', detail: 'En dollars, Coinbase, relevé quotidien', source: 'fred', cle: 'CBBTCUSD', frequence: 'quotidienne', unite: 'devise', symbole: '$', decimales: 0, famille: 'crypto' },
   { id: 'ether', court: 'ETH', libelle: 'Ether', detail: 'En dollars, Coinbase, relevé quotidien', source: 'fred', cle: 'CBETHUSD', frequence: 'quotidienne', unite: 'devise', symbole: '$', decimales: 0, famille: 'crypto' },
   { id: 'brent', court: 'Brent', libelle: 'Pétrole Brent', detail: 'Dollars le baril, prix au comptant (EIA)', source: 'fred', cle: 'DCOILBRENTEU', frequence: 'quotidienne', unite: 'devise', symbole: '$', decimales: 2, famille: 'energie' },
@@ -95,12 +101,20 @@ export const SERIES: Serie[] = [
 
 export const serieParId = (id: string): Serie | undefined => SERIES.find((s) => s.id === id);
 
-/** Page publique d'une série (portail de la BCE ou FRED). */
+/** Page publique d'une série (portail de la BCE, FRED, OFR). */
 export const lienSerie = (s: Serie): string =>
-  s.source === 'fred' ? `https://fred.stlouisfed.org/series/${s.cle}` : `https://data.ecb.europa.eu/data/datasets/${s.cle.replace('/', '/' + s.cle.split('/')[0] + '.')}`;
+  s.source === 'fred'
+    ? `https://fred.stlouisfed.org/series/${s.cle}`
+    : s.source === 'ofr'
+      ? 'https://www.financialresearch.gov/financial-stress-index/'
+      : `https://data.ecb.europa.eu/data/datasets/${s.cle.replace('/', '/' + s.cle.split('/')[0] + '.')}`;
 
 /** Nom de la source, pour les liens et les mentions. */
-export const nomSource = (s: Serie): string => (s.source === 'fred' ? 'FRED (Fed de Saint-Louis)' : 'Portail de données de la BCE');
+export const nomSource = (s: Serie): string =>
+  s.source === 'fred' ? 'FRED (Fed de Saint-Louis)' : s.source === 'ofr' ? 'OFR (Office of Financial Research, Trésor américain)' : 'Portail de données de la BCE';
+
+/** Sigle de la source, pour les liens courts (« FRED », « BCE », « OFR »). */
+export const sigleSource = (s: Serie): string => (s.source === 'fred' ? 'FRED' : s.source === 'ofr' ? 'OFR' : 'BCE');
 
 /** Ce qu'est l'observation précédente : la séance, le mois, la décision d'avant. */
 export const libellePrecedente = (s: Serie): string => (s.frequence === 'quotidienne' ? 'séance précédente' : s.frequence === 'changements' ? 'avant' : 'mois précédent');
@@ -136,6 +150,8 @@ export const DEBUT_HISTORIQUE = '1999-01-01';
  * 45 jours en relevé courant, 4 ans en relevé historique.
  */
 export function urlSerie(s: Serie, depuis: string, historique = false, maintenant = new Date()): string {
+  // OFR : un seul fichier, tout l'historique depuis 2000 (500 Ko, 0,2 s, mesuré le 25/11/2026).
+  if (s.source === 'ofr') return 'https://www.financialresearch.gov/financial-stress-index/data/fsi.csv';
   if (s.source === 'fred') {
     const debut = new Date(maintenant.getTime() - (historique ? 4 * 366 : 45) * 86_400_000).toISOString().slice(0, 10);
     return `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${s.cle}&cosd=${debut}`;
@@ -183,8 +199,31 @@ export function lireCsvFred(csv: string): Observation[] {
   return sortie.sort((a, b) => a.periode.localeCompare(b.periode));
 }
 
+/**
+ * Lit le CSV de l'OFR (`Date,OFR FSI,Credit,…`) : la colonne `colonne`, triée par date.
+ * Le fichier n'a pas de champ entre guillemets (vérifié le 25/11/2026).
+ */
+export function lireCsvOfr(csv: string, colonne: string): Observation[] {
+  const lignes = csv.trim().split(/\r?\n/);
+  const entete = (lignes.shift() ?? '').split(',').map((c) => c.trim());
+  const iDate = entete.indexOf('Date');
+  const iValeur = entete.indexOf(colonne);
+  if (iDate < 0 || iValeur < 0) throw new Error(`CSV de l'OFR sans Date ni « ${colonne} »`);
+  const sortie: Observation[] = [];
+  for (const ligne of lignes) {
+    const champs = ligne.split(',');
+    const periode = champs[iDate]?.trim() ?? '';
+    const brute = champs[iValeur]?.trim() ?? '';
+    const valeur = Number(brute);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(periode) || brute === '' || !Number.isFinite(valeur)) continue;
+    sortie.push({ periode, valeur });
+  }
+  return sortie.sort((a, b) => a.periode.localeCompare(b.periode));
+}
+
 /** Lit la réponse de la source de la série. */
-export const lireCsvSerie = (s: Serie, csv: string): Observation[] => (s.source === 'fred' ? lireCsvFred(csv) : lireCsvBce(csv));
+export const lireCsvSerie = (s: Serie, csv: string): Observation[] =>
+  s.source === 'fred' ? lireCsvFred(csv) : s.source === 'ofr' ? lireCsvOfr(csv, s.cle) : lireCsvBce(csv);
 
 /** Série quotidienne réduite à ses changements de niveau (la première observation comprise). */
 export function reduireAuxChangements(obs: Observation[]): Observation[] {
