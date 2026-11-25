@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : fait en local, à déployer sur demande de MOH.** Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -43,7 +43,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `db9c96e8` (24/11, reprise des briefings du secours), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `7db2d7ff` (25/11, menu latéral sur téléphone), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -69,7 +69,7 @@
 
 ## Journal
 
-### 25/11/2026 — Menu latéral sur téléphone (local, non déployé)
+### 25/11/2026 — Menu latéral sur téléphone (déployé)
 
 MOH : « sur la version mobile, une barre latérale dépliante [...] au lieu de choisir parmi la barre
 du bas ». **La barre du bas disparaît.** `MenuMobile.tsx` : un bouton flottant en bas à gauche
@@ -80,7 +80,9 @@ lien, un toucher hors du panneau, la croix ou Échap ; nom du compte et déconne
 écran inchangé. Les bandeaux posés au-dessus de l'ancienne barre (mise à jour, messages, barre
 du catalogue) restent au-dessus du bouton. Vérifié en local à 375 px en clair et en sombre
 (ouverture, lien vers Chiffres, Échap, focus rendu au bouton) et à 1440 px ; aucune erreur
-console. 219 tests verts, typecheck propre.
+console. 219 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
+`7db2d7ff` ; accueil 200, `/api/briefings` sans session 401, le menu est dans le bundle en ligne
+(premier push refusé par GitHub, erreur 500, passé au second essai). Pas regardé en ligne sur un téléphone.
 
 ### 24/11/2026 (00 h 30, Paris) — Briefing en mode terminal (déployé)
 
