@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : fait en local, à déployer sur demande de MOH.** Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -69,6 +69,19 @@
 
 ## Journal
 
+### 25/11/2026 — Menu latéral sur téléphone (local, non déployé)
+
+MOH : « sur la version mobile, une barre latérale dépliante [...] au lieu de choisir parmi la barre
+du bas ». **La barre du bas disparaît.** `MenuMobile.tsx` : un bouton flottant en bas à gauche
+(au pouce), qui affiche la section en cours (« ☰ Fil ») et ouvre un panneau glissant depuis la
+gauche avec **toutes** les sections du rôle, rangées en Veille, Analyse, Repères, Suivi (champ
+`groupe` des onglets de `Coquille.tsx`, à la place de `mobile`). Le panneau se ferme sur un
+lien, un toucher hors du panneau, la croix ou Échap ; nom du compte et déconnexion en bas. Grand
+écran inchangé. Les bandeaux posés au-dessus de l'ancienne barre (mise à jour, messages, barre
+du catalogue) restent au-dessus du bouton. Vérifié en local à 375 px en clair et en sombre
+(ouverture, lien vers Chiffres, Échap, focus rendu au bouton) et à 1440 px ; aucune erreur
+console. 219 tests verts, typecheck propre.
+
 ### 24/11/2026 (00 h 30, Paris) — Briefing en mode terminal (déployé)
 
 MOH : « pas de dossier, améliore autre chose ». Le briefing était le dernier écran très lu resté
@@ -112,34 +125,6 @@ ou en dessous s'il n'y a pas la place. Sert à tous les graphiques (séries, vol
 Vérifié en local : 1440 px sombre (bitcoin seul, S&P 500 et Nasdaq superposés, bulle à gauche et à
 droite), 375 px clair au toucher dans la feuille du S&P 500. 213 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c0968` ; accueil, `/briefing`, `/chiffres` 200, `/api/briefings` sans session 401, le nouvel écran est dans le bundle en ligne. Pas regardé en ligne connecté.
 **Poussé et déployé à la demande de MOH** : Worker `b6d87cbe` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la bulle est dans le bundle en ligne.
-
-### 23/11/2026 (23 h 50 UTC) — Cours de marché et crypto (FRED), déployé
-
-MOH : « ajoute aussi tous les cours principaux de la finance et crypto (btc eth) ». Source :
-**FRED** (Fed de Saint-Louis), fichier `fredgraph.csv` public, **sans clé ni compte**, clôtures
-quotidiennes. **12 séries ajoutées** (31 en tout) : S&P 500, Nasdaq Composite, Dow Jones,
-Nikkei 225, VIX (famille « Actions et volatilité ») ; bitcoin et ether en dollars, Coinbase
-(« Crypto-actifs ») ; Brent, WTI, gaz Henry Hub (« Énergie ») ; taux à 2 et 10 ans des
-États-Unis (famille renommée « Taux souverains »). Ces familles passent en tête : la barre d'état
-du terminal montre d'abord S&P, Nasdaq, Dow, Nikkei, VIX, BTC. Absents de FRED et non repris :
-**CAC 40, DAX, Euro Stoxx 50, or** (Stooq oppose une vérification anti-robot : écarté).
-- `shared/src/series.ts` : `source` (`bce` | `fred`), fréquence `quotidienne`, unité `indice`,
-  `lireCsvFred`, `nomSource`, libellés « séance précédente » / « sur une séance » ; 800
-  observations gardées par série quotidienne (environ trois ans, deux pour les crypto-actifs).
-- Collecte : FRED à chaque passage (moins d'une seconde par série), la BCE toujours à tour de
-  rôle. Historique : un envoi par série (le Worker n'a pas à avaler 20 000 observations d'un coup).
-- Worker : `lireSeries` sans recopie de tableau à chaque ligne (quadratique avec 800 lignes).
-  MCP `lire_indicateurs` : description, `frequence` et `source` par série.
-- Vérifié : relevé réel des 12 séries (800 obs. chacune, dernière clôture du 20/11, crypto du
-  22/11) ; historique complet écrit en D1 locale (31 séries, 16 053 obs.) ; rendu à 1440 px en
-  sombre (tableau, graphique du bitcoin sur un an, barre d'état) et à 375 px en clair ; pas
-  d'erreur réseau sur la page. 213 tests verts, typecheck propre.
-- `CLAUDE.md` précise la règle : les clôtures quotidiennes de FRED sont la limite, jamais de
-  temps réel.
-**Poussé et déployé à la demande de MOH** : Worker `8930eedf` ; workflow « Historique des séries »
-lancé à la main, réussi (31 séries, 16 053 observations écrites en D1 distante). Accueil et
-`/chiffres` 200, `/api/series` sans session 401, le bundle en ligne contient les nouvelles séries.
-Pas regardé en ligne connecté.
 
 ## Décisions (et pourquoi)
 

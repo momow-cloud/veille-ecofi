@@ -1,4 +1,4 @@
-/** Index des grands dossiers : un onglet de la barre du bas pour les visiteurs. */
+/** Index des grands dossiers (menu du téléphone, colonne du grand écran). */
 import { EnTete } from '@/components/ui';
 import { ListeGrandsDossiers } from '@/components/GrandsDossiers';
 
