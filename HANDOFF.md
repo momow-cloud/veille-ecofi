@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé en local le 25/11, à déployer sur demande de MOH.** Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). Reste : les dossiers.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -43,7 +43,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `7db2d7ff` (25/11, menu latéral sur téléphone), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `3f4d23b5` (25/11, suivi des gros sujets), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -69,7 +69,7 @@
 
 ## Journal
 
-### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (local, non déployé)
+### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (déployé)
 
 MOH : dans le fil « Du moment », toucher le nombre de sources ouvrait une feuille vide, « … ».
 **Cause** : `avecFavoris` liait jusqu'à 400 paramètres dans une requête ; D1 en ligne en refuse
@@ -82,7 +82,9 @@ identifiants par requête, en `batch`) pour `avecFavoris` et `articlesParIds` ; 
 jamais plus de 100). Côté écran, `useSujet` distingue l'échec : message et « Réessayer ».
 Vérifié en local après une collecte et un regroupement sans Gemini : les 60 sujets du moment
 s'ouvrent avec le bon nombre d'articles ; feuille d'échec contrôlée à 375 px en forçant une
-erreur. 221 tests verts, typecheck propre.
+erreur. 221 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
+`3f4d23b5` ; accueil 200, `/api/sujets/…` sans session 401, la feuille d'échec est dans le bundle
+en ligne. Pas rouvert en ligne connecté (pas de session de MOH ici) : à vérifier sur le téléphone.
 
 ### 25/11/2026 — Menu latéral sur téléphone (déployé)
 
