@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : faite en local, commit sans push ni déploiement** (voir Journal) : à pousser et déployer quand MOH le demande ; le premier relevé historique de la semaine (ou un lancement à la main du workflow Historique des séries) remplira l'année de comparaison. Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; les collectes remplissent la dernière séance, le premier relevé historique de la semaine (ou un lancement à la main du workflow Historique des séries) remplira l'année de comparaison. Reste : les dossiers.
 
 0. **Pistes suivantes de la liste quantleak (voir Décisions, 25/11)** : taux directeurs de la BRI,
    positions CFTC, Fiscal Data (adjudications du Trésor), CAC 40 / DAX / or (le scraping est
@@ -48,7 +48,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `3f4d23b5` (25/11, suivi des gros sujets), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `5878dc1e` (25/11, courbe des taux), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -74,7 +74,7 @@
 
 ## Journal
 
-### 25/11/2026 (3) — Courbe des taux (local, pas déployé)
+### 25/11/2026 (3) — Courbe des taux (déployé)
 
 MOH a fait lire la liste quantleak.zip/bloomberg (61 alternatives gratuites) ; Claude en a tiré
 les pistes compatibles (Décisions). MOH a ensuite **autorisé le scraping** (CLAUDE.md corrigé)
@@ -91,7 +91,10 @@ les courbes. Écran : `CourbesTaux.tsx`, onglet « Courbe des taux » à droite 
 mode terminal ; section en tête des Chiffres sur téléphone (tableau par maturité replié). Axe
 des maturités logarithmique. Vérifié en local avec le vrai historique (21 séries, 30 s) :
 1440 px sombre, 375 px clair et sombre, onglet zone euro, case « 1 sem. » ; aucune erreur
-console. 227 tests verts, typecheck propre. **Pas poussé, pas déployé.**
+console. 227 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
+`5878dc1e` ; accueil et `/chiffres` 200, `/api/courbes` sans session 401, l'écran est dans le
+bundle en ligne. Courbes vides en ligne jusqu'à la collecte suivante (22 h 47 UTC) ; la
+comparaison à un an attend le relevé historique. Pas regardé en ligne connecté.
 
 ### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (déployé)
 
