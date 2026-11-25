@@ -1143,5 +1143,37 @@ describe('séries de la BCE', () => {
     const c = await requete('/api/auth/connexion', json('POST', { phrase: 'phrase des visiteurs' }));
     const cookie = (c.headers.get('set-cookie') ?? '').split(';')[0] as string;
     expect((await requete('/api/series', { headers: { cookie } })).status).toBe(200);
+    expect((await requete('/api/courbes', { headers: { cookie } })).status).toBe(200);
+  });
+});
+
+describe('courbes des taux', () => {
+  const auth = { authorization: `Bearer ${JETON_INGEST}` };
+  const envoyer = (corps: unknown) => requete('/api/ingest/series', json('POST', corps, auth));
+  /** Date à `n` jours d'aujourd'hui : la route ne lit que les quatorze derniers mois. */
+  const jour = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+
+  it('garde les points de courbe hors de la liste des chiffres, et calcule courbe et pentes', async () => {
+    await envoyer({
+      series: [
+        { id: 'ust-3m', observations: [{ periode: jour(366), valeur: 5 }, { periode: jour(31), valeur: 4.5 }, { periode: jour(1), valeur: 4.4 }] },
+        { id: 'taux-2-usa', observations: [{ periode: jour(366), valeur: 4.6 }, { periode: jour(1), valeur: 4 }] },
+        { id: 'taux-10-usa', observations: [{ periode: jour(366), valeur: 4.2 }, { periode: jour(31), valeur: 4.3 }, { periode: jour(1), valeur: 4.5 }] },
+      ],
+    });
+    expect((await api('/series')).corps.series.map((s: any) => s.id)).not.toContain('ust-3m');
+
+    const { corps } = await api('/courbes');
+    const usa = corps.courbes.find((c: any) => c.id === 'usa');
+    const derniere = usa.courbes.find((c: any) => c.id === 'derniere');
+    expect(derniere.date).toBe(jour(1));
+    expect(derniere.points.find((p: any) => p.libelle === '10a').valeur).toBe(4.5);
+    expect(derniere.points.find((p: any) => p.libelle === '30a').valeur).toBeNull();
+    expect(usa.pentes.find((p: any) => p.id === '10a-2a').valeurs).toMatchObject({ derniere: 50, an: -40 });
+    expect(usa.pentes.find((p: any) => p.id === '10a-3m').valeurs).toMatchObject({ derniere: 10, mois: -20, an: -80 });
+    expect(corps.courbes.find((c: any) => c.id === 'euro')).toBeUndefined();
+
+    const contexte = (await (await requete('/api/ingest/contexte?heures=24', { headers: auth })).json()) as any;
+    expect(contexte.indicateurs).toContain('Courbe États-Unis (Treasuries, rendements à maturité constante), pente 10 ans − 2 ans : +50 pb ; un an plus tôt −40 pb');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SERIES } from '@ecofi/shared';
+import { SERIES, TOUTES_LES_SERIES } from '@ecofi/shared';
 import { releverSerie, releverSeries, seriesDuPassage } from '../src/series.ts';
 
 const CSV = 'KEY,FREQ,TIME_PERIOD,OBS_VALUE\nX,M,2026-09,3.8\nX,M,2026-10,4\n';
@@ -43,10 +43,10 @@ describe('relevé des séries de la BCE', () => {
       .mockResolvedValueOnce(new Response('observation_date,SP500\n'))
       .mockImplementation(async (url: string) => new Response(String(url).includes('fred.stlouisfed.org') ? CSV_FRED : CSV));
     const r = await releverSeries({ faireFetch, attenteMs: 0 });
-    expect(r).toHaveLength(SERIES.length);
+    expect(r).toHaveLength(TOUTES_LES_SERIES.length);
     expect(r.slice(0, 3).map((x) => x.erreur)).toEqual(['HTTP 404', 'délai dépassé', 'aucune observation']);
     expect(r.slice(3).every((x) => !x.erreur && x.observations.length === 2)).toBe(true);
-    expect(faireFetch).toHaveBeenCalledTimes(SERIES.length + 2);
+    expect(faireFetch).toHaveBeenCalledTimes(TOUTES_LES_SERIES.length + 2);
   });
 
   it("saute les séries restantes une fois le temps du relevé écoulé", async () => {
@@ -65,16 +65,25 @@ describe('relevé historique des séries', () => {
     expect(faireFetch.mock.calls[0]![0]).not.toContain('lastNObservations');
     expect(faireFetch.mock.calls[1]![0]).toContain('startPeriod=1999-01-01');
   });
+
+  it('demande quatre ans de la courbe de la BCE, pas tout son historique', async () => {
+    const faireFetch = csv();
+    const point = TOUTES_LES_SERIES.find((s) => s.id === 'yc-euro-10y')!;
+    await releverSerie(point, { faireFetch, historique: true, maintenant: new Date('2026-11-25T00:00:00Z') });
+    await releverSerie(point, { faireFetch, maintenant: new Date('2026-11-25T00:00:00Z') });
+    expect(faireFetch.mock.calls[0]![0]).toContain('YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=csvdata&detail=dataonly&startPeriod=2022-11-');
+    expect(faireFetch.mock.calls[1]![0]).toContain('lastNObservations=25');
+  });
 });
 
 describe('séries à tour de rôle', () => {
   it('partage les séries de la BCE en deux moitiés disjointes, et relève FRED à chaque fois', () => {
-    const fred = SERIES.filter((s) => s.source === 'fred').map((s) => s.id);
+    const fred = TOUTES_LES_SERIES.filter((s) => s.source === 'fred').map((s) => s.id);
     const a = seriesDuPassage(0, 2).map((s) => s.id);
     const b = seriesDuPassage(1, 2).map((s) => s.id);
     expect(fred.length).toBeGreaterThan(0);
     expect(a.filter((id) => b.includes(id)).sort()).toEqual([...fred].sort());
-    expect([...new Set([...a, ...b])].sort()).toEqual(SERIES.map((s) => s.id).sort());
+    expect([...new Set([...a, ...b])].sort()).toEqual(TOUTES_LES_SERIES.map((s) => s.id).sort());
     expect(seriesDuPassage(7, 2)).toEqual(seriesDuPassage(1, 2));
   });
 });

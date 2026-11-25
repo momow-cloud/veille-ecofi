@@ -7,7 +7,8 @@
     "./constantes": "./src/constantes.ts",
     "./catalogue": "./src/catalogue.ts",
     "./calendrier": "./src/calendrier.ts",
-    "./series": "./src/series.ts"
+    "./series": "./src/series.ts",
+    "./courbes": "./src/courbes.ts"
   },
   "scripts": {
     "test": "vitest run",

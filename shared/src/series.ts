@@ -55,7 +55,8 @@ export interface Serie {
   unite: '%' | 'pt' | 'devise' | 'indice';
   symbole?: string;
   decimales: number;
-  famille: FamilleSerie;
+  /** `courbe` : point d'une courbe des taux (`courbes.ts`), hors de la liste des chiffres. */
+  famille: FamilleSerie | 'courbe';
 }
 
 export const SERIES: Serie[] = [
@@ -141,6 +142,8 @@ export function urlSerie(s: Serie, depuis: string, historique = false, maintenan
   }
   const base = `https://data-api.ecb.europa.eu/service/data/${s.cle}?format=csvdata&detail=dataonly`;
   if (s.frequence === 'changements') return `${base}&startPeriod=${historique ? DEBUT_HISTORIQUE : depuis}`;
+  // Courbe de la BCE (quotidienne) : quatre ans en relevé historique, comme FRED (la base garde 800 séances).
+  if (s.frequence === 'quotidienne' && historique) return `${base}&startPeriod=${new Date(maintenant.getTime() - 4 * 366 * 86_400_000).toISOString().slice(0, 10)}`;
   return historique ? base : `${base}&lastNObservations=${OBSERVATIONS_RECENTES}`;
 }
 

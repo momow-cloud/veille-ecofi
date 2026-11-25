@@ -2,7 +2,7 @@
  * Relevé des séries (portail de données de la BCE, FRED ; sans clé). Une requête par série ;
  * une série en échec est sautée, les autres partent quand même.
  */
-import { lireCsvSerie, observationsAGarder, SERIES, urlSerie, type Observation, type Serie } from '@ecofi/shared';
+import { lireCsvSerie, observationsAGarder, TOUTES_LES_SERIES, urlSerie, type Observation, type Serie } from '@ecofi/shared';
 import { AGENT_UTILISATEUR } from './collecte.ts';
 
 export interface ResultatSerie {
@@ -60,18 +60,18 @@ export async function releverSerie(s: Serie, { faireFetch = fetch, maintenant = 
  * relevés toutes les quatre heures au lieu de deux ne perdent rien. Celles de FRED, rapides
  * (moins d'une seconde chacune) et quotidiennes : à chaque passage.
  */
-export function seriesDuPassage(numero: number, total: number): typeof SERIES {
-  const bce = SERIES.filter((s) => s.source === 'bce');
+export function seriesDuPassage(numero: number, total: number): Serie[] {
+  const bce = TOUTES_LES_SERIES.filter((s) => s.source === 'bce');
   const tour = bce.filter((_, i) => i % total === ((numero % total) + total) % total);
-  return SERIES.filter((s) => s.source === 'fred' || tour.includes(s));
+  return TOUTES_LES_SERIES.filter((s) => s.source === 'fred' || tour.includes(s));
 }
 
 /** Les séries l'une après l'autre : le portail bloque les rafales. */
-export async function releverSeries(options: OptionsReleve & { series?: typeof SERIES } = {}): Promise<ResultatSerie[]> {
+export async function releverSeries(options: OptionsReleve & { series?: Serie[] } = {}): Promise<ResultatSerie[]> {
   // Le relevé historique est plus long : il a droit à huit minutes (son job en a douze).
   const fin = Date.now() + (options.budgetMs ?? (options.historique ? 480_000 : 150_000));
   const sortie: ResultatSerie[] = [];
-  for (const s of options.series ?? SERIES) {
+  for (const s of options.series ?? TOUTES_LES_SERIES) {
     sortie.push(Date.now() < fin ? await releverSerie(s, options) : { serie: s, observations: [], erreur: 'temps du relevé dépassé' });
   }
   return sortie;

@@ -2,6 +2,40 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 24/11/2026 (00 h 30, Paris) — Briefing en mode terminal (déployé)
+
+MOH : « pas de dossier, améliore autre chose ». Le briefing était le dernier écran très lu resté
+au style éditorial sur grand écran. **`BriefingTerminal.tsx`**, plein écran à partir de 1024 px :
+archive des briefings par date à gauche ; au centre le texte, section par section, sources
+regroupées en fin de puce, bandeau collant (date, articles lus, sources citées, âge) ; à droite
+le sommaire (points par section, clic = défilement), les échéances des sept prochains jours
+(lien vers le calendrier) et les sources citées, classées par nombre de citations. Mobile : même
+écran qu'avant, mais sources regroupées en fin de puce (plus de point orphelin après une
+étiquette). Fonctions pures `sectionsBriefing` et `sourcesCitees` (`lib/markdown.ts`), testées.
+Vérifié en local avec trois briefings d'essai (retirés ensuite) : 1440 px sombre et clair,
+sommaire et archive cliqués, 375 px clair et sombre, aucune erreur console. 215 tests verts,
+typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c0968` ; accueil, `/briefing`, `/chiffres` 200, `/api/briefings` sans session 401, le nouvel écran est dans le bundle en ligne. Pas regardé en ligne connecté.
+- Contrôle de l'horloge : les collectes de 18 h 47, 20 h 47 et 22 h 47 UTC (23/11) sont parties
+  du Worker (`workflow_dispatch`), toutes réussies. **Le briefing de 5 h 35 UTC reste à contrôler.**
+- Vu dans le briefing en ligne du 23/11 (rédigé par le secours Workers AI, pas Gemini) : points
+  répétés d'une section à l'autre, une source mal attribuée (inflation de l'énergie citée sous
+  « Recherche – Fusions-acquisitions »), désaccords sans lien.
+- **Pourquoi le secours (vu dans les journaux d'Actions)** : de 13 h 58 à 16 h 24 UTC le 23/11,
+  Gemini répondait **HTTP 503 « high demand »** sur les trois modèles, second tour compris ; le
+  repli a joué comme prévu. Mais `--si-absent` voyait ensuite « briefing du jour déjà fait » et ne
+  le remplaçait jamais. **Corrigé (MOH : « fais-le »)** : le contexte du Worker donne aussi
+  `modeleDernierBriefing` (et `…Public`) ; `decisionBriefing` (`collector/src/creneau.ts`) rend
+  `ameliorer` si le briefing du jour vient de `workers-ai/…` ; `briefing.ts` retente alors Gemini
+  **seul**, une passe sans pause ni secours, et remplace la version du secours s'il répond (sinon
+  il la garde et le dit dans le journal ; la version des visiteurs n'est pas retentée). Un Worker
+  non redéployé ne donne pas le modèle : comportement d'avant. Tests de la décision et du
+  contexte ; 219 tests verts, typecheck propre. Pas d'essai réel (pas de clé Gemini en local).
+  **Poussé et déployé à la demande de MOH** : Worker `db9c96e8` ; accueil et `/briefing` 200,
+  `/api/ingest/contexte` sans jeton 401. La reprise ne se verra que le jour où le secours écrit
+  un briefing : chercher « écrit par le secours » dans le journal des collectes suivantes.
+- `worker/.dev.vars` : la phrase d'essai locale fait moins de 12 caractères, la connexion admin
+  en local échoue (401). Pour regarder l'écran, un jeton de session a été fabriqué par script.
+
 ### 24/11/2026 (nuit) — Bulle de valeur au survol des graphiques (déployé)
 
 MOH : « quand je mets le curseur à un endroit, le prix est affiché ». Le survol ne changeait que la

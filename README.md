@@ -248,7 +248,7 @@ La session dure 90 jours par appareil.
 
 L'adresse du serveur MCP est `https://veille-ecofi.<sous-domaine>.workers.dev/mcp`, avec l'en-tête `Authorization: Bearer <MCP_TOKEN>`.
 
-**Outils exposés** : `rechercher_articles`, `lire_briefing`, `lire_grand_dossier` (fond, « L'essentiel », grands moments), `lire_semaine`, `lire_calendrier` (échéances à venir), `lire_indicateurs` (dernières clôtures de marché et chiffres de la BCE), `lister_dossiers`, `lire_dossier`, `creer_dossier`, `modifier_dossier`, `supprimer_dossier`, `lister_notes`, `ajouter_note`, `etat_des_sources`.
+**Outils exposés** : `rechercher_articles`, `lire_briefing`, `lire_grand_dossier` (fond, « L'essentiel », grands moments), `lire_semaine`, `lire_calendrier` (échéances à venir), `lire_indicateurs` (dernières clôtures de marché, chiffres de la BCE, courbes des taux), `lister_dossiers`, `lire_dossier`, `creer_dossier`, `modifier_dossier`, `supprimer_dossier`, `lister_notes`, `ajouter_note`, `etat_des_sources`.
 
 **Claude Code** :
 
@@ -322,6 +322,8 @@ L'écran **Calendrier** liste les échéances à venir par mois (réunions de ba
 
 L'écran **Chiffres**, séparé du calendrier (dans la colonne de navigation sur grand écran, en raccourci sur l'accueil sur téléphone), donne d'abord les **dernières clôtures de marché**, relevées à chaque collecte sur **FRED** (Fed de Saint-Louis, fichier CSV public, sans clé) : S&P 500, Nasdaq Composite, Dow Jones, Nikkei 225, VIX, **bitcoin et ether** (Coinbase, en dollars), pétrole Brent et WTI, gaz Henry Hub, taux à 2 et 10 ans des États-Unis ; environ trois ans d'historique (deux pour les crypto-actifs), l'écart sur une séance et sur un an. Ce sont des clôtures, au mieux celles de la veille, jamais des cours en temps réel ; pas d'indice européen (CAC 40, DAX, Euro Stoxx 50) ni d'or, absents de FRED. Viennent ensuite les **derniers chiffres de la zone euro**, relevés à chaque collecte sur le portail de données de la BCE (sans clé, ce n'est pas du RSS mais une API statistique publique) : taux de la facilité de dépôt, inflation totale, sous-jacente, des services et de l'énergie, M3, crédit aux entreprises et aux ménages, coût du crédit. Pour chaque série : la dernière valeur, l'écart sur un mois et sur un an, une petite courbe sur deux ans (un an de séances pour les clôtures). Un toucher (ou un clic) sur une série ouvre son **graphique**, sur 1, 2, 5, 10 ou 20 ans ou tout l'historique (M3 depuis 1981, inflation depuis 1997, taux de dépôt depuis 1999) ; en mode terminal, le graphique occupe la colonne de droite, et le « + » d'une ligne y superpose la série (quatre au plus ; le taux de dépôt en escalier). Ce sont des statistiques mensuelles, pas des cours. La liste est dans `shared/src/series.ts`. La collecte ne relève que les derniers mois (le portail est lent) ; l'historique complet arrive par le workflow **Historique des séries**, chaque dimanche.
 
+La **courbe des taux** est en tête de l'écran sur téléphone, et dans l'onglet « Courbe des taux » à droite en mode terminal. Deux courbes : celle des **États-Unis** (Treasuries de 1 mois à 30 ans, FRED) et celle de la **zone euro** (emprunts d'État notés AAA, taux au comptant de 3 mois à 30 ans, portail de la BCE), à la dernière séance et, au choix, il y a une semaine, un mois et un an. Sous le graphique : le taux de chaque maturité et son écart en points de base, puis les pentes 10 ans − 2 ans et 10 ans − 3 mois. Les maturités sont dans `shared/src/courbes.ts` ; la collecte les relève comme les autres séries.
+
 ### Les grands dossiers
 
 Chaque grand dossier a sa page en quatre onglets : **Situation** (« L'essentiel » et les grands moments), **Chronologie**, **Presse**, **Fond** (acteurs avec objectif, fonction de réaction, leviers et contraintes ; mécanismes ; N.B. historiques ; lectures qui s'opposent). Les jalons viennent de la veille (deux fois par jour), de toi, de la mémoire de Gemini (à vérifier) ou de la presse pour la période fin 2024 – octobre 2026 (recherches Google News datées, requêtes dans `collector/src/rattrapage.ts`).
@@ -348,6 +350,7 @@ L'écran **Sources** montre l'état de chaque flux (vert, orange sans article de
 | Améliorer le classement zone/thème | `shared/src/taxonomie.ts` (mots-clés, sigles sensibles à la casse) |
 | Régler une cible du catalogue ou un grand dossier | `shared/src/catalogue.ts` ; requêtes de rattrapage dans `collector/src/rattrapage.ts` |
 | Ajouter une série de la BCE ou de FRED | `shared/src/series.ts` (clé SDMX ou identifiant FRED vérifié par un appel réel) |
+| Ajouter une maturité à une courbe des taux | `shared/src/courbes.ts` (`SERIES_COURBES` et les `points` de la courbe) |
 | Tenir le calendrier | `shared/src/calendrier.ts` (`verifie: true` une fois la date contrôlée) |
 | Changer le ton ou la structure du briefing, ou les actions de l'atelier | `shared/src/prompts.ts` |
 | Changer de modèle Gemini | `GEMINI_MODELS` dans `worker/wrangler.jsonc` et la variable GitHub |

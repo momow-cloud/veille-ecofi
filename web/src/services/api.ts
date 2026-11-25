@@ -1,6 +1,7 @@
 /**
  * Tous les appels réseau de l'app passent par ici. Un écran n'appelle jamais fetch.
  */
+import type { CourbeLue } from '@ecofi/shared/courbes';
 import type { Observation } from '@ecofi/shared/series';
 import type { ActionAtelier, AvisEntrant, DossierSaisi, JalonEntrant, NoteEntrante, PieceEntrante } from '@ecofi/shared';
 import type {
@@ -172,6 +173,8 @@ export const api = {
   etat: () => appel<EtatGeneral>('/etat'),
   /** Séries de la BCE : observations récentes de chaque série, dans l'ordre de SERIES. */
   series: () => appel<{ series: { id: string; observations: Observation[] }[]; releveLe: string | null }>('/series'),
+  /** Courbes des taux (Treasuries, AAA zone euro) à la dernière séance et aux dates de comparaison. */
+  courbes: () => appel<{ courbes: CourbeLue[]; releveLe: string | null }>('/courbes'),
   /** Volume du fil par jour (UTC) et par thème, sur 7 à 400 jours. */
   volumes: (jours = 60) => appel<{ jours: string[]; total: number[]; themes: Record<string, number[]> }>(`/volumes?jours=${jours}`),
 

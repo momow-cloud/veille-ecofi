@@ -6,7 +6,11 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : faite en local, commit sans push ni déploiement** (voir Journal) : à pousser et déployer quand MOH le demande ; le premier relevé historique de la semaine (ou un lancement à la main du workflow Historique des séries) remplira l'année de comparaison. Reste : les dossiers.
+
+0. **Pistes suivantes de la liste quantleak (voir Décisions, 25/11)** : taux directeurs de la BRI,
+   positions CFTC, Fiscal Data (adjudications du Trésor), CAC 40 / DAX / or (le scraping est
+   permis désormais). À choisir avec MOH.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
    Worker et secret GitHub. Pas dans `worker/.dev.vars` : à y ajouter seulement si MOH veut le tri
@@ -21,7 +25,8 @@
    variable de dépôt `HORLOGE=worker` posée le 23/11 à 22:18 UTC. **À contrôler le 24/11** : que
    le workflow Briefing parte vers 5 h 35 UTC, lancé par le Worker (`workflow_dispatch`), ce
    serait sa toute première exécution ; regarder aussi quel modèle l'a écrit (un briefing de
-   `workers-ai/…` doit être refait par Gemini à la collecte suivante, voir Journal du 24/11).
+   `workers-ai/…` doit être refait par Gemini à la collecte suivante, voir la note du 24/11
+   (00 h 30) dans `HANDOFF-archive.md`).
 4. **À juger par MOH (proposé par Claude le 22/11)** :
    - **grands dossiers : mots-clés resserrés le 22/11 (nuit), déployés le 23/11** avec les séries.
      Reste à MOH : un dixième dossier « Dette américaine et Treasuries » ? ;
@@ -64,10 +69,29 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **221 tests verts** (shared 82, collector 45, worker 57, web 37), typecheck propre (24/11).
+- **227 tests verts** (shared 86, collector 46, worker 58, web 37), typecheck propre (25/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 25/11/2026 (3) — Courbe des taux (local, pas déployé)
+
+MOH a fait lire la liste quantleak.zip/bloomberg (61 alternatives gratuites) ; Claude en a tiré
+les pistes compatibles (Décisions). MOH a ensuite **autorisé le scraping** (CLAUDE.md corrigé)
+et laissé Claude choisir : **courbe des taux**, la fonction GC d'un terminal, sans nouvelle
+source. `shared/src/courbes.ts` : 19 points (FRED DGS1MO … DGS30, sauf le 2 et le 10 ans déjà
+suivis ; BCE `YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_*`, AAA zone euro, taux au comptant), **clés
+vérifiées par appel réel** (relevé du 24/11). Ce sont des séries ordinaires (`TOUTES_LES_SERIES`,
+même collecte, même table, famille `courbe`) mais hors de `/api/series` et de la liste des
+chiffres. La BCE quotidienne prend quatre ans en relevé historique (`urlSerie`). Route
+`/api/courbes` (visiteurs compris) : courbe à la dernière séance, il y a une semaine, un mois, un
+an (valeur au plus tard à la date, dix jours de tolérance), pentes 10a−2a et 10a−3m en pb. Les
+pentes entrent dans le contexte du briefing (`blocCourbes`) et `lire_indicateurs` (MCP) rend
+les courbes. Écran : `CourbesTaux.tsx`, onglet « Courbe des taux » à droite des Chiffres en
+mode terminal ; section en tête des Chiffres sur téléphone (tableau par maturité replié). Axe
+des maturités logarithmique. Vérifié en local avec le vrai historique (21 séries, 30 s) :
+1440 px sombre, 375 px clair et sombre, onglet zone euro, case « 1 sem. » ; aucune erreur
+console. 227 tests verts, typecheck propre. **Pas poussé, pas déployé.**
 
 ### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (déployé)
 
@@ -100,40 +124,6 @@ du catalogue) restent au-dessus du bouton. Vérifié en local à 375 px en clair
 console. 219 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
 `7db2d7ff` ; accueil 200, `/api/briefings` sans session 401, le menu est dans le bundle en ligne
 (premier push refusé par GitHub, erreur 500, passé au second essai). Pas regardé en ligne sur un téléphone.
-
-### 24/11/2026 (00 h 30, Paris) — Briefing en mode terminal (déployé)
-
-MOH : « pas de dossier, améliore autre chose ». Le briefing était le dernier écran très lu resté
-au style éditorial sur grand écran. **`BriefingTerminal.tsx`**, plein écran à partir de 1024 px :
-archive des briefings par date à gauche ; au centre le texte, section par section, sources
-regroupées en fin de puce, bandeau collant (date, articles lus, sources citées, âge) ; à droite
-le sommaire (points par section, clic = défilement), les échéances des sept prochains jours
-(lien vers le calendrier) et les sources citées, classées par nombre de citations. Mobile : même
-écran qu'avant, mais sources regroupées en fin de puce (plus de point orphelin après une
-étiquette). Fonctions pures `sectionsBriefing` et `sourcesCitees` (`lib/markdown.ts`), testées.
-Vérifié en local avec trois briefings d'essai (retirés ensuite) : 1440 px sombre et clair,
-sommaire et archive cliqués, 375 px clair et sombre, aucune erreur console. 215 tests verts,
-typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `9f5c0968` ; accueil, `/briefing`, `/chiffres` 200, `/api/briefings` sans session 401, le nouvel écran est dans le bundle en ligne. Pas regardé en ligne connecté.
-- Contrôle de l'horloge : les collectes de 18 h 47, 20 h 47 et 22 h 47 UTC (23/11) sont parties
-  du Worker (`workflow_dispatch`), toutes réussies. **Le briefing de 5 h 35 UTC reste à contrôler.**
-- Vu dans le briefing en ligne du 23/11 (rédigé par le secours Workers AI, pas Gemini) : points
-  répétés d'une section à l'autre, une source mal attribuée (inflation de l'énergie citée sous
-  « Recherche – Fusions-acquisitions »), désaccords sans lien.
-- **Pourquoi le secours (vu dans les journaux d'Actions)** : de 13 h 58 à 16 h 24 UTC le 23/11,
-  Gemini répondait **HTTP 503 « high demand »** sur les trois modèles, second tour compris ; le
-  repli a joué comme prévu. Mais `--si-absent` voyait ensuite « briefing du jour déjà fait » et ne
-  le remplaçait jamais. **Corrigé (MOH : « fais-le »)** : le contexte du Worker donne aussi
-  `modeleDernierBriefing` (et `…Public`) ; `decisionBriefing` (`collector/src/creneau.ts`) rend
-  `ameliorer` si le briefing du jour vient de `workers-ai/…` ; `briefing.ts` retente alors Gemini
-  **seul**, une passe sans pause ni secours, et remplace la version du secours s'il répond (sinon
-  il la garde et le dit dans le journal ; la version des visiteurs n'est pas retentée). Un Worker
-  non redéployé ne donne pas le modèle : comportement d'avant. Tests de la décision et du
-  contexte ; 219 tests verts, typecheck propre. Pas d'essai réel (pas de clé Gemini en local).
-  **Poussé et déployé à la demande de MOH** : Worker `db9c96e8` ; accueil et `/briefing` 200,
-  `/api/ingest/contexte` sans jeton 401. La reprise ne se verra que le jour où le secours écrit
-  un briefing : chercher « écrit par le secours » dans le journal des collectes suivantes.
-- `worker/.dev.vars` : la phrase d'essai locale fait moins de 12 caractères, la connexion admin
-  en local échoue (401). Pour regarder l'écran, un jeton de session a été fabriqué par script.
 
 ## Décisions (et pourquoi)
 

@@ -1,8 +1,9 @@
 /**
  * Chiffres en mode terminal (grand écran) :
  *   gauche : les chiffres (FRED, BCE) en tableau dense (dernier, période, écart, un an, courbe) ;
- *   droite : le graphique des séries choisies (un clic sur une série l'affiche seule, « + » la
- *            superpose), puis la description des séries tracées.
+ *   droite : deux onglets. « Graphique » : les séries choisies (un clic sur une série l'affiche
+ *            seule, « + » la superpose), puis la description des séries tracées. « Courbe des
+ *            taux » : Treasuries ou AAA zone euro, à plusieurs dates (CourbesTaux).
  */
 import { FAMILLES_SERIES, formaterEcart, formaterValeur, libelleEcartPrecedent, libellePeriode, libellePrecedente, lienSerie, lireSerie, nomSource, serieParId, type Observation } from '@ecofi/shared/series';
 import { ExternalLink, Plus } from 'lucide-react';
@@ -10,6 +11,7 @@ import { Fragment, useState } from 'react';
 import { useChargement } from '@/lib/hooks';
 import { api } from '@/services/api';
 import { GraphiqueSeries, MAX_SERIES, TRACES } from './GraphiqueSeries';
+import { CourbesTaux } from './CourbesTaux';
 import { Courbe, courbeDe } from './Indicateurs';
 
 /**
@@ -32,9 +34,16 @@ export function ChiffresTerminal() {
     const obs = chargementSeries.donnees?.series.find((x) => x.id === id)?.observations;
     return serie && obs?.length ? [{ serie, observations: obs }] : [];
   });
-  const choisir = (id: string) => setChoisies([id]);
-  const superposer = (id: string) =>
+  const [vue, setVue] = useState<'series' | 'courbes'>('series');
+  // Choisir une série ramène au graphique des séries.
+  const choisir = (id: string) => {
+    setChoisies([id]);
+    setVue('series');
+  };
+  const superposer = (id: string) => {
     setChoisies((c) => (c.includes(id) ? (c.length > 1 ? c.filter((x) => x !== id) : c) : c.length < MAX_SERIES ? [...c, id] : c));
+    setVue('series');
+  };
 
   return (
     <div className="grid h-[calc(100dvh-2rem)] grid-cols-[23rem_minmax(0,1fr)] xl:grid-cols-[minmax(24rem,30rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden">
@@ -42,12 +51,39 @@ export function ChiffresTerminal() {
         <Chiffres chargement={chargementSeries} choisies={choisies} choisir={choisir} superposer={superposer} />
       </aside>
 
-      <section className="flex min-h-0 min-w-0 flex-col overflow-y-auto" aria-label="Graphique des séries">
-        <h2 className="bandeau flex h-8 shrink-0 items-center gap-2 px-3">
-          Graphique{tracees.length > 0 && ` · ${tracees.map((t) => t.serie.court).join(' · ')}`}
-          <span className="font-normal text-[var(--bandeau-encre)] opacity-60">{tracees.length < MAX_SERIES ? '« + » pour superposer' : `${MAX_SERIES} séries au plus`}</span>
-        </h2>
-        {tracees.length > 0 ? (
+      <section className="flex min-h-0 min-w-0 flex-col overflow-y-auto" aria-label={vue === 'courbes' ? 'Courbe des taux' : 'Graphique des séries'}>
+        <div className="bandeau flex h-8 shrink-0 items-center gap-3 px-3">
+          <div role="tablist" aria-label="Vue" className="flex h-full items-stretch gap-3">
+            {(
+              [
+                ['series', 'Graphique'],
+                ['courbes', 'Courbe des taux'],
+              ] as const
+            ).map(([id, libelle]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={vue === id}
+                onClick={() => setVue(id)}
+                className={`border-b-2 font-semibold uppercase ${vue === id ? 'border-[var(--bandeau-encre)]' : 'border-transparent opacity-55 hover:opacity-90'}`}
+              >
+                {libelle}
+              </button>
+            ))}
+          </div>
+          {vue === 'series' && (
+            <span className="truncate font-normal text-[var(--bandeau-encre)] opacity-60">
+              {tracees.length > 0 && `${tracees.map((t) => t.serie.court).join(' · ')} · `}
+              {tracees.length < MAX_SERIES ? '« + » pour superposer' : `${MAX_SERIES} séries au plus`}
+            </span>
+          )}
+        </div>
+        {vue === 'courbes' ? (
+          <div className="pb-4">
+            <CourbesTaux dense hauteur={380} />
+          </div>
+        ) : tracees.length > 0 ? (
           <>
             <div className="px-3 pt-2 pb-1">
               <GraphiqueSeries series={tracees} hauteur={420} retirer={(id) => superposer(id)} dense />

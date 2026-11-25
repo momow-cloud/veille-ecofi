@@ -886,3 +886,46 @@ describe('séries de FRED (clôtures quotidiennes)', () => {
     );
   });
 });
+
+import { COURBES, formaterPb, formaterPente, lireCourbe, SERIES_COURBES, TOUTES_LES_SERIES, valeurAuPlusTard } from '../src/index.ts';
+
+describe('courbes des taux', () => {
+  const usa = COURBES.find((c) => c.id === 'usa')!;
+
+  it('chaque point de courbe renvoie à une série connue, sans doublon', () => {
+    const ids = TOUTES_LES_SERIES.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const c of COURBES) for (const p of c.points) expect(ids).toContain(p.serieId);
+    expect(SERIES_COURBES.every((s) => s.famille === 'courbe' && s.frequence === 'quotidienne')).toBe(true);
+  });
+
+  it('prend la dernière valeur au plus tard à la date, dans les dix jours', () => {
+    const obs = [{ periode: '2026-10-01', valeur: 1 }, { periode: '2026-11-20', valeur: 2 }];
+    expect(valeurAuPlusTard(obs, '2026-11-24')?.valeur).toBe(2);
+    expect(valeurAuPlusTard(obs, '2026-11-19')).toBeUndefined();
+    expect(valeurAuPlusTard(obs, '2026-10-05')?.valeur).toBe(1);
+  });
+
+  it('cale les comparaisons sur la séance la plus récente de la courbe', () => {
+    const obs = new Map([
+      ['taux-2-usa', [{ periode: '2025-11-24', valeur: 4 }, { periode: '2026-11-21', valeur: 3.5 }]],
+      ['taux-10-usa', [{ periode: '2025-11-24', valeur: 4.1 }, { periode: '2026-11-24', valeur: 4.4 }]],
+    ]);
+    const l = lireCourbe(usa, obs)!;
+    const derniere = l.courbes.find((c) => c.id === 'derniere')!;
+    expect(derniere.date).toBe('2026-11-24');
+    expect(derniere.points.find((p) => p.mois === 24)).toMatchObject({ valeur: 3.5, periode: '2026-11-21' });
+    expect(l.courbes.find((c) => c.id === 'an')!.date).toBe('2025-11-24');
+    expect(l.pentes[0]!.valeurs).toMatchObject({ derniere: 90, an: 10 });
+    expect(l.pentes[1]!.valeurs.derniere).toBeNull();
+    expect(lireCourbe(usa, new Map())).toBeNull();
+  });
+
+  it('écrit les écarts et les pentes en points de base', () => {
+    expect(formaterPb(12)).toBe('+12 pb');
+    expect(formaterPb(-3)).toBe('−3 pb');
+    expect(formaterPb(0)).toBe('=');
+    expect(formaterPente(-35)).toBe('−35 pb');
+    expect(formaterPente(0)).toBe('0 pb');
+  });
+});

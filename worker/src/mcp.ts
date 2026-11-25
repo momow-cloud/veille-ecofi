@@ -10,7 +10,7 @@
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { lireSeries } from './db/series.ts';
+import { lireCourbes, lireSeries } from './db/series.ts';
 import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, lienSerie, lireSerie, nomSource, OBSERVATIONS_RECENTES, REGIONS, serieParId, THEMES } from '@ecofi/shared';
 import { FRONTS } from '@ecofi/shared/catalogue';
 import { bearerValide } from './auth.ts';
@@ -173,7 +173,8 @@ export const OUTILS = {
   lire_indicateurs: definir({
     description:
       'Marchés, clôtures quotidiennes (FRED) : S&P 500, Nasdaq, Dow Jones, Nikkei 225, VIX, bitcoin et ether en dollars, Brent, WTI, gaz Henry Hub, taux à 2 et 10 ans des États-Unis. Chiffres officiels du portail de données de la BCE : taux de la facilité de dépôt, inflation (totale, sous-jacente, services, énergie), M3, crédit et coût du crédit, taux à 10 ans de la France, de l’Allemagne et de l’Italie, euro contre dollar, livre, franc suisse, yen et yuan (moyennes mensuelles), chômage de la zone euro. ' +
-      'Pour chaque série : la dernière valeur, la précédente (séance ou mois), celle d’un an plus tôt et l’historique récent (jusqu’à 25 observations). Données mensuelles pour la BCE (le change en moyenne mensuelle), dernière clôture publiée pour FRED : jamais de cours en temps réel.',
+      'Pour chaque série : la dernière valeur, la précédente (séance ou mois), celle d’un an plus tôt et l’historique récent (jusqu’à 25 observations). Données mensuelles pour la BCE (le change en moyenne mensuelle), dernière clôture publiée pour FRED : jamais de cours en temps réel. ' +
+      'En plus, `courbes` : les courbes des taux des États-Unis (Treasuries, 1 mois à 30 ans) et de la zone euro (emprunts d’État AAA, BCE, 3 mois à 30 ans) à la dernière séance, il y a une semaine, un mois et un an, avec les pentes 10 ans − 2 ans et 10 ans − 3 mois en points de base.',
     entree: z.object({}),
     lectureSeule: true,
     async executer(env) {
@@ -198,6 +199,7 @@ export const OUTILS = {
             historique: observations.slice(-OBSERVATIONS_RECENTES),
           };
         }),
+        courbes: (await lireCourbes(env.DB)).courbes,
       };
     },
   }),

@@ -1,9 +1,9 @@
-/** Séries (BCE, FRED) : dernières observations de chaque série (liste dans shared/src/series.ts). */
-import { lireSerie, observationsMax, SERIES, type Lecture, type Observation, type SeriesEntrantes } from '@ecofi/shared';
+/** Séries (BCE, FRED) : dernières observations de chaque série (liste dans shared/src/series.ts et courbes.ts). */
+import { COURBES, IDS_SERIES_COURBES, lireCourbe, lireSerie, observationsMax, SERIES, TOUTES_LES_SERIES, type CourbeLue, type Lecture, type Observation, type SeriesEntrantes } from '@ecofi/shared';
 
 /** Remplace les observations reçues (une valeur peut être révisée) et purge les plus anciennes. */
 export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, maintenant = new Date().toISOString()): Promise<{ ecritures: number }> {
-  const connues = new Map(SERIES.map((s) => [s.id, s]));
+  const connues = new Map(TOUTES_LES_SERIES.map((s) => [s.id, s]));
   const instructions: D1PreparedStatement[] = [];
   for (const s of d.series) {
     const serie = connues.get(s.id);
@@ -39,10 +39,17 @@ export interface SerieLue {
   observations: Observation[];
 }
 
-/** Toutes les séries connues, dans l'ordre de SERIES ; une série jamais relevée a une liste vide. */
-export async function lireSeries(db: D1Database): Promise<{ series: SerieLue[]; releveLe: string | null }> {
+/**
+ * Observations des séries demandées (moins de 100 : D1 refuse plus de 100 paramètres), triées
+ * par période, à partir de `depuis` (AAAA-MM-JJ) s'il est donné.
+ */
+async function observationsDe(db: D1Database, ids: string[], depuis?: string): Promise<{ parSerie: Map<string, Observation[]>; releveLe: string | null }> {
   const { results } = await db
-    .prepare('SELECT serie_id AS id, periode, valeur, collecte_le AS collecteLe FROM series_observations ORDER BY serie_id, periode')
+    .prepare(
+      `SELECT serie_id AS id, periode, valeur, collecte_le AS collecteLe FROM series_observations
+       WHERE serie_id IN (${ids.map(() => '?').join(', ')})${depuis ? ' AND periode >= ?' : ''} ORDER BY serie_id, periode`,
+    )
+    .bind(...ids, ...(depuis ? [depuis] : []))
     .all<{ id: string; periode: string; valeur: number; collecteLe: string }>();
   const parSerie = new Map<string, Observation[]>();
   let releveLe: string | null = null;
@@ -52,6 +59,12 @@ export async function lireSeries(db: D1Database): Promise<{ series: SerieLue[]; 
     else parSerie.set(l.id, [{ periode: l.periode, valeur: l.valeur }]);
     if (!releveLe || l.collecteLe > releveLe) releveLe = l.collecteLe;
   }
+  return { parSerie, releveLe };
+}
+
+/** Toutes les séries de la liste des chiffres, dans l'ordre de SERIES ; une série jamais relevée a une liste vide. */
+export async function lireSeries(db: D1Database): Promise<{ series: SerieLue[]; releveLe: string | null }> {
+  const { parSerie, releveLe } = await observationsDe(db, SERIES.map((s) => s.id));
   return { series: SERIES.map((s) => ({ id: s.id, observations: parSerie.get(s.id) ?? [] })), releveLe };
 }
 
@@ -63,4 +76,14 @@ export async function lecturesSeries(db: D1Database): Promise<Lecture[]> {
     const l = s ? lireSerie(s, observations) : null;
     return l ? [l] : [];
   });
+}
+
+/**
+ * Courbes des taux (États-Unis, zone euro) à la dernière séance et aux dates de comparaison.
+ * Quatorze mois d'observations suffisent pour la comparaison à un an.
+ */
+export async function lireCourbes(db: D1Database, maintenant = new Date()): Promise<{ courbes: CourbeLue[]; releveLe: string | null }> {
+  const depuis = new Date(maintenant.getTime() - 425 * 86_400_000).toISOString().slice(0, 10);
+  const { parSerie, releveLe } = await observationsDe(db, IDS_SERIES_COURBES, depuis);
+  return { courbes: COURBES.flatMap((c) => lireCourbe(c, parSerie) ?? []), releveLe };
 }
