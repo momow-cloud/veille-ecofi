@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : fait en local, commit sans push ni déploiement** (voir Journal) ; une fois déployé, lancer le workflow Historique des séries pour avoir trois ans d'un coup. Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
@@ -50,7 +50,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `5878dc1e` (25/11, courbe des taux), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `d70ecae4` (25/11, stress et financement), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -76,7 +76,7 @@
 
 ## Journal
 
-### 25/11/2026 (4) — 61 liens passés au crible ; famille « Stress et financement » (local)
+### 25/11/2026 (4) — 61 liens passés au crible ; famille « Stress et financement » (déployé)
 
 MOH : « ouvre tous les liens ». Les 61 liens de quantleak.zip/bloomberg lus (accueil par
 Firecrawl, requête ciblée) et les organismes publics appelés pour de vrai : rapport dans
@@ -89,7 +89,9 @@ et l'**IORB** par FRED (un SOFR au-dessus de l'IORB = tension sur le repo : 3,94
 la BCE). `lire_indicateurs` (MCP) et le briefing les reçoivent avec les autres séries. Vérifié
 en local avec le vrai historique (800 séances chacune) : 1440 px sombre (tableau, graphique de
 l'indice avec sa ligne zéro, SOFR et IORB superposés), 375 px clair ; aucune erreur console.
-230 tests verts, typecheck propre. **Pas poussé, pas déployé.**
+230 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
+`d70ecae4` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la famille est dans
+le bundle en ligne. Historique non lancé (MOH) ; pas regardé en ligne connecté.
 
 ### 25/11/2026 (3) — Courbe des taux (déployé)
 
