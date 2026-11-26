@@ -1,8 +1,22 @@
 /**
- * Relevé des séries (portail de données de la BCE, FRED ; sans clé). Une requête par série ;
- * une série en échec est sautée, les autres partent quand même.
+ * Relevé des séries (portail de données de la BCE, FRED, OFR, BRI ; sans clé). Une requête par
+ * série, sauf la BRI (tous les taux directeurs d'un coup) ; une série en échec est sautée, les
+ * autres partent quand même.
  */
-import { lireCsvSerie, observationsAGarder, TOUTES_LES_SERIES, urlSerie, type Observation, type Serie } from '@ecofi/shared';
+import {
+  DEBUT_HISTORIQUE_BRI,
+  lireCsvBri,
+  lireCsvSerie,
+  OBSERVATIONS_RECENTES,
+  observationsAGarder,
+  observationsMax,
+  reduireAuxChangements,
+  TOUTES_LES_SERIES,
+  urlBri,
+  urlSerie,
+  type Observation,
+  type Serie,
+} from '@ecofi/shared';
 import { AGENT_UTILISATEUR } from './collecte.ts';
 
 export interface ResultatSerie {
@@ -66,13 +80,51 @@ export function seriesDuPassage(numero: number, total: number): Serie[] {
   return TOUTES_LES_SERIES.filter((s) => s.source !== 'bce' || tour.includes(s));
 }
 
-/** Les séries l'une après l'autre : le portail bloque les rafales. */
+/**
+ * Changements d'un taux directeur à envoyer. En relevé courant, la première valeur de la fenêtre
+ * n'est pas un changement (c'est le bord de la fenêtre) : elle est retirée, et une banque sans
+ * mouvement dans la fenêtre n'envoie rien (la base garde l'historique). En relevé historique, la
+ * première valeur est le début des données de la BRI.
+ */
+export function changementsBri(s: Serie, obs: Observation[], historique: boolean): Observation[] {
+  const reduits = reduireAuxChangements(obs);
+  return (historique ? reduits : reduits.slice(1))
+    .slice(-(historique ? observationsMax(s) : OBSERVATIONS_RECENTES))
+    .map((o) => ({ periode: o.periode, valeur: Math.round(o.valeur * 10_000) / 10_000 }));
+}
+
+/** Les taux directeurs de toutes les banques centrales, d'un seul appel à la BRI. */
+export async function releverBri(series: Serie[], { faireFetch = fetch, maintenant = new Date(), attenteMs = 5_000, historique = false }: OptionsReleve = {}): Promise<ResultatSerie[]> {
+  // Relevé courant : un peu plus d'un an (268 Ko) ; historique : depuis 1999 (7 Mo, 2 s, le 26/11/2026).
+  const depuis = historique ? DEBUT_HISTORIQUE_BRI : new Date(maintenant.getTime() - 400 * 86_400_000).toISOString().slice(0, 10);
+  let echec = '';
+  for (let essai = 0; essai < 2; essai++) {
+    if (essai) await new Promise((r) => setTimeout(r, attenteMs));
+    try {
+      const reponse = await faireFetch(urlBri(depuis), { headers: { 'user-agent': AGENT_UTILISATEUR, accept: 'text/csv' }, signal: AbortSignal.timeout(90_000) });
+      if (!reponse.ok) {
+        echec = `HTTP ${reponse.status}`;
+        continue;
+      }
+      const parPays = lireCsvBri(await reponse.text());
+      return series.map((s) => ({ serie: s, observations: changementsBri(s, parPays.get(s.cle) ?? [], historique) }));
+    } catch (e) {
+      echec = e instanceof Error ? e.message : String(e);
+    }
+  }
+  return series.map((s) => ({ serie: s, observations: [], erreur: echec }));
+}
+
+/** Les séries l'une après l'autre (le portail de la BCE bloque les rafales), puis la BRI d'un coup. */
 export async function releverSeries(options: OptionsReleve & { series?: Serie[] } = {}): Promise<ResultatSerie[]> {
   // Le relevé historique est plus long : il a droit à huit minutes (son job en a douze).
   const fin = Date.now() + (options.budgetMs ?? (options.historique ? 480_000 : 150_000));
+  const liste = options.series ?? TOUTES_LES_SERIES;
   const sortie: ResultatSerie[] = [];
-  for (const s of options.series ?? TOUTES_LES_SERIES) {
+  for (const s of liste.filter((x) => x.source !== 'bri')) {
     sortie.push(Date.now() < fin ? await releverSerie(s, options) : { serie: s, observations: [], erreur: 'temps du relevé dépassé' });
   }
+  const bri = liste.filter((x) => x.source === 'bri');
+  if (bri.length) sortie.push(...(Date.now() < fin ? await releverBri(bri, options) : bri.map((s) => ({ serie: s, observations: [], erreur: 'temps du relevé dépassé' }))));
   return sortie;
 }

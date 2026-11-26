@@ -7,3 +7,4 @@ export * from './sujets.ts';
 export * from './calendrier.ts';
 export * from './series.ts';
 export * from './courbes.ts';
+export * from './banques.ts';

@@ -1,5 +1,24 @@
 /** Séries (BCE, FRED) : dernières observations de chaque série (liste dans shared/src/series.ts et courbes.ts). */
-import { COURBES, IDS_SERIES_COURBES, lireCourbe, lireSerie, observationsMax, SERIES, TOUTES_LES_SERIES, type CourbeLue, type Lecture, type Observation, type SeriesEntrantes } from '@ecofi/shared';
+import {
+  BANQUES_CENTRALES,
+  COURBES,
+  idSerieBanque,
+  IDS_SERIES_COURBES,
+  lireBanque,
+  lireCourbe,
+  lireSerie,
+  observationsMax,
+  SERIES,
+  SERIES_BANQUES,
+  syntheseBanques,
+  TOUTES_LES_SERIES,
+  type CourbeLue,
+  type Lecture,
+  type LectureBanque,
+  type Observation,
+  type SeriesEntrantes,
+  type SyntheseBanques,
+} from '@ecofi/shared';
 
 /** Remplace les observations reçues (une valeur peut être révisée) et purge les plus anciennes. */
 export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, maintenant = new Date().toISOString()): Promise<{ ecritures: number }> {
@@ -76,6 +95,22 @@ export async function lecturesSeries(db: D1Database): Promise<Lecture[]> {
     const l = s ? lireSerie(s, observations) : null;
     return l ? [l] : [];
   });
+}
+
+/**
+ * Banques centrales : taux directeur, dernier mouvement et cycle sur douze mois de chacune, plus la
+ * synthèse. Les plus récents mouvements d'abord ; une banque sans donnée est omise.
+ */
+export async function lireBanquesCentrales(
+  db: D1Database,
+  maintenant = new Date(),
+): Promise<{ banques: LectureBanque[]; synthese: SyntheseBanques; releveLe: string | null }> {
+  const aujourdHui = maintenant.toISOString().slice(0, 10);
+  const { parSerie, releveLe } = await observationsDe(db, SERIES_BANQUES.map((s) => s.id));
+  const banques = BANQUES_CENTRALES.flatMap((b) => lireBanque(b, parSerie.get(idSerieBanque(b.code)) ?? [], aujourdHui) ?? []).sort((a, c) =>
+    c.depuis.localeCompare(a.depuis),
+  );
+  return { banques, synthese: syntheseBanques(banques, aujourdHui), releveLe };
 }
 
 /**

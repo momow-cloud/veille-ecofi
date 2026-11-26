@@ -6,11 +6,11 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : fait en local le 26/11, commit sans push ni déploiement** (voir Journal) ; une fois en ligne, le panneau reste vide pour les banques qui n'ont pas bougé depuis un an tant que le relevé historique n'a pas tourné (dimanche, ou à la main si MOH le veut). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI, panneau « Mouvements », CFTC, CAC/DAX par
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements », CFTC, CAC/DAX par
    Boursorama après lecture de ses conditions). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
@@ -71,10 +71,32 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **230 tests verts** (shared 88, collector 47, worker 58, web 37), typecheck propre (25/11).
+- **237 tests verts** (shared 92, collector 49, worker 59, web 37), typecheck propre (26/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 26/11/2026 — Panneau « Banques centrales » (local, pas déployé)
+
+Reprise après une coupure (plus de jetons Claude chez MOH). Vérifié avant : collectes réussies,
+les trois séries de stress relevées en ligne, briefing du 26/11 écrit par Gemini 3.8 après des
+503 passagers (pas le secours). Puis, deuxième piste du rapport : **taux directeurs de 38 banques
+centrales** d'après la BRI (jeu WS_CBPOL, sans clé). `shared/src/banques.ts` : la liste (codes
+de la BRI, noms, avancées / émergentes), `urlBri` (tous les pays d'un appel, `detail=dataonly`),
+`lireCsvBri` (saute les `NaN`), `lireBanque` (taux, date et ampleur du dernier mouvement,
+variation et nombre de mouvements sur douze mois), `syntheseBanques`, `blocBanques` (briefing).
+Ce sont des séries `source: 'bri'`, `frequence: 'changements'`, famille `banque`, dans
+`TOUTES_LES_SERIES` mais hors de la liste des chiffres. Collecte (`releverBri`) : **un seul
+appel** pour toutes (400 jours en relevé courant, 268 Ko ; depuis 1999 en historique, 7 Mo,
+2 s) ; en relevé courant la valeur du bord de fenêtre n'est pas envoyée (ce n'est pas un
+mouvement) et une banque immobile n'envoie rien (`main.ts`, `historique.ts` filtrent les
+listes vides). Route `/api/banques-centrales` (visiteurs compris), `lire_indicateurs` (MCP),
+contexte du briefing. Écran : onglet « Banques centrales » à droite des Chiffres en mode
+terminal ; section sur téléphone (8 mouvements les plus récents, puis « Toutes les banques »).
+Synthèse avec les vraies données : sur douze mois, 17 plus haut, 11 plus bas, 10 inchangées ;
+sur trente jours, 8 hausses et 1 baisse (Banxico). Vérifié en local (38/38 banques, 4 330
+changements) : 1440 px sombre, 375 px clair et sombre (noms sur deux lignes, date courte) ;
+aucune erreur console. 237 tests verts, typecheck propre. **Pas poussé, pas déployé.**
 
 ### 25/11/2026 (4) — 61 liens passés au crible ; famille « Stress et financement » (déployé)
 
@@ -116,23 +138,6 @@ bundle en ligne. Workflow **Historique des séries** lancé à la main (demande 
 séries, 31 253 observations, aucun échec ; `lire_indicateurs` (MCP, en ligne) rend les deux
 courbes aux quatre dates (séance du 24/11, un an : 24/11/2025). Écran pas regardé en ligne
 connecté.
-
-### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (déployé)
-
-MOH : dans le fil « Du moment », toucher le nombre de sources ouvrait une feuille vide, « … ».
-**Cause** : `avecFavoris` liait jusqu'à 400 paramètres dans une requête ; D1 en ligne en refuse
-plus de 100 (la D1 locale les accepte, d'où un défaut invisible en local). `/api/sujets/:id`
-échouait donc pour tout sujet de 100 articles ou plus (4 en ligne le 25/11, le plus gros à 141,
-vu par une requête en lecture seule sur la D1 distante), et la feuille, qui confondait erreur et
-chargement, restait sur « … ». **Correction** : `paquets` (`worker/src/db/articles.ts`, 90
-identifiants par requête, en `batch`) pour `avecFavoris` et `articlesParIds` ; test
-`worker/test/paquets.test.ts` qui compte les paramètres de chaque requête (150 articles,
-jamais plus de 100). Côté écran, `useSujet` distingue l'échec : message et « Réessayer ».
-Vérifié en local après une collecte et un regroupement sans Gemini : les 60 sujets du moment
-s'ouvrent avec le bon nombre d'articles ; feuille d'échec contrôlée à 375 px en forçant une
-erreur. 221 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
-`3f4d23b5` ; accueil 200, `/api/sujets/…` sans session 401, la feuille d'échec est dans le bundle
-en ligne. Pas rouvert en ligne connecté (pas de session de MOH ici) : à vérifier sur le téléphone.
 
 ## Décisions (et pourquoi)
 

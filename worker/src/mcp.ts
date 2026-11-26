@@ -10,7 +10,7 @@
  */
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { lireCourbes, lireSeries } from './db/series.ts';
+import { lireBanquesCentrales, lireCourbes, lireSeries } from './db/series.ts';
 import { dateParis, decalerJour, dossierSchema, echeancesEntre, GRILLE_ANALYSE, LIBELLES_REGIONS, LIBELLES_THEMES, lienArchive, lienSerie, lireSerie, nomSource, OBSERVATIONS_RECENTES, REGIONS, serieParId, THEMES } from '@ecofi/shared';
 import { FRONTS } from '@ecofi/shared/catalogue';
 import { bearerValide } from './auth.ts';
@@ -174,7 +174,8 @@ export const OUTILS = {
     description:
       'Marchés, clôtures quotidiennes (FRED) : S&P 500, Nasdaq, Dow Jones, Nikkei 225, VIX, bitcoin et ether en dollars, Brent, WTI, gaz Henry Hub, taux à 2 et 10 ans des États-Unis. Stress et financement : indice de stress financier de l’OFR (quotidien ; au-dessus de 0, stress supérieur à la moyenne), SOFR et taux des réserves de la Fed (IORB ; un SOFR au-dessus de l’IORB signale des tensions sur le repo). Chiffres officiels du portail de données de la BCE : taux de la facilité de dépôt, inflation (totale, sous-jacente, services, énergie), M3, crédit et coût du crédit, taux à 10 ans de la France, de l’Allemagne et de l’Italie, euro contre dollar, livre, franc suisse, yen et yuan (moyennes mensuelles), chômage de la zone euro. ' +
       'Pour chaque série : la dernière valeur, la précédente (séance ou mois), celle d’un an plus tôt et l’historique récent (jusqu’à 25 observations). Données mensuelles pour la BCE (le change en moyenne mensuelle), dernière clôture publiée pour FRED : jamais de cours en temps réel. ' +
-      'En plus, `courbes` : les courbes des taux des États-Unis (Treasuries, 1 mois à 30 ans) et de la zone euro (emprunts d’État AAA, BCE, 3 mois à 30 ans) à la dernière séance, il y a une semaine, un mois et un an, avec les pentes 10 ans − 2 ans et 10 ans − 3 mois en points de base.',
+      'En plus, `courbes` : les courbes des taux des États-Unis (Treasuries, 1 mois à 30 ans) et de la zone euro (emprunts d’État AAA, BCE, 3 mois à 30 ans) à la dernière séance, il y a une semaine, un mois et un an, avec les pentes 10 ans − 2 ans et 10 ans − 3 mois en points de base. ' +
+      'Et `banquesCentrales` : le taux directeur de 38 banques centrales (BRI), la date et l’ampleur du dernier mouvement, la variation sur douze mois, et la synthèse du cycle (combien plus haut, plus bas, inchangées sur douze mois ; hausses et baisses des trente derniers jours).',
     entree: z.object({}),
     lectureSeule: true,
     async executer(env) {
@@ -200,6 +201,21 @@ export const OUTILS = {
           };
         }),
         courbes: (await lireCourbes(env.DB)).courbes,
+        banquesCentrales: await (async () => {
+          const { banques, synthese } = await lireBanquesCentrales(env.DB);
+          return {
+            source: 'BRI (Banque des règlements internationaux), jeu WS_CBPOL',
+            synthese,
+            banques: banques.map((l) => ({
+              banque: l.banque.nom,
+              zone: l.banque.zone,
+              taux: l.taux,
+              depuis: l.depuisLeDebut ? `au moins le ${l.depuis}` : l.depuis,
+              dernierMouvementPb: l.dernierMouvement,
+              douzeMoisPb: l.douzeMois,
+            })),
+          };
+        })(),
       };
     },
   }),

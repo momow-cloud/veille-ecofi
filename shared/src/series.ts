@@ -19,7 +19,7 @@
  */
 
 export type FrequenceSerie = 'mensuelle' | 'changements' | 'quotidienne';
-export type SourceSerie = 'bce' | 'fred' | 'ofr';
+export type SourceSerie = 'bce' | 'fred' | 'ofr' | 'bri';
 
 /** Familles, pour regrouper les séries à l'écran (dans l'ordre d'affichage). */
 export const FAMILLES_SERIES = [
@@ -59,7 +59,7 @@ export interface Serie {
   symbole?: string;
   decimales: number;
   /** `courbe` : point d'une courbe des taux (`courbes.ts`), hors de la liste des chiffres. */
-  famille: FamilleSerie | 'courbe';
+  famille: FamilleSerie | 'courbe' | 'banque';
 }
 
 export const SERIES: Serie[] = [
@@ -101,20 +101,28 @@ export const SERIES: Serie[] = [
 
 export const serieParId = (id: string): Serie | undefined => SERIES.find((s) => s.id === id);
 
-/** Page publique d'une série (portail de la BCE, FRED, OFR). */
+/** Page publique d'une série (portail de la BCE, FRED, OFR, BRI). */
 export const lienSerie = (s: Serie): string =>
   s.source === 'fred'
     ? `https://fred.stlouisfed.org/series/${s.cle}`
     : s.source === 'ofr'
       ? 'https://www.financialresearch.gov/financial-stress-index/'
-      : `https://data.ecb.europa.eu/data/datasets/${s.cle.replace('/', '/' + s.cle.split('/')[0] + '.')}`;
+      : s.source === 'bri'
+        ? 'https://data.bis.org/topics/CBPOL'
+        : `https://data.ecb.europa.eu/data/datasets/${s.cle.replace('/', '/' + s.cle.split('/')[0] + '.')}`;
 
 /** Nom de la source, pour les liens et les mentions. */
 export const nomSource = (s: Serie): string =>
-  s.source === 'fred' ? 'FRED (Fed de Saint-Louis)' : s.source === 'ofr' ? 'OFR (Office of Financial Research, Trésor américain)' : 'Portail de données de la BCE';
+  s.source === 'fred'
+    ? 'FRED (Fed de Saint-Louis)'
+    : s.source === 'ofr'
+      ? 'OFR (Office of Financial Research, Trésor américain)'
+      : s.source === 'bri'
+        ? 'BRI (Banque des règlements internationaux)'
+        : 'Portail de données de la BCE';
 
-/** Sigle de la source, pour les liens courts (« FRED », « BCE », « OFR »). */
-export const sigleSource = (s: Serie): string => (s.source === 'fred' ? 'FRED' : s.source === 'ofr' ? 'OFR' : 'BCE');
+/** Sigle de la source, pour les liens courts (« FRED », « BCE », « OFR », « BRI »). */
+export const sigleSource = (s: Serie): string => (s.source === 'fred' ? 'FRED' : s.source === 'ofr' ? 'OFR' : s.source === 'bri' ? 'BRI' : 'BCE');
 
 /** Ce qu'est l'observation précédente : la séance, le mois, la décision d'avant. */
 export const libellePrecedente = (s: Serie): string => (s.frequence === 'quotidienne' ? 'séance précédente' : s.frequence === 'changements' ? 'avant' : 'mois précédent');

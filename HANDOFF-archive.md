@@ -2,6 +2,23 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (déployé)
+
+MOH : dans le fil « Du moment », toucher le nombre de sources ouvrait une feuille vide, « … ».
+**Cause** : `avecFavoris` liait jusqu'à 400 paramètres dans une requête ; D1 en ligne en refuse
+plus de 100 (la D1 locale les accepte, d'où un défaut invisible en local). `/api/sujets/:id`
+échouait donc pour tout sujet de 100 articles ou plus (4 en ligne le 25/11, le plus gros à 141,
+vu par une requête en lecture seule sur la D1 distante), et la feuille, qui confondait erreur et
+chargement, restait sur « … ». **Correction** : `paquets` (`worker/src/db/articles.ts`, 90
+identifiants par requête, en `batch`) pour `avecFavoris` et `articlesParIds` ; test
+`worker/test/paquets.test.ts` qui compte les paramètres de chaque requête (150 articles,
+jamais plus de 100). Côté écran, `useSujet` distingue l'échec : message et « Réessayer ».
+Vérifié en local après une collecte et un regroupement sans Gemini : les 60 sujets du moment
+s'ouvrent avec le bon nombre d'articles ; feuille d'échec contrôlée à 375 px en forçant une
+erreur. 221 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
+`3f4d23b5` ; accueil 200, `/api/sujets/…` sans session 401, la feuille d'échec est dans le bundle
+en ligne. Pas rouvert en ligne connecté (pas de session de MOH ici) : à vérifier sur le téléphone.
+
 ### 25/11/2026 — Menu latéral sur téléphone (déployé)
 
 MOH : « sur la version mobile, une barre latérale dépliante [...] au lieu de choisir parmi la barre

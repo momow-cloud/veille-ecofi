@@ -1,14 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SERIES, TOUTES_LES_SERIES } from '@ecofi/shared';
-import { releverSerie, releverSeries, seriesDuPassage } from '../src/series.ts';
+import { releverBri, releverSerie, releverSeries, seriesDuPassage } from '../src/series.ts';
 
 const CSV = 'KEY,FREQ,TIME_PERIOD,OBS_VALUE\nX,M,2026-09,3.8\nX,M,2026-10,4\n';
 const ipch = SERIES.find((s) => s.id === 'ipch')!;
 const CSV_FRED = 'observation_date,SP500\n2026-11-19,7175.83\n2026-11-20,6910.39\n';
 const CSV_OFR = 'Date,OFR FSI,Credit\n2026-11-20,-0.9,0.1\n2026-11-23,-1.082,-0.806\n';
-/** Répond comme la source interrogée : FRED, l'OFR ou le portail de la BCE. */
+const CSV_BRI = 'FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE\nD,US,2026-09-15,3.625\nD,US,2026-09-16,NaN\nD,US,2026-09-17,3.875\nD,US,2026-09-18,3.875\nD,CH,2026-09-15,0\nD,CH,2026-09-16,0\n';
+/** Répond comme la source interrogée : FRED, l'OFR, la BRI ou le portail de la BCE. */
 const reponse = (url: string) =>
-  new Response(url.includes('fred.stlouisfed.org') ? CSV_FRED : url.includes('financialresearch.gov') ? CSV_OFR : CSV);
+  new Response(
+    url.includes('fred.stlouisfed.org') ? CSV_FRED : url.includes('financialresearch.gov') ? CSV_OFR : url.includes('stats.bis.org') ? CSV_BRI : CSV,
+  );
 const csv = () => vi.fn().mockImplementation(async (url: string) => reponse(String(url)));
 
 describe('relevé des séries de la BCE', () => {
@@ -47,9 +50,28 @@ describe('relevé des séries de la BCE', () => {
       .mockImplementation(async (url: string) => reponse(String(url)));
     const r = await releverSeries({ faireFetch, attenteMs: 0 });
     expect(r).toHaveLength(TOUTES_LES_SERIES.length);
-    expect(r.slice(0, 3).map((x) => x.erreur)).toEqual(['HTTP 404', 'délai dépassé', 'aucune observation']);
-    expect(r.slice(3).every((x) => !x.erreur && x.observations.length === 2)).toBe(true);
-    expect(faireFetch).toHaveBeenCalledTimes(TOUTES_LES_SERIES.length + 2);
+    const [autres, bri] = [r.filter((x) => x.serie.source !== 'bri'), r.filter((x) => x.serie.source === 'bri')];
+    expect(autres.slice(0, 3).map((x) => x.erreur)).toEqual(['HTTP 404', 'délai dépassé', 'aucune observation']);
+    expect(autres.slice(3).every((x) => !x.erreur && x.observations.length === 2)).toBe(true);
+    // La BRI d'un seul appel : la Fed a bougé (la valeur du bord de fenêtre n'est pas envoyée), la BNS non.
+    expect(bri.every((x) => !x.erreur)).toBe(true);
+    expect(bri.find((x) => x.serie.cle === 'US')!.observations).toEqual([{ periode: '2026-09-17', valeur: 3.875 }]);
+    expect(bri.find((x) => x.serie.cle === 'CH')!.observations).toEqual([]);
+    expect(faireFetch).toHaveBeenCalledTimes(autres.length + 1 + 2);
+  });
+
+  it('relevé historique de la BRI : depuis 1999, la première valeur gardée', async () => {
+    const faireFetch = csv();
+    const r = await releverBri(TOUTES_LES_SERIES.filter((s) => s.cle === 'US' && s.source === 'bri'), { faireFetch, historique: true });
+    expect(faireFetch.mock.calls[0]![0]).toContain('WS_CBPOL/1.0/D.?startPeriod=1999-01-01&format=csv&detail=dataonly');
+    expect(r[0]!.observations).toEqual([{ periode: '2026-09-15', valeur: 3.625 }, { periode: '2026-09-17', valeur: 3.875 }]);
+  });
+
+  it('BRI en panne : toutes les banques en échec, sans arrêter le reste', async () => {
+    const faireFetch = vi.fn().mockResolvedValue(new Response('<html>erreur</html>'));
+    const r = await releverBri(TOUTES_LES_SERIES.filter((s) => s.source === 'bri'), { faireFetch, attenteMs: 0 });
+    expect(faireFetch).toHaveBeenCalledTimes(2);
+    expect(r.every((x) => x.erreur && x.observations.length === 0)).toBe(true);
   });
 
   it("saute les séries restantes une fois le temps du relevé écoulé", async () => {

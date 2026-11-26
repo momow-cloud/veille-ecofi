@@ -31,13 +31,15 @@ const articles = resultats.flatMap((r) => r.articles);
 const echecs = resultats.filter((r) => !r.sante.ok).length;
 console.log(`${articles.length} articles récents, ${echecs} source(s) en échec.`);
 
-// Une panne du portail de la BCE ou de FRED ne bloque pas la collecte.
+// Une panne du portail de la BCE, de FRED, de l'OFR ou de la BRI ne bloque pas la collecte.
 const series = await enCours;
 for (const r of series) {
   const derniere = r.observations.at(-1);
+  // Un taux directeur sans mouvement dans la fenêtre n'a rien à envoyer : pas de ligne.
+  if (!r.erreur && !derniere) continue;
   console.log(r.erreur ? `  ✗ série ${r.serie.id.padEnd(24)} ${r.erreur}` : `  ✓ série ${r.serie.id.padEnd(24)} ${derniere?.periode} ${derniere?.valeur}`);
 }
-const seriesOk = series.filter((r) => !r.erreur);
+const seriesOk = series.filter((r) => !r.erreur && r.observations.length > 0);
 
 if (aSec || !config) process.exit(0);
 

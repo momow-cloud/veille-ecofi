@@ -1,9 +1,10 @@
 /**
  * Chiffres en mode terminal (grand écran) :
  *   gauche : les chiffres (FRED, BCE) en tableau dense (dernier, période, écart, un an, courbe) ;
- *   droite : deux onglets. « Graphique » : les séries choisies (un clic sur une série l'affiche
+ *   droite : trois onglets. « Graphique » : les séries choisies (un clic sur une série l'affiche
  *            seule, « + » la superpose), puis la description des séries tracées. « Courbe des
- *            taux » : Treasuries ou AAA zone euro, à plusieurs dates (CourbesTaux).
+ *            taux » : Treasuries ou AAA zone euro, à plusieurs dates (CourbesTaux). « Banques
+ *            centrales » : taux directeurs et cycle (BanquesCentrales).
  */
 import { FAMILLES_SERIES, formaterEcart, formaterValeur, libelleEcartPrecedent, libellePeriode, libellePrecedente, lienSerie, lireSerie, nomSource, serieParId, sigleSource, type Observation } from '@ecofi/shared/series';
 import { ExternalLink, Plus } from 'lucide-react';
@@ -11,6 +12,7 @@ import { Fragment, useState } from 'react';
 import { useChargement } from '@/lib/hooks';
 import { api } from '@/services/api';
 import { GraphiqueSeries, MAX_SERIES, TRACES } from './GraphiqueSeries';
+import { BanquesCentrales } from './BanquesCentrales';
 import { CourbesTaux } from './CourbesTaux';
 import { Courbe, courbeDe } from './Indicateurs';
 
@@ -34,7 +36,7 @@ export function ChiffresTerminal() {
     const obs = chargementSeries.donnees?.series.find((x) => x.id === id)?.observations;
     return serie && obs?.length ? [{ serie, observations: obs }] : [];
   });
-  const [vue, setVue] = useState<'series' | 'courbes'>('series');
+  const [vue, setVue] = useState<'series' | 'courbes' | 'banques'>('series');
   // Choisir une série ramène au graphique des séries.
   const choisir = (id: string) => {
     setChoisies([id]);
@@ -51,13 +53,17 @@ export function ChiffresTerminal() {
         <Chiffres chargement={chargementSeries} choisies={choisies} choisir={choisir} superposer={superposer} />
       </aside>
 
-      <section className="flex min-h-0 min-w-0 flex-col overflow-y-auto" aria-label={vue === 'courbes' ? 'Courbe des taux' : 'Graphique des séries'}>
+      <section
+        className="flex min-h-0 min-w-0 flex-col overflow-y-auto"
+        aria-label={vue === 'courbes' ? 'Courbe des taux' : vue === 'banques' ? 'Banques centrales' : 'Graphique des séries'}
+      >
         <div className="bandeau flex h-8 shrink-0 items-center gap-3 px-3">
           <div role="tablist" aria-label="Vue" className="flex h-full items-stretch gap-3">
             {(
               [
                 ['series', 'Graphique'],
                 ['courbes', 'Courbe des taux'],
+                ['banques', 'Banques centrales'],
               ] as const
             ).map(([id, libelle]) => (
               <button
@@ -82,6 +88,10 @@ export function ChiffresTerminal() {
         {vue === 'courbes' ? (
           <div className="pb-4">
             <CourbesTaux dense hauteur={380} />
+          </div>
+        ) : vue === 'banques' ? (
+          <div className="pb-4">
+            <BanquesCentrales dense />
           </div>
         ) : tracees.length > 0 ? (
           <>

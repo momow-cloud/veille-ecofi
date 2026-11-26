@@ -1144,6 +1144,39 @@ describe('séries de la BCE', () => {
     const cookie = (c.headers.get('set-cookie') ?? '').split(';')[0] as string;
     expect((await requete('/api/series', { headers: { cookie } })).status).toBe(200);
     expect((await requete('/api/courbes', { headers: { cookie } })).status).toBe(200);
+    expect((await requete('/api/banques-centrales', { headers: { cookie } })).status).toBe(200);
+  });
+});
+
+describe('banques centrales', () => {
+  const auth = { authorization: `Bearer ${JETON_INGEST}` };
+  const jour = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+
+  it('range les mouvements récents en tête, fait la synthèse et nourrit le briefing', async () => {
+    await requete(
+      '/api/ingest/series',
+      json(
+        'POST',
+        {
+          series: [
+            { id: 'bri-us', observations: [{ periode: jour(500), valeur: 3.625 }, { periode: jour(10), valeur: 3.875 }] },
+            { id: 'bri-ch', observations: [{ periode: '1999-01-01', valeur: 0 }] },
+            { id: 'bri-br', observations: [{ periode: jour(500), valeur: 14 }, { periode: jour(70), valeur: 13.75 }] },
+          ],
+        },
+        auth,
+      ),
+    );
+    expect((await api('/series')).corps.series.map((s: any) => s.id)).not.toContain('bri-us');
+
+    const { corps } = await api('/banques-centrales');
+    expect(corps.banques.map((l: any) => l.banque.code)).toEqual(['US', 'BR', 'CH']);
+    expect(corps.banques[0]).toMatchObject({ taux: 3.875, dernierMouvement: 25, douzeMois: 25 });
+    expect(corps.synthese).toEqual({ enHausse: 1, enBaisse: 1, inchangees: 1, hausses30j: 1, baisses30j: 0 });
+
+    const contexte = (await (await requete('/api/ingest/contexte?heures=24', { headers: auth })).json()) as any;
+    expect(contexte.indicateurs).toContain('Banques centrales (BRI, 3 suivies) : sur douze mois, 1 plus haut, 1 plus bas, 1 inchangées');
+    expect(contexte.indicateurs).toContain(`- Fed (États-Unis) : +25 pb le ${jour(10)}, à 3,875 %`);
   });
 });
 

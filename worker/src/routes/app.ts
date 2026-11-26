@@ -46,7 +46,7 @@ import {
 } from '../db/articles.ts';
 import * as atelier from '../db/atelier.ts';
 import { datesBriefings, etatGeneral, exporter, lireBriefing, listerSources, volumesParTheme } from '../db/lecture.ts';
-import { lireCourbes, lireSeries } from '../db/series.ts';
+import { lireBanquesCentrales, lireCourbes, lireSeries } from '../db/series.ts';
 import { secoursIa } from '../secours.ts';
 import * as jalons from '../db/jalons.ts';
 import * as hebdo from '../db/hebdo.ts';
@@ -662,6 +662,9 @@ app.get('/series', async (c) => c.json(await lireSeries(c.env.DB)));
 
 // Courbes des taux (Treasuries, AAA zone euro) : lecture pour tous les comptes.
 app.get('/courbes', async (c) => c.json(await lireCourbes(c.env.DB)));
+
+// Banques centrales (taux directeurs, BRI) : lecture pour tous les comptes.
+app.get('/banques-centrales', async (c) => c.json(await lireBanquesCentrales(c.env.DB)));
 
 // Volume du fil par jour et par thème (7 à 400 jours, 60 par défaut) : lecture pour tous les comptes.
 app.get('/volumes', async (c) => {

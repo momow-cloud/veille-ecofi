@@ -1,6 +1,7 @@
 /**
  * Tous les appels réseau de l'app passent par ici. Un écran n'appelle jamais fetch.
  */
+import type { LectureBanque, SyntheseBanques } from '@ecofi/shared/banques';
 import type { CourbeLue } from '@ecofi/shared/courbes';
 import type { Observation } from '@ecofi/shared/series';
 import type { ActionAtelier, AvisEntrant, DossierSaisi, JalonEntrant, NoteEntrante, PieceEntrante } from '@ecofi/shared';
@@ -175,6 +176,8 @@ export const api = {
   series: () => appel<{ series: { id: string; observations: Observation[] }[]; releveLe: string | null }>('/series'),
   /** Courbes des taux (Treasuries, AAA zone euro) à la dernière séance et aux dates de comparaison. */
   courbes: () => appel<{ courbes: CourbeLue[]; releveLe: string | null }>('/courbes'),
+  /** Taux directeurs des banques centrales (BRI), mouvements récents d'abord, et synthèse du cycle. */
+  banquesCentrales: () => appel<{ banques: LectureBanque[]; synthese: SyntheseBanques; releveLe: string | null }>('/banques-centrales'),
   /** Volume du fil par jour (UTC) et par thème, sur 7 à 400 jours. */
   volumes: (jours = 60) => appel<{ jours: string[]; total: number[]; themes: Record<string, number[]> }>(`/volumes?jours=${jours}`),
 

@@ -947,3 +947,47 @@ describe('séries de l’OFR', () => {
     expect(nomSource(s)).toContain('Office of Financial Research');
   });
 });
+
+import { BANQUES_CENTRALES, blocBanques, formaterMouvement, idSerieBanque, lireBanque, lireCsvBri, SERIES_BANQUES, syntheseBanques } from '../src/index.ts';
+
+describe('banques centrales (BRI)', () => {
+  const fed = BANQUES_CENTRALES.find((x) => x.code === 'US')!;
+  const bns = BANQUES_CENTRALES.find((x) => x.code === 'CH')!;
+
+  it('une série par banque, codes uniques', () => {
+    expect(new Set(BANQUES_CENTRALES.map((x) => x.code)).size).toBe(BANQUES_CENTRALES.length);
+    expect(SERIES_BANQUES.map((s) => s.id)).toContain(idSerieBanque('XM'));
+    expect(SERIES_BANQUES.every((s) => s.source === 'bri' && s.frequence === 'changements' && s.famille === 'banque')).toBe(true);
+  });
+
+  it('lit le CSV par pays, saute les vides et les NaN', () => {
+    const m = lireCsvBri('FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE\r\nD,US,2026-09-17,3.875\r\nD,US,2026-09-16,NaN\r\nD,US,2026-09-15,3.625\r\nD,PH,2026-11-22,\r\n');
+    expect(m.get('US')).toEqual([{ periode: '2026-09-15', valeur: 3.625 }, { periode: '2026-09-17', valeur: 3.875 }]);
+    expect(m.has('PH')).toBe(false);
+    expect(() => lireCsvBri('a,b\n1,2')).toThrow();
+  });
+
+  it('dernier mouvement, douze mois, hausses et baisses', () => {
+    const obs = [
+      { periode: '1999-01-01', valeur: 4.75 },
+      { periode: '2025-09-17', valeur: 4.125 },
+      { periode: '2025-12-10', valeur: 3.625 },
+      { periode: '2026-09-17', valeur: 3.875 },
+    ];
+    expect(lireBanque(fed, obs, '2026-11-26')).toMatchObject({ taux: 3.875, depuis: '2026-09-17', depuisLeDebut: false, dernierMouvement: 25, douzeMois: -25, hausses12m: 1, baisses12m: 1 });
+    expect(lireBanque(bns, [{ periode: '1999-01-01', valeur: 0 }], '2026-11-26')).toMatchObject({ depuisLeDebut: true, dernierMouvement: null, douzeMois: 0 });
+    expect(lireBanque(bns, [], '2026-11-26')).toBeNull();
+  });
+
+  it('synthèse du cycle et lignes du briefing', () => {
+    const l = [
+      lireBanque(fed, [{ periode: '2025-01-01', valeur: 3.625 }, { periode: '2026-11-10', valeur: 3.875 }], '2026-11-26')!,
+      lireBanque(bns, [{ periode: '1999-01-01', valeur: 0 }], '2026-11-26')!,
+    ];
+    expect(syntheseBanques(l, '2026-11-26')).toEqual({ enHausse: 1, enBaisse: 0, inchangees: 1, hausses30j: 1, baisses30j: 0 });
+    const bloc = blocBanques(l, '2026-11-26');
+    expect(bloc).toContain('sur douze mois, 1 plus haut, 0 plus bas, 1 inchangées');
+    expect(bloc).toContain('- Fed (États-Unis) : +25 pb le 2026-11-10, à 3,875 %');
+    expect(formaterMouvement(-50)).toBe('−50 pb');
+  });
+});

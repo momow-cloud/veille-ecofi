@@ -22,7 +22,7 @@ for (const r of series) {
   const derniere = r.observations.at(-1);
   console.log(r.erreur ? `  ✗ ${r.serie.id.padEnd(24)} ${r.erreur}` : `  ✓ ${r.serie.id.padEnd(24)} ${r.observations.length} obs., ${premiere?.periode} → ${derniere?.periode}`);
 }
-const ok = series.filter((r) => !r.erreur);
+const ok = series.filter((r) => !r.erreur && r.observations.length > 0);
 if (aSec || !config) process.exit(0);
 if (!ok.length) {
   console.error('Aucune série relevée : portail de la BCE et FRED indisponibles ?');

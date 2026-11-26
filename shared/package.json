@@ -8,7 +8,8 @@
     "./catalogue": "./src/catalogue.ts",
     "./calendrier": "./src/calendrier.ts",
     "./series": "./src/series.ts",
-    "./courbes": "./src/courbes.ts"
+    "./courbes": "./src/courbes.ts",
+    "./banques": "./src/banques.ts"
   },
   "scripts": {
     "test": "vitest run",
