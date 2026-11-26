@@ -10,7 +10,7 @@
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **déployés le 26/11 (Worker `031274b5`), historique pas encore écrit : quota D1 épuisé, voir Journal du 27/11**), comparaison de communiqués de
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **déployés le 26/11 (Worker `031274b5`), correctif du quota déployé (Worker `cf3431cf`) ; historique pas encore écrit : relancer après minuit UTC, voir Journal du 27/11**), comparaison de communiqués de
    banque centrale (point 6, pas commencé). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
@@ -50,7 +50,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `031274b5` (26/11, actions européennes de l’OCDE), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `cf3431cf` (26/11, 23 h 04 UTC, séries : n’écrire que ce qui change), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -88,7 +88,7 @@ Conséquence : **les collectes de l'éco-fi échouent depuis 14 h 47 UTC et cell
 16 h 17 UTC** (même compte ; vu en lecture seule, rien touché côté géopo). Le quota revient à
 minuit UTC ; rien n'est perdu en base, les articles encore dans les flux seront repris.
 
-**Correctif (local, ni poussé ni déployé).** `enregistrerSeries` : l'upsert ne réécrit plus une
+**Correctif (poussé, Tests verts, déployé le 26/11 à 23 h 04 UTC : Worker `cf3431cf`).** `enregistrerSeries` : l'upsert ne réécrit plus une
 observation inchangée (`WHERE series_observations.valeur IS NOT excluded.valeur`) ; mesuré en
 local : un envoi identique écrit 0 ligne (contre 2 lignes par observation avant : la ligne et
 l'index de clé primaire). L'heure du relevé (« Relevé le ») passe par une seule ligne de `meta`
@@ -96,6 +96,8 @@ l'index de clé primaire). L'heure du relevé (« Relevé le ») passe par une s
 échec est refait une fois après 5 s, puis nommé, et les autres séries partent quand même. Test
 ajouté (worker). 255 tests verts, typecheck propre. Après déploiement, un relevé historique
 n'écrira plus que les observations nouvelles (les ~3 000 mois de l'OCDE) ou révisées.
+
+**À faire dès minuit UTC (quota revenu)** : vérifier que la collecte de 0 h 47 UTC passe (et celle de la géopo), puis relancer le workflow Historique des séries (sur demande de MOH) pour écrire l’historique de l’OCDE.
 
 ### 26/11/2026 (4) — Actions européennes, indices mensuels de l’OCDE (déployé, historique bloqué)
 
