@@ -18,8 +18,8 @@
  * (Office of Financial Research, CSV public quotidien), le SOFR et l'IORB (FRED).
  */
 
-export type FrequenceSerie = 'mensuelle' | 'changements' | 'quotidienne';
-export type SourceSerie = 'bce' | 'fred' | 'ofr' | 'bri';
+export type FrequenceSerie = 'mensuelle' | 'changements' | 'quotidienne' | 'hebdomadaire';
+export type SourceSerie = 'bce' | 'fred' | 'ofr' | 'bri' | 'cftc';
 
 /** Familles, pour regrouper les séries à l'écran (dans l'ordre d'affichage). */
 export const FAMILLES_SERIES = [
@@ -48,7 +48,7 @@ export interface Serie {
   /**
    * `mensuelle` : une valeur par mois. `changements` : série quotidienne qui ne bouge qu'aux
    * décisions (taux directeur), réduite à ses dates de changement. `quotidienne` : une clôture
-   * par séance (FRED).
+   * par séance (FRED). `hebdomadaire` : un rapport par semaine (CFTC, `cftc.ts`).
    */
   frequence: FrequenceSerie;
   /**
@@ -59,7 +59,7 @@ export interface Serie {
   symbole?: string;
   decimales: number;
   /** `courbe` : point d'une courbe des taux (`courbes.ts`), hors de la liste des chiffres. */
-  famille: FamilleSerie | 'courbe' | 'banque';
+  famille: FamilleSerie | 'courbe' | 'banque' | 'cftc';
 }
 
 export const SERIES: Serie[] = [
@@ -101,7 +101,15 @@ export const SERIES: Serie[] = [
 
 export const serieParId = (id: string): Serie | undefined => SERIES.find((s) => s.id === id);
 
-/** Page publique d'une série (portail de la BCE, FRED, OFR, BRI). */
+const SOURCES: Record<SourceSerie, { nom: string; sigle: string }> = {
+  bce: { nom: 'Portail de données de la BCE', sigle: 'BCE' },
+  fred: { nom: 'FRED (Fed de Saint-Louis)', sigle: 'FRED' },
+  ofr: { nom: 'OFR (Office of Financial Research, Trésor américain)', sigle: 'OFR' },
+  bri: { nom: 'BRI (Banque des règlements internationaux)', sigle: 'BRI' },
+  cftc: { nom: 'CFTC (Commodity Futures Trading Commission), rapport « Commitments of Traders »', sigle: 'CFTC' },
+};
+
+/** Page publique d'une série (portail de la BCE, FRED, OFR, BRI, CFTC). */
 export const lienSerie = (s: Serie): string =>
   s.source === 'fred'
     ? `https://fred.stlouisfed.org/series/${s.cle}`
@@ -109,25 +117,27 @@ export const lienSerie = (s: Serie): string =>
       ? 'https://www.financialresearch.gov/financial-stress-index/'
       : s.source === 'bri'
         ? 'https://data.bis.org/topics/CBPOL'
-        : `https://data.ecb.europa.eu/data/datasets/${s.cle.replace('/', '/' + s.cle.split('/')[0] + '.')}`;
+        : s.source === 'cftc'
+          ? 'https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm'
+          : `https://data.ecb.europa.eu/data/datasets/${s.cle.replace('/', '/' + s.cle.split('/')[0] + '.')}`;
 
 /** Nom de la source, pour les liens et les mentions. */
-export const nomSource = (s: Serie): string =>
-  s.source === 'fred'
-    ? 'FRED (Fed de Saint-Louis)'
-    : s.source === 'ofr'
-      ? 'OFR (Office of Financial Research, Trésor américain)'
-      : s.source === 'bri'
-        ? 'BRI (Banque des règlements internationaux)'
-        : 'Portail de données de la BCE';
+export const nomSource = (s: Serie): string => SOURCES[s.source].nom;
 
-/** Sigle de la source, pour les liens courts (« FRED », « BCE », « OFR », « BRI »). */
-export const sigleSource = (s: Serie): string => (s.source === 'fred' ? 'FRED' : s.source === 'ofr' ? 'OFR' : s.source === 'bri' ? 'BRI' : 'BCE');
+/** Sigle de la source, pour les liens courts (« FRED », « BCE », « OFR », « BRI », « CFTC »). */
+export const sigleSource = (s: Serie): string => SOURCES[s.source].sigle;
 
-/** Ce qu'est l'observation précédente : la séance, le mois, la décision d'avant. */
-export const libellePrecedente = (s: Serie): string => (s.frequence === 'quotidienne' ? 'séance précédente' : s.frequence === 'changements' ? 'avant' : 'mois précédent');
+const PRECEDENTE: Record<FrequenceSerie, { libelle: string; ecart: string }> = {
+  quotidienne: { libelle: 'séance précédente', ecart: 'sur une séance' },
+  hebdomadaire: { libelle: 'semaine précédente', ecart: 'sur une semaine' },
+  mensuelle: { libelle: 'mois précédent', ecart: 'sur un mois' },
+  changements: { libelle: 'avant', ecart: 'à la dernière décision' },
+};
+
+/** Ce qu'est l'observation précédente : la séance, la semaine, le mois, la décision d'avant. */
+export const libellePrecedente = (s: Serie): string => PRECEDENTE[s.frequence].libelle;
 /** Pour un écart avec la précédente : « sur une séance », « sur un mois ». */
-export const libelleEcartPrecedent = (s: Serie): string => (s.frequence === 'quotidienne' ? 'sur une séance' : s.frequence === 'changements' ? 'à la dernière décision' : 'sur un mois');
+export const libelleEcartPrecedent = (s: Serie): string => PRECEDENTE[s.frequence].ecart;
 
 export interface Observation {
   /** AAAA-MM pour une série mensuelle, AAAA-MM-JJ pour une date de changement. */

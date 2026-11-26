@@ -6,11 +6,11 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : fait en local le 26/11, ni poussé ni déployé** ; après déploiement, lancer l’historique des séries (voir Journal). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC, CAC/DAX par
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait en local le 26/11)**, CAC/DAX par
    Boursorama après lecture de ses conditions). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
@@ -71,10 +71,34 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **245 tests verts** (shared 99, collector 49, worker 60, web 37), typecheck propre (26/11).
+- **253 tests verts** (shared 105, collector 50, worker 61, web 37), typecheck propre (26/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 26/11/2026 (3) — Panneau « Positionnement » (CFTC) (local, pas déployé)
+
+MOH : « continue avec la CFTC ». API publique Socrata de la CFTC (`publicreporting.cftc.gov`, jeu
+`6dca-aqww`, rapport Legacy, futures seuls), sans clé ; `robots.txt` permet `/resource/` (délai
+d'une seconde : un seul appel par passage). **21 codes de contrat vérifiés par appel réel** (rapport
+du 17/11) : six devises, Treasuries 2, 10, 30 ans, E-mini S&P 500, Nasdaq, Dow, VIX, WTI, Brent
+(NYMEX), gaz, or, argent, cuivre, bitcoin, ether. `shared/src/cftc.ts` : `MARCHES_CFTC`,
+`SERIES_CFTC` (source `cftc`, nouvelle fréquence `hebdomadaire`, famille `cftc`, hors liste des
+chiffres, dans `TOUTES_LES_SERIES`), `urlCftc` (tous les marchés d'un appel), `lireJsonCftc`
+(position nette des non-commerciaux = achats − ventes), `lirePosition` (variation sur la semaine,
+indice 0–100 sur 156 semaines, au moins 52), `estExtreme` (≤ 10 ou ≥ 90), `blocPositions`
+(briefing). `series.ts` : `nomSource`, `sigleSource`, `libellePrecedente` passent par des tables.
+Collecte : `releverCftc` (huit semaines ; dix ans en historique : 1,7 Mo, 1,3 s) ; **les séries
+partent par lots de 40** (`main.ts`) : avec la CFTC, un passage dépassait la limite de 60 séries
+par envoi du Worker. Worker : `lirePositions`, route `/api/positions` (visiteurs compris), bloc dans
+le contexte du briefing et consigne (signal faible seulement si un article touche le marché, « position
+encombrée », pas de prédiction), `positions` dans `lire_indicateurs`. Écran : onglet
+« Positionnement » (dernier) en mode terminal, avec jauge 0–100 ; section sur téléphone sous les
+banques centrales ; filtre Tous / Extrêmes. Données réelles (historique chargé en local) : cinq
+extrêmes au 17/11, euro (4), dollar australien (0), gaz (3), WTI (9), franc suisse (90). Vérifié :
+1440 px sombre, 375 px clair et sombre ; aucune erreur console après démarrage du serveur.
+253 tests verts, typecheck propre. **Ni poussé ni déployé.** Après déploiement, lancer le workflow
+Historique des séries pour avoir l'indice tout de suite (sinon, le dimanche).
 
 ### 26/11/2026 (2) — Panneau « Mouvements » et « Ce que le fil en dit » (déployé)
 
@@ -117,23 +141,6 @@ Synthèse avec les vraies données : sur douze mois, 17 plus haut, 11 plus bas, 
 sur trente jours, 8 hausses et 1 baisse (Banxico). Vérifié en local (38/38 banques, 4 330
 changements) : 1440 px sombre, 375 px clair et sombre (noms sur deux lignes, date courte) ;
 aucune erreur console. 237 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `fb0f189c` ; accueil et `/chiffres` 200, `/api/banques-centrales` sans session 401, le panneau est dans le bundle en ligne ; workflow Historique des séries lancé ensuite (MOH) : 91 séries, 37 986 observations, aucun échec ; `lire_indicateurs` en ligne rend les 38 banques et la même synthèse (17 / 11 / 10 ; 8 hausses, 1 baisse sur 30 jours). Pas regardé en ligne connecté.
-
-### 25/11/2026 (4) — 61 liens passés au crible ; famille « Stress et financement » (déployé)
-
-MOH : « ouvre tous les liens ». Les 61 liens de quantleak.zip/bloomberg lus (accueil par
-Firecrawl, requête ciblée) et les organismes publics appelés pour de vrai : rapport dans
-`docs/alternatives-bloomberg.md` (sources sans clé, trou CAC/DAX/or, bloqués, idées
-d'interface, ordre). Puis la première piste : **famille « Stress et financement »** dans
-Chiffres. Nouvelle source **`ofr`** (`series.ts` : `lireCsvOfr`, `sigleSource`) : indice de
-stress financier de l'OFR, CSV public quotidien (500 Ko, tout depuis 2000) ; plus le **SOFR**
-et l'**IORB** par FRED (un SOFR au-dessus de l'IORB = tension sur le repo : 3,94 contre
-3,90 % au 24/11). L'OFR et FRED sont relevés à chaque passage (`seriesDuPassage` : tout sauf
-la BCE). `lire_indicateurs` (MCP) et le briefing les reçoivent avec les autres séries. Vérifié
-en local avec le vrai historique (800 séances chacune) : 1440 px sombre (tableau, graphique de
-l'indice avec sa ligne zéro, SOFR et IORB superposés), 375 px clair ; aucune erreur console.
-230 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
-`d70ecae4` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la famille est dans
-le bundle en ligne. Historique non lancé (MOH) ; pas regardé en ligne connecté.
 
 ## Décisions (et pourquoi)
 

@@ -2,6 +2,23 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 25/11/2026 (4) — 61 liens passés au crible ; famille « Stress et financement » (déployé)
+
+MOH : « ouvre tous les liens ». Les 61 liens de quantleak.zip/bloomberg lus (accueil par
+Firecrawl, requête ciblée) et les organismes publics appelés pour de vrai : rapport dans
+`docs/alternatives-bloomberg.md` (sources sans clé, trou CAC/DAX/or, bloqués, idées
+d'interface, ordre). Puis la première piste : **famille « Stress et financement »** dans
+Chiffres. Nouvelle source **`ofr`** (`series.ts` : `lireCsvOfr`, `sigleSource`) : indice de
+stress financier de l'OFR, CSV public quotidien (500 Ko, tout depuis 2000) ; plus le **SOFR**
+et l'**IORB** par FRED (un SOFR au-dessus de l'IORB = tension sur le repo : 3,94 contre
+3,90 % au 24/11). L'OFR et FRED sont relevés à chaque passage (`seriesDuPassage` : tout sauf
+la BCE). `lire_indicateurs` (MCP) et le briefing les reçoivent avec les autres séries. Vérifié
+en local avec le vrai historique (800 séances chacune) : 1440 px sombre (tableau, graphique de
+l'indice avec sa ligne zéro, SOFR et IORB superposés), 375 px clair ; aucune erreur console.
+230 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
+`d70ecae4` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la famille est dans
+le bundle en ligne. Historique non lancé (MOH) ; pas regardé en ligne connecté.
+
 ### 25/11/2026 (3) — Courbe des taux (déployé)
 
 MOH a fait lire la liste quantleak.zip/bloomberg (61 alternatives gratuites) ; Claude en a tiré

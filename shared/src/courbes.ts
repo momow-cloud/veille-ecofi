@@ -10,6 +10,7 @@
  * Clés vérifiées par appel réel le 25/11/2026 (relevé du 24/11 pour chaque maturité).
  */
 import { SERIES_BANQUES } from './banques.ts';
+import { SERIES_CFTC } from './cftc.ts';
 import { SERIES, type Observation, type Serie } from './series.ts';
 
 const fred = (id: string, cle: string, court: string, libelle: string): Serie => ({
@@ -65,7 +66,7 @@ export const SERIES_COURBES: Serie[] = [
  * Tout ce que la collecte relève et que la base garde : les chiffres, les points des courbes et
  * les taux directeurs (relevés d'un seul appel à la BRI, à la fin).
  */
-export const TOUTES_LES_SERIES: Serie[] = [...SERIES, ...SERIES_COURBES, ...SERIES_BANQUES];
+export const TOUTES_LES_SERIES: Serie[] = [...SERIES, ...SERIES_COURBES, ...SERIES_BANQUES, ...SERIES_CFTC];
 export const serieOuPointParId = (id: string): Serie | undefined => TOUTES_LES_SERIES.find((s) => s.id === id);
 
 export interface PointCourbe {

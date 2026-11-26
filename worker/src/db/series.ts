@@ -3,18 +3,23 @@ import {
   BANQUES_CENTRALES,
   COURBES,
   idSerieBanque,
+  idSerieCftc,
   IDS_SERIES_COURBES,
   lireBanque,
   lireCourbe,
+  lirePosition,
+  MARCHES_CFTC,
   lireSerie,
   observationsMax,
   SERIES,
   SERIES_BANQUES,
+  SERIES_CFTC,
   syntheseBanques,
   TOUTES_LES_SERIES,
   type CourbeLue,
   type Lecture,
   type LectureBanque,
+  type LecturePosition,
   type Observation,
   type SeriesEntrantes,
   type SyntheseBanques,
@@ -111,6 +116,17 @@ export async function lireBanquesCentrales(
     c.depuis.localeCompare(a.depuis),
   );
   return { banques, synthese: syntheseBanques(banques, aujourdHui), releveLe };
+}
+
+/**
+ * Positionnement des spéculateurs (CFTC) : position nette, variation sur la semaine et indice
+ * sur trois ans de chaque marché, dans l'ordre de MARCHES_CFTC ; un marché sans donnée est omis.
+ * Trois ans et demi d'observations suffisent à l'indice.
+ */
+export async function lirePositions(db: D1Database, maintenant = new Date()): Promise<{ positions: LecturePosition[]; releveLe: string | null }> {
+  const depuis = new Date(maintenant.getTime() - 1_280 * 86_400_000).toISOString().slice(0, 10);
+  const { parSerie, releveLe } = await observationsDe(db, SERIES_CFTC.map((s) => s.id), depuis);
+  return { positions: MARCHES_CFTC.flatMap((m) => lirePosition(m, parSerie.get(idSerieCftc(m.id)) ?? []) ?? []), releveLe };
 }
 
 /**

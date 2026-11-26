@@ -49,7 +49,7 @@ import {
 } from '../db/articles.ts';
 import * as atelier from '../db/atelier.ts';
 import { datesBriefings, etatGeneral, exporter, lireBriefing, listerSources, volumesParTheme } from '../db/lecture.ts';
-import { lireBanquesCentrales, lireCourbes, lireSeries } from '../db/series.ts';
+import { lireBanquesCentrales, lireCourbes, lirePositions, lireSeries } from '../db/series.ts';
 import { secoursIa } from '../secours.ts';
 import * as jalons from '../db/jalons.ts';
 import * as hebdo from '../db/hebdo.ts';
@@ -668,6 +668,9 @@ app.get('/courbes', async (c) => c.json(await lireCourbes(c.env.DB)));
 
 // Banques centrales (taux directeurs, BRI) : lecture pour tous les comptes.
 app.get('/banques-centrales', async (c) => c.json(await lireBanquesCentrales(c.env.DB)));
+
+// Positionnement des spéculateurs (CFTC) : lecture pour tous les comptes.
+app.get('/positions', async (c) => c.json(await lirePositions(c.env.DB)));
 
 // « Pourquoi ça a bougé » : articles du fil qui citent la série autour de la période du mouvement
 // (mots-clés de MOTS_SERIES, fenêtre de fenetreArticles). Une ligne par sujet.

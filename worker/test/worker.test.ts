@@ -1146,6 +1146,29 @@ describe('séries de la BCE', () => {
     expect((await requete('/api/courbes', { headers: { cookie } })).status).toBe(200);
     expect((await requete('/api/banques-centrales', { headers: { cookie } })).status).toBe(200);
     expect((await requete('/api/mouvements/brent/articles?periode=2026-11-24', { headers: { cookie } })).status).toBe(200);
+    expect((await requete('/api/positions', { headers: { cookie } })).status).toBe(200);
+  });
+});
+
+describe('positionnement CFTC', () => {
+  const auth = { authorization: `Bearer ${JETON_INGEST}` };
+  /** Soixante mardis jusqu'à la semaine dernière : l'euro monte de 0 à 59 000, puis tombe à −5 000. */
+  const mardis = Array.from({ length: 61 }, (_, i) => ({
+    periode: new Date(Date.now() - (61 - i) * 7 * 86_400_000).toISOString().slice(0, 10),
+    valeur: i === 60 ? -5000 : i * 1000,
+  }));
+
+  it('lit position, variation et indice, hors de la liste des chiffres, et nourrit le briefing', async () => {
+    await requete('/api/ingest/series', json('POST', { series: [{ id: 'cftc-euro', observations: mardis }] }, auth));
+    expect((await api('/series')).corps.series.map((s: any) => s.id)).not.toContain('cftc-euro');
+
+    const { corps } = await api('/positions');
+    expect(corps.positions).toHaveLength(1);
+    expect(corps.positions[0]).toMatchObject({ marche: { id: 'euro' }, net: -5000, variation: -64_000, indice: 0, semaines: 61 });
+
+    const contexte = (await (await requete('/api/ingest/contexte?heures=24', { headers: auth })).json()) as any;
+    expect(contexte.indicateurs).toContain('marchés à un extrême sur trois ans');
+    expect(contexte.indicateurs.replace(/[  ]/g, ' ')).toContain('Euro : −5 000 contrats nets (−64 000 sur la semaine), indice 0/100');
   });
 });
 

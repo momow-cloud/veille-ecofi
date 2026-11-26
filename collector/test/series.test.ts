@@ -1,16 +1,28 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SERIES, TOUTES_LES_SERIES } from '@ecofi/shared';
-import { releverBri, releverSerie, releverSeries, seriesDuPassage } from '../src/series.ts';
+import { releverBri, releverCftc, releverSerie, releverSeries, seriesDuPassage } from '../src/series.ts';
 
 const CSV = 'KEY,FREQ,TIME_PERIOD,OBS_VALUE\nX,M,2026-09,3.8\nX,M,2026-10,4\n';
 const ipch = SERIES.find((s) => s.id === 'ipch')!;
 const CSV_FRED = 'observation_date,SP500\n2026-11-19,7175.83\n2026-11-20,6910.39\n';
 const CSV_OFR = 'Date,OFR FSI,Credit\n2026-11-20,-0.9,0.1\n2026-11-23,-1.082,-0.806\n';
 const CSV_BRI = 'FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE\nD,US,2026-09-15,3.625\nD,US,2026-09-16,NaN\nD,US,2026-09-17,3.875\nD,US,2026-09-18,3.875\nD,CH,2026-09-15,0\nD,CH,2026-09-16,0\n';
-/** Répond comme la source interrogée : FRED, l'OFR, la BRI ou le portail de la BCE. */
+const JSON_CFTC = JSON.stringify([
+  { report_date_as_yyyy_mm_dd: '2026-11-10T00:00:00.000', cftc_contract_market_code: '099741', noncomm_positions_long_all: '240000', noncomm_positions_short_all: '350000' },
+  { report_date_as_yyyy_mm_dd: '2026-11-17T00:00:00.000', cftc_contract_market_code: '099741', noncomm_positions_long_all: '230074', noncomm_positions_short_all: '372784' },
+]);
+/** Répond comme la source interrogée : FRED, l'OFR, la BRI, la CFTC ou le portail de la BCE. */
 const reponse = (url: string) =>
   new Response(
-    url.includes('fred.stlouisfed.org') ? CSV_FRED : url.includes('financialresearch.gov') ? CSV_OFR : url.includes('stats.bis.org') ? CSV_BRI : CSV,
+    url.includes('fred.stlouisfed.org')
+      ? CSV_FRED
+      : url.includes('financialresearch.gov')
+        ? CSV_OFR
+        : url.includes('stats.bis.org')
+          ? CSV_BRI
+          : url.includes('publicreporting.cftc.gov')
+            ? JSON_CFTC
+            : CSV,
   );
 const csv = () => vi.fn().mockImplementation(async (url: string) => reponse(String(url)));
 
@@ -50,14 +62,22 @@ describe('relevé des séries de la BCE', () => {
       .mockImplementation(async (url: string) => reponse(String(url)));
     const r = await releverSeries({ faireFetch, attenteMs: 0 });
     expect(r).toHaveLength(TOUTES_LES_SERIES.length);
-    const [autres, bri] = [r.filter((x) => x.serie.source !== 'bri'), r.filter((x) => x.serie.source === 'bri')];
+    const autres = r.filter((x) => x.serie.source !== 'bri' && x.serie.source !== 'cftc');
+    const bri = r.filter((x) => x.serie.source === 'bri');
     expect(autres.slice(0, 3).map((x) => x.erreur)).toEqual(['HTTP 404', 'délai dépassé', 'aucune observation']);
     expect(autres.slice(3).every((x) => !x.erreur && x.observations.length === 2)).toBe(true);
     // La BRI d'un seul appel : la Fed a bougé (la valeur du bord de fenêtre n'est pas envoyée), la BNS non.
     expect(bri.every((x) => !x.erreur)).toBe(true);
     expect(bri.find((x) => x.serie.cle === 'US')!.observations).toEqual([{ periode: '2026-09-17', valeur: 3.875 }]);
     expect(bri.find((x) => x.serie.cle === 'CH')!.observations).toEqual([]);
-    expect(faireFetch).toHaveBeenCalledTimes(autres.length + 1 + 2);
+    // La CFTC d'un seul appel aussi : l'euro a ses deux semaines, un marché absent de la réponse est en échec.
+    const cftc = r.filter((x) => x.serie.source === 'cftc');
+    expect(cftc.find((x) => x.serie.id === 'cftc-euro')!.observations).toEqual([
+      { periode: '2026-11-10', valeur: -110_000 },
+      { periode: '2026-11-17', valeur: -142_710 },
+    ]);
+    expect(cftc.find((x) => x.serie.id === 'cftc-or')!.erreur).toBe('aucune observation');
+    expect(faireFetch).toHaveBeenCalledTimes(autres.length + 1 + 2 + 1);
   });
 
   it('relevé historique de la BRI : depuis 1999, la première valeur gardée', async () => {
@@ -71,6 +91,20 @@ describe('relevé des séries de la BCE', () => {
     const faireFetch = vi.fn().mockResolvedValue(new Response('<html>erreur</html>'));
     const r = await releverBri(TOUTES_LES_SERIES.filter((s) => s.source === 'bri'), { faireFetch, attenteMs: 0 });
     expect(faireFetch).toHaveBeenCalledTimes(2);
+    expect(r.every((x) => x.erreur && x.observations.length === 0)).toBe(true);
+  });
+
+  it('CFTC : huit semaines en relevé courant, dix ans en historique ; en panne, tous les marchés en échec', async () => {
+    const marches = TOUTES_LES_SERIES.filter((s) => s.source === 'cftc');
+    const maintenant = new Date('2026-11-26T00:00:00Z');
+    const faireFetch = csv();
+    await releverCftc(marches, { faireFetch, maintenant });
+    await releverCftc(marches, { faireFetch, maintenant, historique: true });
+    expect(decodeURIComponent(String(faireFetch.mock.calls[0]![0]))).toContain("'2026-09-27T00:00:00'");
+    expect(decodeURIComponent(String(faireFetch.mock.calls[1]![0]))).toContain("'2016-11-");
+    const enPanne = vi.fn().mockResolvedValue(new Response('<html>erreur</html>'));
+    const r = await releverCftc(marches, { faireFetch: enPanne, attenteMs: 0 });
+    expect(enPanne).toHaveBeenCalledTimes(2);
     expect(r.every((x) => x.erreur && x.observations.length === 0)).toBe(true);
   });
 

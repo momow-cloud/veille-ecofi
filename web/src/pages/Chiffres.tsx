@@ -7,6 +7,7 @@ import { ChiffresTerminal } from '@/components/ChiffresTerminal';
 import { CourbesTaux } from '@/components/CourbesTaux';
 import { Indicateurs, useChargementSeries } from '@/components/Indicateurs';
 import { Mouvements } from '@/components/Mouvements';
+import { Positionnement } from '@/components/Positionnement';
 import { EnTete } from '@/components/ui';
 import { useGrandEcran } from '@/lib/clavier';
 
@@ -18,7 +19,7 @@ function ChiffresMobile() {
   const series = useChargementSeries();
   return (
     <>
-      <EnTete titre="Chiffres" sousTitre="Mouvements, courbes des taux, banques centrales, marchés (clôtures), stress, crypto, énergie ; BCE : zone euro" />
+      <EnTete titre="Chiffres" sousTitre="Mouvements, courbes des taux, banques centrales, positionnement, marchés (clôtures), stress, crypto, énergie ; BCE : zone euro" />
       <div className="pb-8 lg:max-w-3xl">
         {!series.erreur && (
           <section aria-labelledby="titre-mouvements" className="mb-5 rounded-2xl border border-trait/70 bg-surface p-3 shadow-carte">
@@ -43,6 +44,12 @@ function ChiffresMobile() {
             Banques centrales
           </h2>
           <BanquesCentrales />
+        </section>
+        <section aria-labelledby="titre-positions" className="mb-5 rounded-2xl border border-trait/70 bg-surface p-3 shadow-carte">
+          <h2 id="titre-positions" className="mb-2 text-[0.95rem] font-semibold">
+            Positionnement des spéculateurs
+          </h2>
+          <Positionnement />
         </section>
         <Indicateurs chargement={series} />
       </div>

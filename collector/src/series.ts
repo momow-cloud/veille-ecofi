@@ -1,11 +1,13 @@
 /**
- * Relevé des séries (portail de données de la BCE, FRED, OFR, BRI ; sans clé). Une requête par
- * série, sauf la BRI (tous les taux directeurs d'un coup) ; une série en échec est sautée, les
+ * Relevé des séries (portail de données de la BCE, FRED, OFR, BRI, CFTC ; sans clé). Une requête par
+ * série, sauf la BRI et la CFTC (tous les marchés d’un coup) ; une série en échec est sautée, les
  * autres partent quand même.
  */
 import {
+  ANNEES_HISTORIQUE_CFTC,
   DEBUT_HISTORIQUE_BRI,
   lireCsvBri,
+  lireJsonCftc,
   lireCsvSerie,
   OBSERVATIONS_RECENTES,
   observationsAGarder,
@@ -13,6 +15,7 @@ import {
   reduireAuxChangements,
   TOUTES_LES_SERIES,
   urlBri,
+  urlCftc,
   urlSerie,
   type Observation,
   type Serie,
@@ -115,16 +118,46 @@ export async function releverBri(series: Serie[], { faireFetch = fetch, maintena
   return series.map((s) => ({ serie: s, observations: [], erreur: echec }));
 }
 
-/** Les séries l'une après l'autre (le portail de la BCE bloque les rafales), puis la BRI d'un coup. */
+/**
+ * Les positions de la CFTC sur tous les marchés, d'un seul appel. Relevé courant : huit semaines
+ * (une révision tardive se corrige) ; historique : dix ans (1,7 Mo, 1,3 s, mesuré le 26/11/2026).
+ */
+export async function releverCftc(series: Serie[], { faireFetch = fetch, maintenant = new Date(), attenteMs = 5_000, historique = false }: OptionsReleve = {}): Promise<ResultatSerie[]> {
+  const depuis = new Date(maintenant.getTime() - (historique ? ANNEES_HISTORIQUE_CFTC * 366 : 60) * 86_400_000).toISOString().slice(0, 10);
+  let echec = '';
+  for (let essai = 0; essai < 2; essai++) {
+    if (essai) await new Promise((r) => setTimeout(r, attenteMs));
+    try {
+      const reponse = await faireFetch(urlCftc(depuis), { headers: { 'user-agent': AGENT_UTILISATEUR, accept: 'application/json' }, signal: AbortSignal.timeout(60_000) });
+      if (!reponse.ok) {
+        echec = `HTTP ${reponse.status}`;
+        continue;
+      }
+      const parCode = lireJsonCftc(await reponse.json());
+      return series.map((s) => {
+        const observations = (parCode.get(s.cle) ?? []).slice(-observationsMax(s));
+        return observations.length ? { serie: s, observations } : { serie: s, observations, erreur: 'aucune observation' };
+      });
+    } catch (e) {
+      echec = e instanceof Error ? e.message : String(e);
+    }
+  }
+  return series.map((s) => ({ serie: s, observations: [], erreur: echec }));
+}
+
+/** Les séries l'une après l'autre (le portail de la BCE bloque les rafales), puis la BRI et la CFTC d'un coup. */
 export async function releverSeries(options: OptionsReleve & { series?: Serie[] } = {}): Promise<ResultatSerie[]> {
   // Le relevé historique est plus long : il a droit à huit minutes (son job en a douze).
   const fin = Date.now() + (options.budgetMs ?? (options.historique ? 480_000 : 150_000));
   const liste = options.series ?? TOUTES_LES_SERIES;
   const sortie: ResultatSerie[] = [];
-  for (const s of liste.filter((x) => x.source !== 'bri')) {
+  for (const s of liste.filter((x) => x.source !== 'bri' && x.source !== 'cftc')) {
     sortie.push(Date.now() < fin ? await releverSerie(s, options) : { serie: s, observations: [], erreur: 'temps du relevé dépassé' });
   }
+  const depasse = (series: Serie[]) => series.map((s) => ({ serie: s, observations: [], erreur: 'temps du relevé dépassé' }));
   const bri = liste.filter((x) => x.source === 'bri');
-  if (bri.length) sortie.push(...(Date.now() < fin ? await releverBri(bri, options) : bri.map((s) => ({ serie: s, observations: [], erreur: 'temps du relevé dépassé' }))));
+  if (bri.length) sortie.push(...(Date.now() < fin ? await releverBri(bri, options) : depasse(bri)));
+  const cftc = liste.filter((x) => x.source === 'cftc');
+  if (cftc.length) sortie.push(...(Date.now() < fin ? await releverCftc(cftc, options) : depasse(cftc)));
   return sortie;
 }

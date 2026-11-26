@@ -832,12 +832,15 @@ describe('séries de la BCE', () => {
 
   it('passe les chiffres au briefing comme repère, pas comme section', () => {
     const p = promptBriefing({ date: '2026-11-23', articles: [], dossiers: [], indicateurs: '- Inflation : 4,0 %' });
-    expect(p.message).toContain('## Derniers chiffres (BCE, FRED, OFR, BRI)\n- Inflation : 4,0 %');
+    expect(p.message).toContain('## Derniers chiffres (BCE, FRED, OFR, BRI, CFTC)\n- Inflation : 4,0 %');
     expect(p.systeme).toContain('jamais comme une nouvelle en soi');
     expect(promptBriefing({ date: '2026-11-23', articles: [], dossiers: [] }).message).not.toContain('Derniers chiffres');
     expect(p.systeme).not.toContain('mouvements hors norme');
     const avecMouvements = promptBriefing({ date: '2026-11-23', articles: [], dossiers: [], indicateurs: '- Mouvements hors norme (au moins 2 écarts-types…) :\n  - Brent : −6,0 %' });
     expect(avecMouvements.systeme).toContain('sans avancer d\'explication');
+    expect(avecMouvements.systeme).not.toContain('position encombrée');
+    const avecPositions = promptBriefing({ date: '2026-11-23', articles: [], dossiers: [], indicateurs: '- Positionnement des spéculateurs (CFTC…), marchés à un extrême sur trois ans (indice…) :' });
+    expect(avecPositions.systeme).toContain('sans prédire de retournement');
   });
 });
 

@@ -10,7 +10,8 @@
     "./series": "./src/series.ts",
     "./courbes": "./src/courbes.ts",
     "./banques": "./src/banques.ts",
-    "./mouvements": "./src/mouvements.ts"
+    "./mouvements": "./src/mouvements.ts",
+    "./cftc": "./src/cftc.ts"
   },
   "scripts": {
     "test": "vitest run",

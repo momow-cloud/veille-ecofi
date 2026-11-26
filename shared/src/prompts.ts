@@ -124,15 +124,19 @@ Les échéances des sept prochains jours (calendrier tenu à la main) sont fourn
     options.indicateurs
       ? `
 
-Les derniers chiffres (BCE, FRED, OFR, BRI) sont fournis comme repère : sers-t'en pour situer un article (un chiffre publié, une décision, une anticipation), jamais comme une nouvelle en soi ni comme une section. Un chiffre ne se cite pas comme une référence d'article.${
+Les derniers chiffres (BCE, FRED, OFR, BRI, CFTC) sont fournis comme repère : sers-t'en pour situer un article (un chiffre publié, une décision, une anticipation), jamais comme une nouvelle en soi ni comme une section. Un chiffre ne se cite pas comme une référence d'article.${
           options.indicateurs.includes('Mouvements hors norme')
             ? ` Les « mouvements hors norme » sont les séries qui ont bougé d'au moins deux écarts-types : si des articles en donnent la cause, rapporte-la dans « Marchés et finance » en l'attribuant à sa source (deux sources qui l'expliquent autrement vont dans « Désaccords ») ; si aucun article n'en parle, une seule puce le signale sans avancer d'explication.`
+            : ''
+        }${
+          options.indicateurs.includes('à un extrême sur trois ans (')
+            ? ` Un positionnement des spéculateurs à un extrême sur trois ans (CFTC) peut nourrir « Signaux faibles », seulement si un article du jour touche ce marché : dis-le comme une position encombrée, sans prédire de retournement.`
             : ''
         }`
       : ''
   }`;
 
-  const message = `${options.indicateurs ? `## Derniers chiffres (BCE, FRED, OFR, BRI)
+  const message = `${options.indicateurs ? `## Derniers chiffres (BCE, FRED, OFR, BRI, CFTC)
 ${options.indicateurs}
 
 ` : ''}${options.echeances ? `## Échéances des sept prochains jours

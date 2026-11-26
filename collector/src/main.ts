@@ -9,6 +9,9 @@ import { collecterTout } from './collecte.ts';
 import { releverSeries, seriesDuPassage } from './series.ts';
 import { lireSources } from './sources.ts';
 
+/** Séries par envoi au Worker (il en refuse plus de 60). */
+const LOT_SERIES = 40;
+
 const aSec = process.argv.includes('--a-sec');
 const config = configDepuisEnv();
 if (!aSec && !config) {
@@ -31,7 +34,7 @@ const articles = resultats.flatMap((r) => r.articles);
 const echecs = resultats.filter((r) => !r.sante.ok).length;
 console.log(`${articles.length} articles récents, ${echecs} source(s) en échec.`);
 
-// Une panne du portail de la BCE, de FRED, de l'OFR ou de la BRI ne bloque pas la collecte.
+// Une panne du portail de la BCE, de FRED, de l'OFR, de la BRI ou de la CFTC ne bloque pas la collecte.
 const series = await enCours;
 for (const r of series) {
   const derniere = r.observations.at(-1);
@@ -45,7 +48,12 @@ if (aSec || !config) process.exit(0);
 
 if (seriesOk.length) {
   try {
-    const { ecritures } = await envoyerSeries(config, { series: seriesOk.map((r) => ({ id: r.serie.id, observations: r.observations })) });
+    // Par lots : le Worker refuse plus de 60 séries par envoi (environ 65 par passage avec la CFTC).
+    let ecritures = 0;
+    for (let i = 0; i < seriesOk.length; i += LOT_SERIES) {
+      const lot = seriesOk.slice(i, i + LOT_SERIES);
+      ecritures += (await envoyerSeries(config, { series: lot.map((r) => ({ id: r.serie.id, observations: r.observations })) })).ecritures;
+    }
     console.log(`Séries : ${seriesOk.length} relevées, ${ecritures} observations écrites.`);
   } catch (e) {
     console.warn(`Séries non envoyées : ${e instanceof Error ? e.message : String(e)}`);
