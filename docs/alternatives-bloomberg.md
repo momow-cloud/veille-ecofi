@@ -31,7 +31,7 @@ adresse à revoir.
 
 | Source | Résultat | Verdict |
 |---|---|---|
-| **Boursorama** | CAC 40 (7 980,57) et DAX (24 702,13) dans le HTML des pages de cours ; ces pages ne sont pas interdites par `robots.txt` | **Candidat**, à condition que ses conditions d'utilisation le permettent (à lire) ; relevé après la clôture, une fois par jour. Euro Stoxx 50 : chiffre lu à vérifier ; or : page non trouvée |
+| **Boursorama** | CAC 40 (7 980,57) et DAX (24 702,13) dans le HTML des pages de cours ; ces pages ne sont pas interdites par `robots.txt` | **Écarté le 26/11** : ses CGU interdisent « tout moyen de récupération automatique » (plainte annoncée) et toute rediffusion, même partielle ; le droit d’usage est privé et non collectif. `robots.txt` permet pourtant les pages d’historique du CAC 40 et de l’Euro Stoxx 50 (pas du DAX) : il ne vaut pas autorisation |
 | Euronext | Pages de cours accessibles, mais `robots.txt` interdit `/product/` aux robots d'IA (ClaudeBot, GPTBot…) | Écarté, par respect de cette consigne |
 | Yahoo Finance | L'API de graphiques répond, mais `robots.txt` = `Disallow: /` | Écarté |
 | Stooq | Épreuve anti-robot (calcul imposé au navigateur) | Écarté |
@@ -93,5 +93,5 @@ clavier.
 2. **Panneau « Banques centrales »** (BRI) : qui a bougé, quand, dans quel sens.
 3. **Panneau « Mouvements »** + **« Pourquoi ça a bougé »** : relier les chiffres au fil.
 4. **Positionnement CFTC** : un signal faible hebdomadaire.
-5. **CAC 40 / DAX par Boursorama**, après lecture de ses conditions.
+5. **CAC 40 / DAX** : Boursorama **écarté le 26/11** (CGU, voir le tableau). Euronext : copie unique, usage personnel et non commercial, données d’indices vendues sous licence. Banque de France (Webstat) : la série quotidienne du CAC 40 est **arrêtée depuis le 05/07/2024**, et l’API exige un compte. Seule voie légitime trouvée : les **indices boursiers mensuels de l’OCDE** (API SDMX sans clé, `DF_FINMARK`, base 2015 = 100 ; France, Allemagne, zone euro, Italie, Royaume-Uni, dernier point oct. 2026), des moyennes mensuelles et pas des clôtures. À choisir avec MOH.
 6. **Comparaison de communiqués** de banque centrale.

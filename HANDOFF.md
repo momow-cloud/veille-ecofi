@@ -10,8 +10,8 @@
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX par
-   Boursorama après lecture de ses conditions). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; reste les indices mensuels de l’OCDE, à choisir avec MOH ; détail dans le rapport, point 5 de l’ordre), comparaison de communiqués de
+   banque centrale (point 6, pas commencé). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
@@ -171,6 +171,7 @@ aucune erreur console. 237 tests verts, typecheck propre. **Poussé et déployé
 - **Recherches Google News thématiques (`gn-*`) citées sous le nom de la recherche**, comme la
   géopo : l'éditeur n'est pas gardé (choix de MOH, 22/11).
 - **Séries de la BCE, seule exception au RSS** (portail public sans clé, API statistique, pas de cours) : données mensuelles officielles, repère pour le briefing ; dans la collecte des articles, pour ne pas ajouter de workflow. Une panne du portail ne bloque pas la collecte.
+- **CAC 40, DAX, or : pas de clôtures quotidiennes** (26/11). Boursorama (CGU : récupération automatique et rediffusion interdites), Euronext (usage personnel, licence) et la Banque de France (série arrêtée en 2024) écartés. `robots.txt` qui permet une page ne vaut pas autorisation : on lit les conditions.
 - **Clôtures de marché par FRED** (23/11, demande de MOH) : CSV public sans clé ni compte, clôtures quotidiennes, jamais de temps réel ; relevées à chaque collecte. Stooq écarté (vérification anti-robot), CoinGecko inutile (FRED a BTC et ETH via Coinbase).
 - **Horloges décalées de 30 min** : ne pas lancer les deux collectes à la même minute.
 
