@@ -10,7 +10,7 @@
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **faits et vérifiés en local le 26/11, ni poussés ni déployés**), comparaison de communiqués de
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **déployés le 26/11 (Worker `031274b5`), historique pas encore écrit : quota D1 épuisé, voir Journal du 27/11**), comparaison de communiqués de
    banque centrale (point 6, pas commencé). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
@@ -50,7 +50,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `1ff4dd3c` (26/11, positionnement CFTC), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `031274b5` (26/11, actions européennes de l’OCDE), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -71,12 +71,33 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **254 tests verts** (shared 105, collector 51, worker 61, web 37), typecheck propre (26/11).
+- **255 tests verts** (shared 105, collector 51, worker 62, web 37), typecheck propre (26/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
 
-### 26/11/2026 (4) — Actions européennes, indices mensuels de l’OCDE (local, pas déployé)
+### 27/11/2026 — Quota d'écriture de D1 épuisé ; séries : n'écrire que ce qui change (local)
+
+**Incident.** Après le déploiement des actions européennes (Worker `031274b5`, poussé à la
+demande de MOH), le workflow Historique des séries a échoué (500 du Worker à l'envoi), deux fois.
+`wrangler tail` (lecture seule) a donné la cause : « Your account has exceeded D1's free tier
+daily row write limit » (100 000 lignes par jour, **pour tout le compte Cloudflare**). Les deux
+relevés historiques du 26/11 (banques centrales le matin, ~38 000 observations ; CFTC à 14 h 06,
+~48 600), qui **réécrivaient toutes les observations**, plus les collectes, l'ont épuisé.
+Conséquence : **les collectes de l'éco-fi échouent depuis 14 h 47 UTC et celles de la géopo depuis
+16 h 17 UTC** (même compte ; vu en lecture seule, rien touché côté géopo). Le quota revient à
+minuit UTC ; rien n'est perdu en base, les articles encore dans les flux seront repris.
+
+**Correctif (local, ni poussé ni déployé).** `enregistrerSeries` : l'upsert ne réécrit plus une
+observation inchangée (`WHERE series_observations.valeur IS NOT excluded.valeur`) ; mesuré en
+local : un envoi identique écrit 0 ligne (contre 2 lignes par observation avant : la ligne et
+l'index de clé primaire). L'heure du relevé (« Relevé le ») passe par une seule ligne de `meta`
+(`series:releve`) ; `ecritures` rend les lignes réellement écrites. `historique.ts` : un envoi en
+échec est refait une fois après 5 s, puis nommé, et les autres séries partent quand même. Test
+ajouté (worker). 255 tests verts, typecheck propre. Après déploiement, un relevé historique
+n'écrira plus que les observations nouvelles (les ~3 000 mois de l'OCDE) ou révisées.
+
+### 26/11/2026 (4) — Actions européennes, indices mensuels de l’OCDE (déployé, historique bloqué)
 
 Après l'écart de Boursorama (CGU), MOH a choisi les indices mensuels de l'OCDE. API SDMX sans clé
 (`OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/{pays}.M.SHARE.IX.....?format=csv`), pas de `robots.txt`
@@ -123,26 +144,6 @@ extrêmes au 17/11, euro (4), dollar australien (0), gaz (3), WTI (9), franc sui
 1440 px sombre, 375 px clair et sombre ; aucune erreur console après démarrage du serveur.
 253 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `1ff4dd3c` (le push a d’abord échoué : DNS de github.com en panne passagère) ; accueil et `/chiffres` 200, `/api/positions` sans session 401, le panneau est dans le bundle en ligne. Workflow Historique des séries lancé ensuite : 112 séries, 48 648 observations, aucun échec (CFTC : 522 semaines depuis 2016, bitcoin depuis 2018, ether depuis 2021) ; `lire_indicateurs` en ligne rend les 21 marchés et les cinq mêmes extrêmes qu’en local. Pas regardé en ligne connecté.
 
-### 26/11/2026 (2) — Panneau « Mouvements » et « Ce que le fil en dit » (déployé)
-
-Troisième piste du rapport, reprise sur « continue ». `shared/src/mouvements.ts` : `lireMouvement`
-(dernière variation rapportée à l'écart-type des 250 séances ou des 60 mois précédents ; rendement
-logarithmique pour un prix ou un indice, écart en points pour un taux ; séries « changements »
-exclues), `classerMouvements` (par |score| ; écarte une série quotidienne en retard de plus de
-7 jours), `horsNorme` (≥ 2 σ **sur le score arrondi**, tel qu'il s'affiche), `blocMouvements`
-(briefing), `MOTS_SERIES` (mots-clés FTS par série, resserrés après essai : « yuan » seul ramenait le
-chiffre d'affaires de Xiaomi), `fenetreArticles` (séance : la veille → trois jours après ; moyenne
-mensuelle de marché : le mois même ; statistique : du 25 à la fin du mois suivant). Worker : filtre
-`jusque` dans `listerArticles`, route `/api/mouvements/:id/articles?periode=` (visiteurs compris),
-bloc « Mouvements hors norme » dans `/api/ingest/contexte` et consigne du briefing (rapporter la
-cause **attribuée** ; une seule puce sans explication si aucun article n'en parle), `mouvements` dans
-`lire_indicateurs`. Écran : onglet « Mouvements » (deuxième, après Graphique) en mode terminal ;
-première section des Chiffres sur téléphone (6 lignes, puis « Toutes les séries ») ; `/api/series`
-chargé une seule fois (Indicateurs reçoit le chargement). Vérifié en local avec les vraies données :
-1440 px sombre et clair, 375 px clair et sombre ; l'indice de stress (−2,5 σ) et l'euro-yuan
-(−2,1 σ) sont hors norme ; articles trouvés pour le stress, état vide honnête sinon ; aucune erreur
-console. 245 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `cc30f432` ; accueil et `/chiffres` 200, `/api/mouvements/…/articles` sans session 401, le panneau est dans le bundle en ligne ; `lire_indicateurs` (MCP, en ligne) rend les 33 mouvements, mêmes deux hors norme qu’en local. Pas regardé en ligne connecté.
-
 ## Décisions (et pourquoi)
 
 - **Scraping autorisé (25/11, MOH : « tant que c'est gratuit »)** : fin de la règle « RSS
@@ -173,6 +174,7 @@ console. 245 tests verts, typecheck propre. **Poussé et déployé à la demande
 - **Recherches Google News thématiques (`gn-*`) citées sous le nom de la recherche**, comme la
   géopo : l'éditeur n'est pas gardé (choix de MOH, 22/11).
 - **Séries de la BCE, seule exception au RSS** (portail public sans clé, API statistique, pas de cours) : données mensuelles officielles, repère pour le briefing ; dans la collecte des articles, pour ne pas ajouter de workflow. Une panne du portail ne bloque pas la collecte.
+- **Quota d’écriture de D1 partagé par tout le compte** (27/11) : 100 000 lignes par jour pour la géopo et l’éco-fi ensemble. Ne jamais réécrire des données inchangées (les séries ne le font plus) ; ne pas enchaîner les relevés historiques dans la journée.
 - **CAC 40, DAX, or : pas de clôtures quotidiennes** (26/11). Boursorama (CGU : récupération automatique et rediffusion interdites), Euronext (usage personnel, licence) et la Banque de France (série arrêtée en 2024) écartés. `robots.txt` qui permet une page ne vaut pas autorisation : on lit les conditions.
 - **Clôtures de marché par FRED** (23/11, demande de MOH) : CSV public sans clé ni compte, clôtures quotidiennes, jamais de temps réel ; relevées à chaque collecte. Stooq écarté (vérification anti-robot), CoinGecko inutile (FRED a BTC et ETH via Coinbase).
 - **Horloges décalées de 30 min** : ne pas lancer les deux collectes à la même minute.

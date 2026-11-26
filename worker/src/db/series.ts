@@ -25,10 +25,22 @@ import {
   type SyntheseBanques,
 } from '@ecofi/shared';
 
-/** Remplace les observations reçues (une valeur peut être révisée) et purge les plus anciennes. */
+/** Clé de `meta` : heure du dernier envoi de séries (« Relevé le » à l'écran). */
+const CLE_RELEVE = 'series:releve';
+
+/**
+ * Enregistre les observations reçues et purge les plus anciennes. **N'écrit que ce qui change** :
+ * une observation déjà connue avec la même valeur n'est pas réécrite (une valeur révisée l'est).
+ * Le quota gratuit de D1 compte les lignes écrites **pour tout le compte Cloudflare**, géopo
+ * comprise (100 000 par jour) : le 26/11/2026, deux relevés historiques qui réécrivaient tout
+ * (~50 000 lignes chacun) l'ont épuisé, et les collectes des deux veilles ont échoué jusqu'à minuit
+ * UTC. `ecritures` est le nombre de lignes réellement écrites.
+ */
 export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, maintenant = new Date().toISOString()): Promise<{ ecritures: number }> {
   const connues = new Map(TOUTES_LES_SERIES.map((s) => [s.id, s]));
   const instructions: D1PreparedStatement[] = [];
+  /** Rang des instructions d'insertion dans le lot (pour compter leurs lignes écrites). */
+  const insertions: number[] = [];
   for (const s of d.series) {
     const serie = connues.get(s.id);
     if (!serie) continue;
@@ -36,11 +48,13 @@ export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, main
     // historique envoie jusqu'à observationsMax(serie) observations par série.
     for (let i = 0; i < s.observations.length; i += 25) {
       const lot = s.observations.slice(i, i + 25);
+      insertions.push(instructions.length);
       instructions.push(
         db
           .prepare(
             `INSERT INTO series_observations (serie_id, periode, valeur, collecte_le) VALUES ${lot.map(() => '(?, ?, ?, ?)').join(', ')}
-             ON CONFLICT (serie_id, periode) DO UPDATE SET valeur = excluded.valeur, collecte_le = excluded.collecte_le`,
+             ON CONFLICT (serie_id, periode) DO UPDATE SET valeur = excluded.valeur, collecte_le = excluded.collecte_le
+             WHERE series_observations.valeur IS NOT excluded.valeur`,
           )
           .bind(...lot.flatMap((o) => [s.id, o.periode, o.valeur, maintenant])),
       );
@@ -54,8 +68,17 @@ export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, main
         .bind(s.id, s.id, observationsMax(serie)),
     );
   }
-  if (instructions.length) await db.batch(instructions);
-  return { ecritures: d.series.filter((s) => connues.has(s.id)).reduce((n, s) => n + s.observations.length, 0) };
+  if (instructions.length === 0) return { ecritures: 0 };
+  // Une seule ligne pour l'heure du relevé, au lieu de réécrire `collecte_le` partout.
+  instructions.push(db.prepare('INSERT INTO meta (cle, valeur) VALUES (?1, ?2) ON CONFLICT (cle) DO UPDATE SET valeur = ?2').bind(CLE_RELEVE, maintenant));
+  const resultats = await db.batch(instructions);
+  return { ecritures: insertions.reduce((n, i) => n + (resultats[i]?.meta.changes ?? 0), 0) };
+}
+
+/** Heure du dernier envoi de séries ; à défaut (base d'avant le 27/11/2026), la plus récente écriture. */
+async function heureReleve(db: D1Database, plusRecenteEcriture: string | null): Promise<string | null> {
+  const ligne = await db.prepare('SELECT valeur FROM meta WHERE cle = ?').bind(CLE_RELEVE).first<string>('valeur');
+  return ligne ?? plusRecenteEcriture;
 }
 
 export interface SerieLue {
@@ -83,7 +106,7 @@ async function observationsDe(db: D1Database, ids: string[], depuis?: string): P
     else parSerie.set(l.id, [{ periode: l.periode, valeur: l.valeur }]);
     if (!releveLe || l.collecteLe > releveLe) releveLe = l.collecteLe;
   }
-  return { parSerie, releveLe };
+  return { parSerie, releveLe: await heureReleve(db, releveLe) };
 }
 
 /** Toutes les séries de la liste des chiffres, dans l'ordre de SERIES ; une série jamais relevée a une liste vide. */

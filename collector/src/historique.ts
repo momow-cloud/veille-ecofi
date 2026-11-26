@@ -29,6 +29,21 @@ if (!ok.length) {
   process.exit(1);
 }
 // Une série par envoi : tout d'un bloc (vingt mille observations) chargerait trop une seule requête du Worker.
+// Un envoi en échec (500 passager de D1, vu le 26/11/2026) est refait une fois après 5 s ; s'il échoue
+// encore, la série est nommée et les autres partent quand même ; le script sort en erreur à la fin.
 let ecritures = 0;
-for (const r of ok) ecritures += (await envoyerSeries(config, { series: [{ id: r.serie.id, observations: r.observations }] })).ecritures;
-console.log(`Historique des séries : ${ok.length} séries, ${ecritures} observations écrites.`);
+const enEchec: string[] = [];
+for (const r of ok) {
+  const envoi = () => envoyerSeries(config, { series: [{ id: r.serie.id, observations: r.observations }] });
+  try {
+    ecritures += (await envoi().catch(async () => (await new Promise((p) => setTimeout(p, 5_000)), envoi()))).ecritures;
+  } catch (e) {
+    enEchec.push(r.serie.id);
+    console.error(`  ✗ envoi ${r.serie.id} : ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+console.log(`Historique des séries : ${ok.length - enEchec.length} séries, ${ecritures} observations écrites.`);
+if (enEchec.length) {
+  console.error(`Envoi en échec : ${enEchec.join(', ')}.`);
+  process.exit(1);
+}

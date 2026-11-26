@@ -1150,6 +1150,35 @@ describe('séries de la BCE', () => {
   });
 });
 
+describe('écritures des séries (quota D1 du compte)', () => {
+  const auth = { authorization: `Bearer ${JETON_INGEST}` };
+  const envoyer = async (observations: { periode: string; valeur: number }[]) =>
+    ((await (await requete('/api/ingest/series', json('POST', { series: [{ id: 'm3', observations }] }, auth))).json()) as any).ecritures;
+
+  it('n’écrit que les observations nouvelles ou révisées, et garde l’heure du relevé', async () => {
+    const obs = [
+      { periode: '2026-08', valeur: 2.9 },
+      { periode: '2026-09', valeur: 3.1 },
+    ];
+    expect(await envoyer(obs)).toBe(2);
+    // Même envoi : rien n'est réécrit.
+    expect(await envoyer(obs)).toBe(0);
+    // Une valeur révisée et une nouvelle période : deux lignes.
+    expect(await envoyer([{ periode: '2026-09', valeur: 3.2 }, { periode: '2026-10', valeur: 3.4 }, obs[0]!])).toBe(2);
+    const { corps } = await api('/series');
+    expect(corps.series.find((s: any) => s.id === 'm3').observations).toEqual([
+      { periode: '2026-08', valeur: 2.9 },
+      { periode: '2026-09', valeur: 3.2 },
+      { periode: '2026-10', valeur: 3.4 },
+    ]);
+    // L'heure du relevé suit le dernier envoi, même sans écriture d'observation.
+    const avant = corps.releveLe;
+    await new Promise((r) => setTimeout(r, 5));
+    expect(await envoyer([{ periode: '2026-09', valeur: 3.2 }, { periode: '2026-10', valeur: 3.4 }])).toBe(0);
+    expect((await api('/series')).corps.releveLe > avant).toBe(true);
+  });
+});
+
 describe('positionnement CFTC', () => {
   const auth = { authorization: `Bearer ${JETON_INGEST}` };
   /** Soixante mardis jusqu'à la semaine dernière : l'euro monte de 0 à 59 000, puis tombe à −5 000. */

@@ -2,6 +2,26 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 26/11/2026 (2) — Panneau « Mouvements » et « Ce que le fil en dit » (déployé)
+
+Troisième piste du rapport, reprise sur « continue ». `shared/src/mouvements.ts` : `lireMouvement`
+(dernière variation rapportée à l'écart-type des 250 séances ou des 60 mois précédents ; rendement
+logarithmique pour un prix ou un indice, écart en points pour un taux ; séries « changements »
+exclues), `classerMouvements` (par |score| ; écarte une série quotidienne en retard de plus de
+7 jours), `horsNorme` (≥ 2 σ **sur le score arrondi**, tel qu'il s'affiche), `blocMouvements`
+(briefing), `MOTS_SERIES` (mots-clés FTS par série, resserrés après essai : « yuan » seul ramenait le
+chiffre d'affaires de Xiaomi), `fenetreArticles` (séance : la veille → trois jours après ; moyenne
+mensuelle de marché : le mois même ; statistique : du 25 à la fin du mois suivant). Worker : filtre
+`jusque` dans `listerArticles`, route `/api/mouvements/:id/articles?periode=` (visiteurs compris),
+bloc « Mouvements hors norme » dans `/api/ingest/contexte` et consigne du briefing (rapporter la
+cause **attribuée** ; une seule puce sans explication si aucun article n'en parle), `mouvements` dans
+`lire_indicateurs`. Écran : onglet « Mouvements » (deuxième, après Graphique) en mode terminal ;
+première section des Chiffres sur téléphone (6 lignes, puis « Toutes les séries ») ; `/api/series`
+chargé une seule fois (Indicateurs reçoit le chargement). Vérifié en local avec les vraies données :
+1440 px sombre et clair, 375 px clair et sombre ; l'indice de stress (−2,5 σ) et l'euro-yuan
+(−2,1 σ) sont hors norme ; articles trouvés pour le stress, état vide honnête sinon ; aucune erreur
+console. 245 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `cc30f432` ; accueil et `/chiffres` 200, `/api/mouvements/…/articles` sans session 401, le panneau est dans le bundle en ligne ; `lire_indicateurs` (MCP, en ligne) rend les 33 mouvements, mêmes deux hors norme qu’en local. Pas regardé en ligne connecté.
+
 ### 26/11/2026 — Panneau « Banques centrales » (déployé)
 
 Reprise après une coupure (plus de jetons Claude chez MOH). Vérifié avant : collectes réussies,
