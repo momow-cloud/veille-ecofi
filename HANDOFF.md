@@ -6,11 +6,11 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » (26/11, soir) : fait en local, ni poussé ni déployé** (voir Journal) : à pousser et déployer quand MOH le demande. Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait en local le 26/11)**, CFTC, CAC/DAX par
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC, CAC/DAX par
    Boursorama après lecture de ses conditions). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
@@ -50,7 +50,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `fb0f189c` (26/11, banques centrales), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `cc30f432` (26/11, mouvements), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -76,7 +76,7 @@
 
 ## Journal
 
-### 26/11/2026 (2) — Panneau « Mouvements » et « Ce que le fil en dit » (local, pas déployé)
+### 26/11/2026 (2) — Panneau « Mouvements » et « Ce que le fil en dit » (déployé)
 
 Troisième piste du rapport, reprise sur « continue ». `shared/src/mouvements.ts` : `lireMouvement`
 (dernière variation rapportée à l'écart-type des 250 séances ou des 60 mois précédents ; rendement
@@ -94,7 +94,7 @@ première section des Chiffres sur téléphone (6 lignes, puis « Toutes les sé
 chargé une seule fois (Indicateurs reçoit le chargement). Vérifié en local avec les vraies données :
 1440 px sombre et clair, 375 px clair et sombre ; l'indice de stress (−2,5 σ) et l'euro-yuan
 (−2,1 σ) sont hors norme ; articles trouvés pour le stress, état vide honnête sinon ; aucune erreur
-console. 245 tests verts, typecheck propre. **Ni poussé ni déployé.**
+console. 245 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `cc30f432` ; accueil et `/chiffres` 200, `/api/mouvements/…/articles` sans session 401, le panneau est dans le bundle en ligne ; `lire_indicateurs` (MCP, en ligne) rend les 33 mouvements, mêmes deux hors norme qu’en local. Pas regardé en ligne connecté.
 
 ### 26/11/2026 — Panneau « Banques centrales » (déployé)
 
