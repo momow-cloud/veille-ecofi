@@ -1,8 +1,9 @@
 /**
  * Chiffres en mode terminal (grand écran) :
  *   gauche : les chiffres (FRED, BCE) en tableau dense (dernier, période, écart, un an, courbe) ;
- *   droite : trois onglets. « Graphique » : les séries choisies (un clic sur une série l'affiche
- *            seule, « + » la superpose), puis la description des séries tracées. « Courbe des
+ *   droite : quatre onglets. « Graphique » : les séries choisies (un clic sur une série l’affiche
+ *            seule, « + » la superpose), puis la description des séries tracées. « Mouvements » :
+ *            les séries classées en écarts-types, et ce que le fil en dit (Mouvements). « Courbe des
  *            taux » : Treasuries ou AAA zone euro, à plusieurs dates (CourbesTaux). « Banques
  *            centrales » : taux directeurs et cycle (BanquesCentrales).
  */
@@ -13,6 +14,7 @@ import { useChargement } from '@/lib/hooks';
 import { api } from '@/services/api';
 import { GraphiqueSeries, MAX_SERIES, TRACES } from './GraphiqueSeries';
 import { BanquesCentrales } from './BanquesCentrales';
+import { Mouvements } from './Mouvements';
 import { CourbesTaux } from './CourbesTaux';
 import { Courbe, courbeDe } from './Indicateurs';
 
@@ -36,7 +38,7 @@ export function ChiffresTerminal() {
     const obs = chargementSeries.donnees?.series.find((x) => x.id === id)?.observations;
     return serie && obs?.length ? [{ serie, observations: obs }] : [];
   });
-  const [vue, setVue] = useState<'series' | 'courbes' | 'banques'>('series');
+  const [vue, setVue] = useState<'series' | 'mouvements' | 'courbes' | 'banques'>('series');
   // Choisir une série ramène au graphique des séries.
   const choisir = (id: string) => {
     setChoisies([id]);
@@ -55,13 +57,14 @@ export function ChiffresTerminal() {
 
       <section
         className="flex min-h-0 min-w-0 flex-col overflow-y-auto"
-        aria-label={vue === 'courbes' ? 'Courbe des taux' : vue === 'banques' ? 'Banques centrales' : 'Graphique des séries'}
+        aria-label={vue === 'courbes' ? 'Courbe des taux' : vue === 'banques' ? 'Banques centrales' : vue === 'mouvements' ? 'Mouvements' : 'Graphique des séries'}
       >
         <div className="bandeau flex h-8 shrink-0 items-center gap-3 px-3">
           <div role="tablist" aria-label="Vue" className="flex h-full items-stretch gap-3">
             {(
               [
                 ['series', 'Graphique'],
+                ['mouvements', 'Mouvements'],
                 ['courbes', 'Courbe des taux'],
                 ['banques', 'Banques centrales'],
               ] as const
@@ -88,6 +91,10 @@ export function ChiffresTerminal() {
         {vue === 'courbes' ? (
           <div className="pb-4">
             <CourbesTaux dense hauteur={380} />
+          </div>
+        ) : vue === 'mouvements' ? (
+          <div className="pb-4">
+            <Mouvements series={chargementSeries.donnees?.series ?? []} dense />
           </div>
         ) : vue === 'banques' ? (
           <div className="pb-4">

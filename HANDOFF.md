@@ -6,11 +6,11 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » (26/11, soir) : fait en local, ni poussé ni déployé** (voir Journal) : à pousser et déployer quand MOH le demande. Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements », CFTC, CAC/DAX par
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait en local le 26/11)**, CFTC, CAC/DAX par
    Boursorama après lecture de ses conditions). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
@@ -71,10 +71,30 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **237 tests verts** (shared 92, collector 49, worker 59, web 37), typecheck propre (26/11).
+- **245 tests verts** (shared 99, collector 49, worker 60, web 37), typecheck propre (26/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 26/11/2026 (2) — Panneau « Mouvements » et « Ce que le fil en dit » (local, pas déployé)
+
+Troisième piste du rapport, reprise sur « continue ». `shared/src/mouvements.ts` : `lireMouvement`
+(dernière variation rapportée à l'écart-type des 250 séances ou des 60 mois précédents ; rendement
+logarithmique pour un prix ou un indice, écart en points pour un taux ; séries « changements »
+exclues), `classerMouvements` (par |score| ; écarte une série quotidienne en retard de plus de
+7 jours), `horsNorme` (≥ 2 σ **sur le score arrondi**, tel qu'il s'affiche), `blocMouvements`
+(briefing), `MOTS_SERIES` (mots-clés FTS par série, resserrés après essai : « yuan » seul ramenait le
+chiffre d'affaires de Xiaomi), `fenetreArticles` (séance : la veille → trois jours après ; moyenne
+mensuelle de marché : le mois même ; statistique : du 25 à la fin du mois suivant). Worker : filtre
+`jusque` dans `listerArticles`, route `/api/mouvements/:id/articles?periode=` (visiteurs compris),
+bloc « Mouvements hors norme » dans `/api/ingest/contexte` et consigne du briefing (rapporter la
+cause **attribuée** ; une seule puce sans explication si aucun article n'en parle), `mouvements` dans
+`lire_indicateurs`. Écran : onglet « Mouvements » (deuxième, après Graphique) en mode terminal ;
+première section des Chiffres sur téléphone (6 lignes, puis « Toutes les séries ») ; `/api/series`
+chargé une seule fois (Indicateurs reçoit le chargement). Vérifié en local avec les vraies données :
+1440 px sombre et clair, 375 px clair et sombre ; l'indice de stress (−2,5 σ) et l'euro-yuan
+(−2,1 σ) sont hors norme ; articles trouvés pour le stress, état vide honnête sinon ; aucune erreur
+console. 245 tests verts, typecheck propre. **Ni poussé ni déployé.**
 
 ### 26/11/2026 — Panneau « Banques centrales » (déployé)
 
@@ -114,30 +134,6 @@ l'indice avec sa ligne zéro, SOFR et IORB superposés), 375 px clair ; aucune e
 230 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
 `d70ecae4` ; accueil et `/chiffres` 200, `/api/series` sans session 401, la famille est dans
 le bundle en ligne. Historique non lancé (MOH) ; pas regardé en ligne connecté.
-
-### 25/11/2026 (3) — Courbe des taux (déployé)
-
-MOH a fait lire la liste quantleak.zip/bloomberg (61 alternatives gratuites) ; Claude en a tiré
-les pistes compatibles (Décisions). MOH a ensuite **autorisé le scraping** (CLAUDE.md corrigé)
-et laissé Claude choisir : **courbe des taux**, la fonction GC d'un terminal, sans nouvelle
-source. `shared/src/courbes.ts` : 19 points (FRED DGS1MO … DGS30, sauf le 2 et le 10 ans déjà
-suivis ; BCE `YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_*`, AAA zone euro, taux au comptant), **clés
-vérifiées par appel réel** (relevé du 24/11). Ce sont des séries ordinaires (`TOUTES_LES_SERIES`,
-même collecte, même table, famille `courbe`) mais hors de `/api/series` et de la liste des
-chiffres. La BCE quotidienne prend quatre ans en relevé historique (`urlSerie`). Route
-`/api/courbes` (visiteurs compris) : courbe à la dernière séance, il y a une semaine, un mois, un
-an (valeur au plus tard à la date, dix jours de tolérance), pentes 10a−2a et 10a−3m en pb. Les
-pentes entrent dans le contexte du briefing (`blocCourbes`) et `lire_indicateurs` (MCP) rend
-les courbes. Écran : `CourbesTaux.tsx`, onglet « Courbe des taux » à droite des Chiffres en
-mode terminal ; section en tête des Chiffres sur téléphone (tableau par maturité replié). Axe
-des maturités logarithmique. Vérifié en local avec le vrai historique (21 séries, 30 s) :
-1440 px sombre, 375 px clair et sombre, onglet zone euro, case « 1 sem. » ; aucune erreur
-console. 227 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
-`5878dc1e` ; accueil et `/chiffres` 200, `/api/courbes` sans session 401, l'écran est dans le
-bundle en ligne. Workflow **Historique des séries** lancé à la main (demande de MOH) : 50
-séries, 31 253 observations, aucun échec ; `lire_indicateurs` (MCP, en ligne) rend les deux
-courbes aux quatre dates (séance du 24/11, un an : 24/11/2025). Écran pas regardé en ligne
-connecté.
 
 ## Décisions (et pourquoi)
 

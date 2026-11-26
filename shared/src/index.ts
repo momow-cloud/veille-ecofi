@@ -8,3 +8,4 @@ export * from './calendrier.ts';
 export * from './series.ts';
 export * from './courbes.ts';
 export * from './banques.ts';
+export * from './mouvements.ts';

@@ -1,11 +1,11 @@
 /** Routes du collecteur GitHub Actions (jeton INGEST_TOKEN). */
 import { Hono } from 'hono';
-import { blocBanques, blocCourbes, blocSeries, briefingEntrantSchema, histoireEntranteSchema, ingestionSchema, jalonsEntrantSchema, rattrapageEntrantSchema, seriesEntrantesSchema, sujetsEntrantSchema } from '@ecofi/shared';
+import { blocBanques, blocCourbes, blocMouvements, blocSeries, classerMouvements, briefingEntrantSchema, histoireEntranteSchema, ingestionSchema, jalonsEntrantSchema, rattrapageEntrantSchema, seriesEntrantesSchema, sujetsEntrantSchema } from '@ecofi/shared';
 import { FRONTS } from '@ecofi/shared/catalogue';
 import { exigerJetonIngestion } from '../auth.ts';
 import { contexteBriefing, contexteSujets, enregistrerBriefing, enregistrerSujets, ingerer } from '../db/ingestion.ts';
 import { contexteJalons, enregistrerHistoire, enregistrerJalons, enregistrerRattrapage } from '../db/jalons.ts';
-import { enregistrerSeries, lecturesSeries, lireBanquesCentrales, lireCourbes } from '../db/series.ts';
+import { enregistrerSeries, lecturesSeries, lireBanquesCentrales, lireCourbes, lireSeries } from '../db/series.ts';
 import type { Contexte } from '../env.ts';
 import { demanderSecours } from '../secours.ts';
 import { z } from 'zod';
@@ -29,13 +29,14 @@ ingest.post('/series', async (c) => {
 
 ingest.get('/contexte', async (c) => {
   const heures = Math.min(Math.max(Number(c.req.query('heures') ?? 24) || 24, 1), 168);
-  const [contexte, lectures, { courbes }, { banques }] = await Promise.all([
+  const [contexte, lectures, { courbes }, { banques }, { series }] = await Promise.all([
     contexteBriefing(c.env.DB, heures),
     lecturesSeries(c.env.DB),
     lireCourbes(c.env.DB),
     lireBanquesCentrales(c.env.DB),
+    lireSeries(c.env.DB),
   ]);
-  const indicateurs = [blocSeries(lectures), blocCourbes(courbes), blocBanques(banques, new Date().toISOString().slice(0, 10))];
+  const indicateurs = [blocSeries(lectures), blocMouvements(classerMouvements(series)), blocCourbes(courbes), blocBanques(banques, new Date().toISOString().slice(0, 10))];
   return c.json({ ...contexte, indicateurs: indicateurs.filter(Boolean).join('\n') });
 });
 

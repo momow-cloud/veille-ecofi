@@ -178,6 +178,8 @@ export const api = {
   courbes: () => appel<{ courbes: CourbeLue[]; releveLe: string | null }>('/courbes'),
   /** Taux directeurs des banques centrales (BRI), mouvements récents d'abord, et synthèse du cycle. */
   banquesCentrales: () => appel<{ banques: LectureBanque[]; synthese: SyntheseBanques; releveLe: string | null }>('/banques-centrales'),
+  /** « Pourquoi ça a bougé » : articles du fil autour du dernier mouvement d'une série. */
+  articlesMouvement: (id: string, periode: string) => appel<PageArticles>(`/mouvements/${encodeURIComponent(id)}/articles?periode=${encodeURIComponent(periode)}`),
   /** Volume du fil par jour (UTC) et par thème, sur 7 à 400 jours. */
   volumes: (jours = 60) => appel<{ jours: string[]; total: number[]; themes: Record<string, number[]> }>(`/volumes?jours=${jours}`),
 

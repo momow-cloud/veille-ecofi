@@ -9,7 +9,8 @@
     "./calendrier": "./src/calendrier.ts",
     "./series": "./src/series.ts",
     "./courbes": "./src/courbes.ts",
-    "./banques": "./src/banques.ts"
+    "./banques": "./src/banques.ts",
+    "./mouvements": "./src/mouvements.ts"
   },
   "scripts": {
     "test": "vitest run",

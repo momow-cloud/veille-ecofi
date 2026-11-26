@@ -13,8 +13,11 @@ import { GraphiqueSeries } from './GraphiqueSeries';
 
 const HEURE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
 
-export function Indicateurs() {
-  const { donnees, chargement, erreur, recharger } = useChargement(() => api.series(), []);
+export type ChargementSeries = ReturnType<typeof useChargementSeries>;
+/** Les séries de la liste des chiffres, chargées une fois pour la page (chiffres et mouvements). */
+export const useChargementSeries = () => useChargement(() => api.series(), []);
+
+export function Indicateurs({ chargement: { donnees, chargement, erreur, recharger } }: { chargement: ChargementSeries }) {
   const [ouverte, setOuverte] = useState<string | null>(null);
   /** Familles ouvertes ou fermées à la main ; absente : réglage par défaut. */
   const [familles, setFamilles] = useState<Record<string, boolean>>({});

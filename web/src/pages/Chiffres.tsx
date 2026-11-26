@@ -5,7 +5,8 @@
 import { BanquesCentrales } from '@/components/BanquesCentrales';
 import { ChiffresTerminal } from '@/components/ChiffresTerminal';
 import { CourbesTaux } from '@/components/CourbesTaux';
-import { Indicateurs } from '@/components/Indicateurs';
+import { Indicateurs, useChargementSeries } from '@/components/Indicateurs';
+import { Mouvements } from '@/components/Mouvements';
 import { EnTete } from '@/components/ui';
 import { useGrandEcran } from '@/lib/clavier';
 
@@ -14,10 +15,23 @@ export function Chiffres() {
 }
 
 function ChiffresMobile() {
+  const series = useChargementSeries();
   return (
     <>
-      <EnTete titre="Chiffres" sousTitre="Courbes des taux, banques centrales, marchés (clôtures), stress, crypto, énergie ; BCE : zone euro" />
+      <EnTete titre="Chiffres" sousTitre="Mouvements, courbes des taux, banques centrales, marchés (clôtures), stress, crypto, énergie ; BCE : zone euro" />
       <div className="pb-8 lg:max-w-3xl">
+        {!series.erreur && (
+          <section aria-labelledby="titre-mouvements" className="mb-5 rounded-2xl border border-trait/70 bg-surface p-3 shadow-carte">
+            <h2 id="titre-mouvements" className="mb-2 text-[0.95rem] font-semibold">
+              Mouvements
+            </h2>
+            {series.donnees ? (
+              <Mouvements series={series.donnees.series} />
+            ) : (
+              <p className="px-3 py-3 font-mono text-[0.72rem] text-encre-3 uppercase">Chargement…</p>
+            )}
+          </section>
+        )}
         <section aria-labelledby="titre-courbes" className="mb-5 rounded-2xl border border-trait/70 bg-surface p-3 shadow-carte">
           <h2 id="titre-courbes" className="mb-2 text-[0.95rem] font-semibold">
             Courbe des taux
@@ -30,7 +44,7 @@ function ChiffresMobile() {
           </h2>
           <BanquesCentrales />
         </section>
-        <Indicateurs />
+        <Indicateurs chargement={series} />
       </div>
     </>
   );

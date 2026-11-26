@@ -101,6 +101,8 @@ export interface FiltresArticles {
   typesSources?: string[] | undefined;
   /** Ne garde que les articles publiés depuis cette date ISO. */
   depuis?: string | undefined;
+  /** Ne garde que les articles publiés avant cette date ISO (exclue). */
+  jusque?: string | undefined;
   /** Curseur renvoyé par la page précédente. */
   avant?: string | undefined;
   limite?: number | undefined;
@@ -184,6 +186,10 @@ async function conditionsFiltres(db: D1Database, f: FiltresArticles): Promise<{ 
   if (f.depuis) {
     conditions.push('a.publie_le >= ?');
     params.push(f.depuis);
+  }
+  if (f.jusque) {
+    conditions.push('a.publie_le < ?');
+    params.push(f.jusque);
   }
   return { conditions, params };
 }

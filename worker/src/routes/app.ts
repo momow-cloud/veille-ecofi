@@ -3,6 +3,9 @@ import { Hono, type Context } from 'hono';
 import type { z } from 'zod';
 import {
   ACTIONS_ATELIER,
+  fenetreArticles,
+  MOTS_SERIES,
+  serieParId,
   avisSchema,
   appelerGemini,
   dateParis,
@@ -665,6 +668,18 @@ app.get('/courbes', async (c) => c.json(await lireCourbes(c.env.DB)));
 
 // Banques centrales (taux directeurs, BRI) : lecture pour tous les comptes.
 app.get('/banques-centrales', async (c) => c.json(await lireBanquesCentrales(c.env.DB)));
+
+// « Pourquoi ça a bougé » : articles du fil qui citent la série autour de la période du mouvement
+// (mots-clés de MOTS_SERIES, fenêtre de fenetreArticles). Une ligne par sujet.
+app.get('/mouvements/:id/articles', async (c) => {
+  const serie = serieParId(c.req.param('id'));
+  const mots = MOTS_SERIES[c.req.param('id')];
+  const periode = c.req.query('periode') ?? '';
+  if (!mots || !serie) return c.json({ erreur: 'série inconnue' }, 404);
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(periode)) return c.json({ erreur: 'période invalide' }, 400);
+  const { depuis, jusque } = fenetreArticles(serie, periode);
+  return c.json(await pageAvecFavoris(c, await listerArticles(c.env.DB, { mots: [mots], depuis, jusque, limite: 8, grouper: true, compte: moi(c).id })));
+});
 
 // Volume du fil par jour et par thème (7 à 400 jours, 60 par défaut) : lecture pour tous les comptes.
 app.get('/volumes', async (c) => {

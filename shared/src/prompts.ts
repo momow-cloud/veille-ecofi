@@ -76,7 +76,7 @@ export function promptBriefing(options: {
   briefingPrecedent?: string | null;
   /** Échéances des jours qui viennent, déjà mises en forme (blocEcheances). */
   echeances?: string | undefined;
-  /** Derniers chiffres des séries de la BCE, déjà mis en forme (blocSeries). */
+  /** Derniers chiffres, déjà mis en forme (blocSeries, blocMouvements, blocCourbes, blocBanques). */
   indicateurs?: string | undefined;
 }): PromptBriefing {
   const { texte, refs } = blocArticles(options.articles);
@@ -124,11 +124,15 @@ Les échéances des sept prochains jours (calendrier tenu à la main) sont fourn
     options.indicateurs
       ? `
 
-Les derniers chiffres officiels de la BCE sont fournis comme repère : sers-t'en pour situer un article (un chiffre publié, une décision, une anticipation), jamais comme une nouvelle en soi ni comme une section. Un chiffre de la BCE ne se cite pas comme une référence d'article.`
+Les derniers chiffres (BCE, FRED, OFR, BRI) sont fournis comme repère : sers-t'en pour situer un article (un chiffre publié, une décision, une anticipation), jamais comme une nouvelle en soi ni comme une section. Un chiffre ne se cite pas comme une référence d'article.${
+          options.indicateurs.includes('Mouvements hors norme')
+            ? ` Les « mouvements hors norme » sont les séries qui ont bougé d'au moins deux écarts-types : si des articles en donnent la cause, rapporte-la dans « Marchés et finance » en l'attribuant à sa source (deux sources qui l'expliquent autrement vont dans « Désaccords ») ; si aucun article n'en parle, une seule puce le signale sans avancer d'explication.`
+            : ''
+        }`
       : ''
   }`;
 
-  const message = `${options.indicateurs ? `## Derniers chiffres de la BCE (zone euro)
+  const message = `${options.indicateurs ? `## Derniers chiffres (BCE, FRED, OFR, BRI)
 ${options.indicateurs}
 
 ` : ''}${options.echeances ? `## Échéances des sept prochains jours

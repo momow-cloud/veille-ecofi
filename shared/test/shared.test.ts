@@ -832,9 +832,12 @@ describe('séries de la BCE', () => {
 
   it('passe les chiffres au briefing comme repère, pas comme section', () => {
     const p = promptBriefing({ date: '2026-11-23', articles: [], dossiers: [], indicateurs: '- Inflation : 4,0 %' });
-    expect(p.message).toContain('## Derniers chiffres de la BCE (zone euro)\n- Inflation : 4,0 %');
+    expect(p.message).toContain('## Derniers chiffres (BCE, FRED, OFR, BRI)\n- Inflation : 4,0 %');
     expect(p.systeme).toContain('jamais comme une nouvelle en soi');
     expect(promptBriefing({ date: '2026-11-23', articles: [], dossiers: [] }).message).not.toContain('Derniers chiffres');
+    expect(p.systeme).not.toContain('mouvements hors norme');
+    const avecMouvements = promptBriefing({ date: '2026-11-23', articles: [], dossiers: [], indicateurs: '- Mouvements hors norme (au moins 2 écarts-types…) :\n  - Brent : −6,0 %' });
+    expect(avecMouvements.systeme).toContain('sans avancer d\'explication');
   });
 });
 

@@ -2,6 +2,30 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 25/11/2026 (3) — Courbe des taux (déployé)
+
+MOH a fait lire la liste quantleak.zip/bloomberg (61 alternatives gratuites) ; Claude en a tiré
+les pistes compatibles (Décisions). MOH a ensuite **autorisé le scraping** (CLAUDE.md corrigé)
+et laissé Claude choisir : **courbe des taux**, la fonction GC d'un terminal, sans nouvelle
+source. `shared/src/courbes.ts` : 19 points (FRED DGS1MO … DGS30, sauf le 2 et le 10 ans déjà
+suivis ; BCE `YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_*`, AAA zone euro, taux au comptant), **clés
+vérifiées par appel réel** (relevé du 24/11). Ce sont des séries ordinaires (`TOUTES_LES_SERIES`,
+même collecte, même table, famille `courbe`) mais hors de `/api/series` et de la liste des
+chiffres. La BCE quotidienne prend quatre ans en relevé historique (`urlSerie`). Route
+`/api/courbes` (visiteurs compris) : courbe à la dernière séance, il y a une semaine, un mois, un
+an (valeur au plus tard à la date, dix jours de tolérance), pentes 10a−2a et 10a−3m en pb. Les
+pentes entrent dans le contexte du briefing (`blocCourbes`) et `lire_indicateurs` (MCP) rend
+les courbes. Écran : `CourbesTaux.tsx`, onglet « Courbe des taux » à droite des Chiffres en
+mode terminal ; section en tête des Chiffres sur téléphone (tableau par maturité replié). Axe
+des maturités logarithmique. Vérifié en local avec le vrai historique (21 séries, 30 s) :
+1440 px sombre, 375 px clair et sombre, onglet zone euro, case « 1 sem. » ; aucune erreur
+console. 227 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker
+`5878dc1e` ; accueil et `/chiffres` 200, `/api/courbes` sans session 401, l'écran est dans le
+bundle en ligne. Workflow **Historique des séries** lancé à la main (demande de MOH) : 50
+séries, 31 253 observations, aucun échec ; `lire_indicateurs` (MCP, en ligne) rend les deux
+courbes aux quatre dates (séance du 24/11, un an : 24/11/2025). Écran pas regardé en ligne
+connecté.
+
 ### 25/11/2026 (2) — Suivi des gros sujets bloqué sur « … » (déployé)
 
 MOH : dans le fil « Du moment », toucher le nombre de sources ouvrait une feuille vide, « … ».

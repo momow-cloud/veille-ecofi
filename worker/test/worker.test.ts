@@ -1145,6 +1145,36 @@ describe('séries de la BCE', () => {
     expect((await requete('/api/series', { headers: { cookie } })).status).toBe(200);
     expect((await requete('/api/courbes', { headers: { cookie } })).status).toBe(200);
     expect((await requete('/api/banques-centrales', { headers: { cookie } })).status).toBe(200);
+    expect((await requete('/api/mouvements/brent/articles?periode=2026-11-24', { headers: { cookie } })).status).toBe(200);
+  });
+});
+
+describe('mouvements', () => {
+  const auth = { authorization: `Bearer ${JETON_INGEST}` };
+  /** Séances jusqu'à hier : variations de ±1 $, puis un saut de 10 $ la dernière. */
+  const seances = Array.from({ length: 60 }, (_, i) => ({
+    periode: new Date(Date.now() - (60 - i) * 86_400_000).toISOString().slice(0, 10),
+    valeur: i === 59 ? 90 : 80 + (i % 2),
+  }));
+  const derniere = seances.at(-1)!.periode;
+
+  it('retrouve les articles du fil autour du mouvement, et nourrit le briefing', async () => {
+    const donnees = await jeuDeDonnees();
+    donnees.articles.push(
+      await article('https://rfi.fr/brent', { titre: 'Le Brent bondit après la décision de l’OPEP', publieLe: `${derniere}T18:00:00.000Z` }),
+      await article('https://rfi.fr/brent-vieux', { titre: 'Le Brent recule', publieLe: ilYa(24 * 20) }),
+    );
+    await ingerer(donnees);
+    await requete('/api/ingest/series', json('POST', { series: [{ id: 'brent', observations: seances }] }, auth));
+
+    const { corps } = await api(`/mouvements/brent/articles?periode=${derniere}`);
+    expect(corps.articles.map((a: any) => a.titre)).toEqual(['Le Brent bondit après la décision de l’OPEP']);
+    expect((await api('/mouvements/inconnue/articles?periode=2026-11-24')).statut).toBe(404);
+    expect((await api('/mouvements/brent/articles?periode=hier')).statut).toBe(400);
+
+    const contexte = (await (await requete('/api/ingest/contexte?heures=24', { headers: auth })).json()) as any;
+    expect(contexte.indicateurs).toContain('Mouvements hors norme');
+    expect(contexte.indicateurs).toContain('Pétrole Brent : +12,5 % sur une séance');
   });
 });
 
