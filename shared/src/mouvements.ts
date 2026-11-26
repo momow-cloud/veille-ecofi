@@ -119,6 +119,11 @@ export const MOTS_SERIES: Record<string, string[]> = {
   'dow-jones': ['Dow Jones', 'Wall Street'],
   nikkei: ['Nikkei', 'Bourse de Tokyo', 'Japanese stocks'],
   vix: ['VIX', 'volatilité', 'volatility'],
+  'actions-france': ['CAC 40', 'Bourse de Paris', 'Paris Bourse'],
+  'actions-allemagne': ['DAX', 'Bourse de Francfort', 'German stocks'],
+  'actions-zone-euro': ['Euro Stoxx', 'Stoxx 600', 'actions européennes', 'European stocks', 'European shares'],
+  'actions-italie': ['FTSE MIB', 'Bourse de Milan', 'Piazza Affari'],
+  'actions-royaume-uni': ['FTSE 100', 'Bourse de Londres', 'London stocks'],
   'ofr-stress': ['stress financier', 'financial stress', 'liquidité', 'liquidity'],
   sofr: ['SOFR', 'repo', 'marché monétaire', 'money market'],
   iorb: ['IORB', 'réserves bancaires', 'bank reserves', 'repo'],
@@ -153,7 +158,7 @@ export const MOTS_SERIES: Record<string, string[]> = {
  * Fenêtre de recherche des articles d'un mouvement : la veille de la période et les deux jours
  * suivants (une clôture américaine est commentée le lendemain en Europe). Pour une série mensuelle
  * (AAAA-MM) :
- * - une moyenne mensuelle de marché (change, taux à 10 ans de la BCE) bouge pendant le mois : le
+ * - une moyenne mensuelle de marché (change, taux à 10 ans, actions de l'OCDE) bouge pendant le mois : le
  *   mois lui-même ;
  * - une statistique, du 25 du mois à la fin du mois suivant : la BCE publie l'estimation rapide de
  *   l'inflation en fin de mois ou au début du suivant, M3 et le crédit environ quatre semaines après.
@@ -164,7 +169,7 @@ export function fenetreArticles(s: Pick<Serie, 'famille'>, periode: string): { d
   if (/^\d{4}-\d{2}$/.test(periode)) {
     const [a, m] = periode.split('-').map(Number) as [number, number];
     const mois = (n: number) => `${a + Math.floor((m - 1 + n) / 12)}-${String(((m - 1 + n) % 12) + 1).padStart(2, '0')}`;
-    if (s.famille === 'change' || s.famille === 'taux-longs') return { depuis: `${periode}-01`, jusque: `${mois(1)}-01` };
+    if (s.famille === 'change' || s.famille === 'taux-longs' || s.famille === 'actions-europe') return { depuis: `${periode}-01`, jusque: `${mois(1)}-01` };
     return { depuis: `${periode}-25`, jusque: `${mois(2)}-01` };
   }
   return { depuis: decale(periode, -1), jusque: decale(periode, 3) };

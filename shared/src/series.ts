@@ -16,14 +16,19 @@
  * ni d'or sur FRED (licences) ; Stooq oppose une vérification anti-robot : pas repris.
  * Stress et financement (25/11/2026, appels réels) : l'indice de stress financier de l'OFR
  * (Office of Financial Research, CSV public quotidien), le SOFR et l'IORB (FRED).
+ * Actions européennes (26/11/2026, appels réels) : faute de clôtures quotidiennes permises (CAC 40,
+ * DAX : Boursorama et Euronext l'interdisent, la série de la Banque de France est arrêtée), les
+ * indices de cours des actions de l'OCDE (`DF_FINMARK`, moyennes mensuelles, base 2015 = 100),
+ * API SDMX sans clé, réutilisation permise avec attribution.
  */
 
 export type FrequenceSerie = 'mensuelle' | 'changements' | 'quotidienne' | 'hebdomadaire';
-export type SourceSerie = 'bce' | 'fred' | 'ofr' | 'bri' | 'cftc';
+export type SourceSerie = 'bce' | 'fred' | 'ofr' | 'bri' | 'cftc' | 'ocde';
 
 /** Familles, pour regrouper les séries à l'écran (dans l'ordre d'affichage). */
 export const FAMILLES_SERIES = [
   { id: 'actions', libelle: 'Actions et volatilité' },
+  { id: 'actions-europe', libelle: 'Actions européennes (OCDE, mensuel)' },
   { id: 'stress-financement', libelle: 'Stress et financement' },
   { id: 'crypto', libelle: 'Crypto-actifs' },
   { id: 'energie', libelle: 'Énergie' },
@@ -68,6 +73,11 @@ export const SERIES: Serie[] = [
   { id: 'dow-jones', court: 'Dow', libelle: 'Dow Jones', detail: 'États-Unis, clôture quotidienne', source: 'fred', cle: 'DJIA', frequence: 'quotidienne', unite: 'indice', decimales: 0, famille: 'actions' },
   { id: 'nikkei', court: 'Nikkei', libelle: 'Nikkei 225', detail: 'Japon, clôture quotidienne', source: 'fred', cle: 'NIKKEI225', frequence: 'quotidienne', unite: 'indice', decimales: 0, famille: 'actions' },
   { id: 'vix', court: 'VIX', libelle: 'VIX', detail: 'Volatilité implicite du S&P 500, clôture', source: 'fred', cle: 'VIXCLS', frequence: 'quotidienne', unite: 'indice', decimales: 2, famille: 'actions' },
+  { id: 'actions-france', court: 'Act. FR', libelle: 'Actions françaises', detail: 'OCDE, moyenne mensuelle des cours, base 2015 = 100', source: 'ocde', cle: 'FRA', frequence: 'mensuelle', unite: 'indice', decimales: 1, famille: 'actions-europe' },
+  { id: 'actions-allemagne', court: 'Act. DE', libelle: 'Actions allemandes', detail: 'OCDE, moyenne mensuelle des cours, base 2015 = 100', source: 'ocde', cle: 'DEU', frequence: 'mensuelle', unite: 'indice', decimales: 1, famille: 'actions-europe' },
+  { id: 'actions-zone-euro', court: 'Act. ZE', libelle: 'Actions de la zone euro', detail: 'OCDE, moyenne mensuelle des cours, base 2015 = 100', source: 'ocde', cle: 'EA20', frequence: 'mensuelle', unite: 'indice', decimales: 1, famille: 'actions-europe' },
+  { id: 'actions-italie', court: 'Act. IT', libelle: 'Actions italiennes', detail: 'OCDE, moyenne mensuelle des cours, base 2015 = 100', source: 'ocde', cle: 'ITA', frequence: 'mensuelle', unite: 'indice', decimales: 1, famille: 'actions-europe' },
+  { id: 'actions-royaume-uni', court: 'Act. UK', libelle: 'Actions britanniques', detail: 'OCDE, moyenne mensuelle des cours, base 2015 = 100', source: 'ocde', cle: 'GBR', frequence: 'mensuelle', unite: 'indice', decimales: 1, famille: 'actions-europe' },
   { id: 'ofr-stress', court: 'Stress', libelle: 'Indice de stress financier', detail: 'OFR, 33 marchés ; au-dessus de 0 : stress supérieur à la moyenne', source: 'ofr', cle: 'OFR FSI', frequence: 'quotidienne', unite: 'pt', decimales: 2, famille: 'stress-financement' },
   { id: 'sofr', court: 'SOFR', libelle: 'SOFR', detail: 'Repo au jour le jour contre Treasuries (Fed de New York)', source: 'fred', cle: 'SOFR', frequence: 'quotidienne', unite: '%', decimales: 2, famille: 'stress-financement' },
   { id: 'iorb', court: 'IORB', libelle: 'Taux des réserves (IORB)', detail: 'Fed ; un SOFR au-dessus signale des tensions sur le repo', source: 'fred', cle: 'IORB', frequence: 'quotidienne', unite: '%', decimales: 2, famille: 'stress-financement' },
@@ -106,12 +116,15 @@ const SOURCES: Record<SourceSerie, { nom: string; sigle: string }> = {
   fred: { nom: 'FRED (Fed de Saint-Louis)', sigle: 'FRED' },
   ofr: { nom: 'OFR (Office of Financial Research, Trésor américain)', sigle: 'OFR' },
   bri: { nom: 'BRI (Banque des règlements internationaux)', sigle: 'BRI' },
+  ocde: { nom: 'OCDE, indicateurs des marchés financiers', sigle: 'OCDE' },
   cftc: { nom: 'CFTC (Commodity Futures Trading Commission), rapport « Commitments of Traders »', sigle: 'CFTC' },
 };
 
-/** Page publique d'une série (portail de la BCE, FRED, OFR, BRI, CFTC). */
+/** Page publique d'une série (portail de la BCE, FRED, OFR, BRI, CFTC, OCDE). */
 export const lienSerie = (s: Serie): string =>
-  s.source === 'fred'
+  s.source === 'ocde'
+    ? 'https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_STES%40DF_FINMARK&df[ag]=OECD.SDD.STES'
+    : s.source === 'fred'
     ? `https://fred.stlouisfed.org/series/${s.cle}`
     : s.source === 'ofr'
       ? 'https://www.financialresearch.gov/financial-stress-index/'
@@ -170,6 +183,11 @@ export const DEBUT_HISTORIQUE = '1999-01-01';
 export function urlSerie(s: Serie, depuis: string, historique = false, maintenant = new Date()): string {
   // OFR : un seul fichier, tout l'historique depuis 2000 (500 Ko, 0,2 s, mesuré le 25/11/2026).
   if (s.source === 'ofr') return 'https://www.financialresearch.gov/financial-stress-index/data/fsi.csv';
+  // OCDE : indice de cours des actions d'un pays, en CSV (colonnes TIME_PERIOD et OBS_VALUE, comme la BCE).
+  if (s.source === 'ocde') {
+    const base = `https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/${s.cle}.M.SHARE.IX.....?format=csv`;
+    return historique ? base : `${base}&lastNObservations=${OBSERVATIONS_RECENTES}`;
+  }
   if (s.source === 'fred') {
     const debut = new Date(maintenant.getTime() - (historique ? 4 * 366 : 45) * 86_400_000).toISOString().slice(0, 10);
     return `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${s.cle}&cosd=${debut}`;
@@ -241,7 +259,7 @@ export function lireCsvOfr(csv: string, colonne: string): Observation[] {
 
 /** Lit la réponse de la source de la série. */
 export const lireCsvSerie = (s: Serie, csv: string): Observation[] =>
-  s.source === 'fred' ? lireCsvFred(csv) : s.source === 'ofr' ? lireCsvOfr(csv, s.cle) : lireCsvBce(csv);
+  s.source === 'fred' ? lireCsvFred(csv) : s.source === 'ofr' ? lireCsvOfr(csv, s.cle) : lireCsvBce(csv); // BCE et OCDE : même CSV SDMX
 
 /** Série quotidienne réduite à ses changements de niveau (la première observation comprise). */
 export function reduireAuxChangements(obs: Observation[]): Observation[] {

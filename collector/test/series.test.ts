@@ -137,13 +137,37 @@ describe('relevé historique des séries', () => {
 
 describe('séries à tour de rôle', () => {
   it('partage les séries de la BCE en deux moitiés disjointes, et relève FRED à chaque fois', () => {
-    const fred = TOUTES_LES_SERIES.filter((s) => s.source !== 'bce').map((s) => s.id);
+    const fred = TOUTES_LES_SERIES.filter((s) => s.source !== 'bce' && s.source !== 'ocde').map((s) => s.id);
     const a = seriesDuPassage(0, 2).map((s) => s.id);
     const b = seriesDuPassage(1, 2).map((s) => s.id);
     expect(fred.length).toBeGreaterThan(0);
     expect(a.filter((id) => b.includes(id)).sort()).toEqual([...fred].sort());
     expect([...new Set([...a, ...b])].sort()).toEqual(TOUTES_LES_SERIES.map((s) => s.id).sort());
     expect(seriesDuPassage(7, 2)).toEqual(seriesDuPassage(1, 2));
+  });
+});
+
+describe('actions européennes de l’OCDE', () => {
+  it('demande l’indice d’un pays en CSV (25 mois, ou tout en historique) et le lit comme la BCE', async () => {
+    const faireFetch = vi.fn().mockImplementation(
+      async () =>
+        new Response(
+          'DATAFLOW,REF_AREA,FREQ,MEASURE,UNIT_MEASURE,ACTIVITY,ADJUSTMENT,TRANSFORMATION,TIME_HORIZ,METHODOLOGY,TIME_PERIOD,OBS_VALUE,OBS_STATUS\n' +
+            'OECD.SDD.STES:DSD_STES@DF_FINMARK(4.0),FRA,M,SHARE,IX,_Z,_Z,_Z,_Z,N,2026-10,157.033,A\n' +
+            'OECD.SDD.STES:DSD_STES@DF_FINMARK(4.0),FRA,M,SHARE,IX,_Z,_Z,_Z,_Z,N,2026-09,162.9005,A\n',
+        ),
+    );
+    const france = SERIES.find((s) => s.id === 'actions-france')!;
+    const r = await releverSerie(france, { faireFetch });
+    await releverSerie(france, { faireFetch, historique: true });
+    expect(faireFetch.mock.calls[0]![0]).toBe('https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/FRA.M.SHARE.IX.....?format=csv&lastNObservations=25');
+    expect(faireFetch.mock.calls[1]![0]).not.toContain('lastNObservations');
+    // Sans langue explicite, Node envoie « Accept-Language: * » et l'OCDE répond 500.
+    expect(faireFetch.mock.calls[0]![1].headers['accept-language']).toBe('fr');
+    expect(r.observations).toEqual([
+      { periode: '2026-09', valeur: 162.9005 },
+      { periode: '2026-10', valeur: 157.033 },
+    ]);
   });
 });
 

@@ -2,6 +2,28 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 26/11/2026 — Panneau « Banques centrales » (déployé)
+
+Reprise après une coupure (plus de jetons Claude chez MOH). Vérifié avant : collectes réussies,
+les trois séries de stress relevées en ligne, briefing du 26/11 écrit par Gemini 3.8 après des
+503 passagers (pas le secours). Puis, deuxième piste du rapport : **taux directeurs de 38 banques
+centrales** d'après la BRI (jeu WS_CBPOL, sans clé). `shared/src/banques.ts` : la liste (codes
+de la BRI, noms, avancées / émergentes), `urlBri` (tous les pays d'un appel, `detail=dataonly`),
+`lireCsvBri` (saute les `NaN`), `lireBanque` (taux, date et ampleur du dernier mouvement,
+variation et nombre de mouvements sur douze mois), `syntheseBanques`, `blocBanques` (briefing).
+Ce sont des séries `source: 'bri'`, `frequence: 'changements'`, famille `banque`, dans
+`TOUTES_LES_SERIES` mais hors de la liste des chiffres. Collecte (`releverBri`) : **un seul
+appel** pour toutes (400 jours en relevé courant, 268 Ko ; depuis 1999 en historique, 7 Mo,
+2 s) ; en relevé courant la valeur du bord de fenêtre n'est pas envoyée (ce n'est pas un
+mouvement) et une banque immobile n'envoie rien (`main.ts`, `historique.ts` filtrent les
+listes vides). Route `/api/banques-centrales` (visiteurs compris), `lire_indicateurs` (MCP),
+contexte du briefing. Écran : onglet « Banques centrales » à droite des Chiffres en mode
+terminal ; section sur téléphone (8 mouvements les plus récents, puis « Toutes les banques »).
+Synthèse avec les vraies données : sur douze mois, 17 plus haut, 11 plus bas, 10 inchangées ;
+sur trente jours, 8 hausses et 1 baisse (Banxico). Vérifié en local (38/38 banques, 4 330
+changements) : 1440 px sombre, 375 px clair et sombre (noms sur deux lignes, date courte) ;
+aucune erreur console. 237 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `fb0f189c` ; accueil et `/chiffres` 200, `/api/banques-centrales` sans session 401, le panneau est dans le bundle en ligne ; workflow Historique des séries lancé ensuite (MOH) : 91 séries, 37 986 observations, aucun échec ; `lire_indicateurs` en ligne rend les 38 banques et la même synthèse (17 / 11 / 10 ; 8 hausses, 1 baisse sur 30 jours). Pas regardé en ligne connecté.
+
 ### 25/11/2026 (4) — 61 liens passés au crible ; famille « Stress et financement » (déployé)
 
 MOH : « ouvre tous les liens ». Les 61 liens de quantleak.zip/bloomberg lus (accueil par

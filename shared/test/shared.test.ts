@@ -745,8 +745,9 @@ describe('séries de la BCE', () => {
 
   it('a des identifiants uniques et des clés SDMX bien formées', () => {
     expect(new Set(SERIES.map((s) => s.id)).size).toBe(SERIES.length);
-    for (const s of SERIES) if (s.source !== 'ofr') expect(s.cle, s.id).toMatch(s.source === 'fred' ? /^[A-Z0-9]+$/ : /^[A-Z]+\/[A-Z0-9._]+$/);
-    for (const s of SERIES) expect(s.source !== 'bce', s.id).toBe(s.frequence === 'quotidienne');
+    for (const s of SERIES) if (s.source !== 'ofr') expect(s.cle, s.id).toMatch(s.source === 'fred' ? /^[A-Z0-9]+$/ : s.source === 'ocde' ? /^[A-Z0-9]{3,4}$/ : /^[A-Z]+\/[A-Z0-9._]+$/);
+    // BCE et OCDE : mensuelles (ou changements) ; FRED et OFR : quotidiennes.
+    for (const s of SERIES) expect(s.source !== 'bce' && s.source !== 'ocde', s.id).toBe(s.frequence === 'quotidienne');
     for (const s of SERIES) expect(s.unite !== 'devise' || Boolean(s.symbole), s.id).toBe(true);
     expect(lienSerie(depot)).toBe('https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV');
     expect(urlSerie(ipch, '2023-01-01')).toContain(`lastNObservations=${OBSERVATIONS_RECENTES}`);

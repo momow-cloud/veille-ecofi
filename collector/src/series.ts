@@ -53,7 +53,9 @@ function debutFenetre(maintenant: Date): string {
 async function essai(s: Serie, faireFetch: typeof fetch, maintenant: Date, historique: boolean): Promise<ResultatSerie> {
   try {
     const reponse = await faireFetch(urlSerie(s, debutFenetre(maintenant), historique, maintenant), {
-      headers: { 'user-agent': AGENT_UTILISATEUR, accept: 'text/csv' },
+      // Langue explicite : le `fetch` de Node envoie « Accept-Language: * », que l'API de l'OCDE refuse
+      // par une erreur 500 (constaté le 26/11/2026 ; « fr » ou « en » passent).
+      headers: { 'user-agent': AGENT_UTILISATEUR, accept: 'text/csv', 'accept-language': 'fr' },
       signal: AbortSignal.timeout(historique ? 60_000 : 30_000),
     });
     if (!reponse.ok) return { serie: s, observations: [], erreur: `HTTP ${reponse.status}` };
@@ -72,15 +74,15 @@ export async function releverSerie(s: Serie, { faireFetch = fetch, maintenant = 
 }
 
 /**
- * Séries d'un passage de collecte. Celles de la BCE : une sur `total`, à tour de rôle (`numero`
+ * Séries d'un passage de collecte. Celles de la BCE et de l'OCDE (mensuelles) : une sur `total`, à tour de rôle (`numero`
  * de 0 à total − 1) ; dix-neuf d'un coup dépasseraient le temps du relevé, et des chiffres mensuels
  * relevés toutes les quatre heures au lieu de deux ne perdent rien. Celles de FRED et de l'OFR, rapides
  * (moins d'une seconde chacune) et quotidiennes : à chaque passage.
  */
 export function seriesDuPassage(numero: number, total: number): Serie[] {
-  const bce = TOUTES_LES_SERIES.filter((s) => s.source === 'bce');
-  const tour = bce.filter((_, i) => i % total === ((numero % total) + total) % total);
-  return TOUTES_LES_SERIES.filter((s) => s.source !== 'bce' || tour.includes(s));
+  const lentes = TOUTES_LES_SERIES.filter((s) => s.source === 'bce' || s.source === 'ocde');
+  const tour = lentes.filter((_, i) => i % total === ((numero % total) + total) % total);
+  return TOUTES_LES_SERIES.filter((s) => !lentes.includes(s) || tour.includes(s));
 }
 
 /**

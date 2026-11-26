@@ -157,7 +157,7 @@ function Chiffres({
   return (
     <section aria-labelledby="titre-chiffres">
       <h2 id="titre-chiffres" className="bandeau flex items-baseline justify-between px-3 py-1.5">
-        Chiffres <span className="font-normal text-[var(--bandeau-encre)] opacity-60">BCE · FRED · clôtures</span>
+        Chiffres <span className="font-normal text-[var(--bandeau-encre)] opacity-60">BCE · FRED · OCDE · clôtures</span>
       </h2>
       <div
         aria-hidden

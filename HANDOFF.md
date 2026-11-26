@@ -10,7 +10,7 @@
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; reste les indices mensuels de l’OCDE, à choisir avec MOH ; détail dans le rapport, point 5 de l’ordre), comparaison de communiqués de
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **faits en local le 26/11, ni poussés ni déployés, écran à vérifier**), comparaison de communiqués de
    banque centrale (point 6, pas commencé). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
@@ -71,10 +71,30 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **253 tests verts** (shared 105, collector 50, worker 61, web 37), typecheck propre (26/11).
+- **254 tests verts** (shared 105, collector 51, worker 61, web 37), typecheck propre (26/11).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
+
+### 26/11/2026 (4) — Actions européennes, indices mensuels de l'OCDE (local, pas déployé)
+
+Après l'écart de Boursorama (CGU), MOH a choisi les indices mensuels de l'OCDE. API SDMX sans clé
+(`OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/{pays}.M.SHARE.IX.....?format=csv`), pas de `robots.txt`
+(404), conditions de l'OCDE : réutilisation et rediffusion permises en citant la source ; l'OCDE peut
+couper une IP qui charge trop l'API. Cinq séries (`source: 'ocde'`, mensuelles, base 2015 = 100,
+famille « Actions européennes (OCDE, mensuel) », dans la liste des chiffres) : France, Allemagne,
+zone euro (EA20), Italie, Royaume-Uni ; CSV lu comme celui de la BCE. Elles tournent par moitié
+comme la BCE (`seriesDuPassage`). Mots-clés des mouvements (CAC 40, DAX, Euro Stoxx…) ; fenêtre des
+articles : le mois même. **Piège trouvé** : le `fetch` de Node envoie `Accept-Language: *`, que
+l'OCDE refuse par une **erreur 500** (curl passait) ; le collecteur envoie désormais
+`accept-language: fr` (testé). Les essais ont aussi déclenché un **429** de l'OCDE : rester poli.
+Historique chargé en local par le collecteur corrigé : 600 mois chacune depuis 1976 (zone euro 479,
+depuis 1986), dernier point oct. 2026. Vérifié par le MCP local : les cinq séries sortent de
+`lire_indicateurs` (dernier, précédent, un an), et sont classées parmi les 38 mouvements (Italie
+−3,6 %, −1,3 σ, la plus forte). **Écran pas vérifié** : la session locale avait expiré et la
+lecture de la phrase d'essai locale a été refusée par le mode automatique ; à regarder une fois
+MOH connecté dans le panneau, ou en ligne. 254 tests verts, typecheck propre. **Ni poussé ni
+déployé.**
 
 ### 26/11/2026 (3) — Panneau « Positionnement » (CFTC) (déployé)
 
@@ -118,28 +138,6 @@ chargé une seule fois (Indicateurs reçoit le chargement). Vérifié en local a
 1440 px sombre et clair, 375 px clair et sombre ; l'indice de stress (−2,5 σ) et l'euro-yuan
 (−2,1 σ) sont hors norme ; articles trouvés pour le stress, état vide honnête sinon ; aucune erreur
 console. 245 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `cc30f432` ; accueil et `/chiffres` 200, `/api/mouvements/…/articles` sans session 401, le panneau est dans le bundle en ligne ; `lire_indicateurs` (MCP, en ligne) rend les 33 mouvements, mêmes deux hors norme qu’en local. Pas regardé en ligne connecté.
-
-### 26/11/2026 — Panneau « Banques centrales » (déployé)
-
-Reprise après une coupure (plus de jetons Claude chez MOH). Vérifié avant : collectes réussies,
-les trois séries de stress relevées en ligne, briefing du 26/11 écrit par Gemini 3.8 après des
-503 passagers (pas le secours). Puis, deuxième piste du rapport : **taux directeurs de 38 banques
-centrales** d'après la BRI (jeu WS_CBPOL, sans clé). `shared/src/banques.ts` : la liste (codes
-de la BRI, noms, avancées / émergentes), `urlBri` (tous les pays d'un appel, `detail=dataonly`),
-`lireCsvBri` (saute les `NaN`), `lireBanque` (taux, date et ampleur du dernier mouvement,
-variation et nombre de mouvements sur douze mois), `syntheseBanques`, `blocBanques` (briefing).
-Ce sont des séries `source: 'bri'`, `frequence: 'changements'`, famille `banque`, dans
-`TOUTES_LES_SERIES` mais hors de la liste des chiffres. Collecte (`releverBri`) : **un seul
-appel** pour toutes (400 jours en relevé courant, 268 Ko ; depuis 1999 en historique, 7 Mo,
-2 s) ; en relevé courant la valeur du bord de fenêtre n'est pas envoyée (ce n'est pas un
-mouvement) et une banque immobile n'envoie rien (`main.ts`, `historique.ts` filtrent les
-listes vides). Route `/api/banques-centrales` (visiteurs compris), `lire_indicateurs` (MCP),
-contexte du briefing. Écran : onglet « Banques centrales » à droite des Chiffres en mode
-terminal ; section sur téléphone (8 mouvements les plus récents, puis « Toutes les banques »).
-Synthèse avec les vraies données : sur douze mois, 17 plus haut, 11 plus bas, 10 inchangées ;
-sur trente jours, 8 hausses et 1 baisse (Banxico). Vérifié en local (38/38 banques, 4 330
-changements) : 1440 px sombre, 375 px clair et sombre (noms sur deux lignes, date courte) ;
-aucune erreur console. 237 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `fb0f189c` ; accueil et `/chiffres` 200, `/api/banques-centrales` sans session 401, le panneau est dans le bundle en ligne ; workflow Historique des séries lancé ensuite (MOH) : 91 séries, 37 986 observations, aucun échec ; `lire_indicateurs` en ligne rend les 38 banques et la même synthèse (17 / 11 / 10 ; 8 hausses, 1 baisse sur 30 jours). Pas regardé en ligne connecté.
 
 ## Décisions (et pourquoi)
 
