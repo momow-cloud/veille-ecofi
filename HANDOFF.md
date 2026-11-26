@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : fait en local le 26/11, commit sans push ni déploiement** (voir Journal) ; une fois en ligne, le panneau reste vide pour les banques qui n'ont pas bougé depuis un an tant que le relevé historique n'a pas tourné (dimanche, ou à la main si MOH le veut). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; le panneau reste vide pour les banques qui n'ont pas bougé depuis un an tant que le relevé historique n'a pas tourné (dimanche, ou à la main si MOH le veut). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
@@ -50,7 +50,7 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `d70ecae4` (25/11, stress et financement), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `fb0f189c` (26/11, banques centrales), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
   migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
@@ -76,7 +76,7 @@
 
 ## Journal
 
-### 26/11/2026 — Panneau « Banques centrales » (local, pas déployé)
+### 26/11/2026 — Panneau « Banques centrales » (déployé)
 
 Reprise après une coupure (plus de jetons Claude chez MOH). Vérifié avant : collectes réussies,
 les trois séries de stress relevées en ligne, briefing du 26/11 écrit par Gemini 3.8 après des
@@ -96,7 +96,7 @@ terminal ; section sur téléphone (8 mouvements les plus récents, puis « Tout
 Synthèse avec les vraies données : sur douze mois, 17 plus haut, 11 plus bas, 10 inchangées ;
 sur trente jours, 8 hausses et 1 baisse (Banxico). Vérifié en local (38/38 banques, 4 330
 changements) : 1440 px sombre, 375 px clair et sombre (noms sur deux lignes, date courte) ;
-aucune erreur console. 237 tests verts, typecheck propre. **Pas poussé, pas déployé.**
+aucune erreur console. 237 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `fb0f189c` ; accueil et `/chiffres` 200, `/api/banques-centrales` sans session 401, le panneau est dans le bundle en ligne ; historique non lancé, pas regardé en ligne connecté.
 
 ### 25/11/2026 (4) — 61 liens passés au crible ; famille « Stress et financement » (déployé)
 
