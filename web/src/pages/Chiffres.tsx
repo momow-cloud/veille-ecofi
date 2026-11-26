@@ -19,7 +19,7 @@ function ChiffresMobile() {
   const series = useChargementSeries();
   return (
     <>
-      <EnTete titre="Chiffres" sousTitre="Mouvements, courbes des taux, banques centrales, positionnement, marchés (clôtures), stress, crypto, énergie ; BCE : zone euro" />
+      <EnTete titre="Chiffres" sousTitre="Mouvements, courbes des taux, banques centrales, positionnement, marchés (clôtures), actions européennes (OCDE, mensuel), stress, crypto, énergie ; BCE : zone euro" />
       <div className="pb-8 lg:max-w-3xl">
         {!series.erreur && (
           <section aria-labelledby="titre-mouvements" className="mb-5 rounded-2xl border border-trait/70 bg-surface p-3 shadow-carte">

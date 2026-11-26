@@ -10,7 +10,7 @@
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
-   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **faits en local le 26/11, ni poussés ni déployés, écran à vérifier**), comparaison de communiqués de
+   SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **faits et vérifiés en local le 26/11, ni poussés ni déployés**), comparaison de communiqués de
    banque centrale (point 6, pas commencé). Suite à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
@@ -65,7 +65,7 @@
 - Noms : paquets `@ecofi/*`, Worker et D1 `veille-ecofi`, `GITHUB_DEPOT`
   `momow-cloud/veille-ecofi`, serveur MCP `veille-ecofi`.
 - `worker/.dev.vars` créé (ignoré par git) : `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`
-  générés sans affichage ; `APP_PASSPHRASE` est une phrase d'essai **locale**, à ne pas reprendre
+  générés sans affichage ; `APP_PASSPHRASE` est une phrase d'essai **locale** (24 caractères depuis le 26/11), à ne pas reprendre
   en production ; pas de clé Gemini.
 - **Vérifié en local le 22/11** : collecte réelle vers `localhost:8787` (1 491 articles, 80
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
@@ -76,7 +76,7 @@
 
 ## Journal
 
-### 26/11/2026 (4) — Actions européennes, indices mensuels de l'OCDE (local, pas déployé)
+### 26/11/2026 (4) — Actions européennes, indices mensuels de l’OCDE (local, pas déployé)
 
 Après l'écart de Boursorama (CGU), MOH a choisi les indices mensuels de l'OCDE. API SDMX sans clé
 (`OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/{pays}.M.SHARE.IX.....?format=csv`), pas de `robots.txt`
@@ -91,10 +91,14 @@ l'OCDE refuse par une **erreur 500** (curl passait) ; le collecteur envoie déso
 Historique chargé en local par le collecteur corrigé : 600 mois chacune depuis 1976 (zone euro 479,
 depuis 1986), dernier point oct. 2026. Vérifié par le MCP local : les cinq séries sortent de
 `lire_indicateurs` (dernier, précédent, un an), et sont classées parmi les 38 mouvements (Italie
-−3,6 %, −1,3 σ, la plus forte). **Écran pas vérifié** : la session locale avait expiré et la
-lecture de la phrase d'essai locale a été refusée par le mode automatique ; à regarder une fois
-MOH connecté dans le panneau, ou en ligne. 254 tests verts, typecheck propre. **Ni poussé ni
-déployé.**
+−3,6 %, −1,3 σ, la plus forte). La session locale avait expiré, et la phrase d'essai de
+`worker/.dev.vars` ne faisait qu'un caractère : le Worker en exige 12 (`LONGUEUR_MIN_PHRASE`),
+la connexion admin locale était donc impossible. **Remplacée le 26/11** (MOH avait levé les
+permissions) par une phrase d'essai locale de 24 caractères, seule ligne modifiée du fichier.
+Écran vérifié ensuite : 1440 px sombre (famille sous les indices, France et Allemagne superposées,
+source OCDE sous le graphique), 375 px clair (famille repliée, « 5 séries ») et sombre (graphique
+de l'Italie sur 5 ans) ; sous-titre des Chiffres complété ; seule erreur console : le 401 d'avant
+la connexion. 254 tests verts, typecheck propre. **Ni poussé ni déployé.**
 
 ### 26/11/2026 (3) — Panneau « Positionnement » (CFTC) (déployé)
 
