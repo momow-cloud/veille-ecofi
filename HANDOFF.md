@@ -6,12 +6,12 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Écran « Communiqués » (BCE, Fed) : fait le 27/11, local, pas déployé.** Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Écran « Communiqués » (BCE, Fed) : en ligne le 27/11** (Worker `856c5ea7`). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
    SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **déployés le 26/11 (Worker `031274b5`), correctif du quota déployé (Worker `cf3431cf`) ; historique pas encore écrit : relancer après minuit UTC, voir Journal du 27/11**), comparaison de communiqués de
-   banque centrale (point 6, **fait le 27/11 en local : écran « Communiqués », pas déployé ; à pousser et déployer sur demande de MOH**, voir Journal). Reste du rapport (sources CLI de l’OCDE, IPCH par pays, dette fédérale ; idées carte thermique, sélecteur de période, citations de l’atelier) : à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
+   banque centrale (point 6, **fait le 27/11 : écran « Communiqués », en ligne (Worker `856c5ea7`)** ; à contrôler connecté (MOH) : première lecture BCE en 10 à 15 s, voir Journal). Reste du rapport (sources CLI de l’OCDE, IPCH par pays, dette fédérale ; idées carte thermique, sélecteur de période, citations de l’atelier) : à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
@@ -76,7 +76,7 @@
 
 ## Journal
 
-### 27/11/2026 (2) — Écran « Communiqués » : ce qui a changé d’un communiqué au suivant (local, pas déployé)
+### 27/11/2026 (2) — Écran « Communiqués » : ce qui a changé d’un communiqué au suivant (déployé)
 
 Point 6 du rapport quantleak, demandé par MOH. Nouvel écran **Communiqués** (onglet après
 Chiffres) : BCE ou Fed, deux communiqués de politique monétaire au choix (par défaut les deux
@@ -104,7 +104,7 @@ Fed ne publie qu’en anglais.
   console propre. Exemple Fed 16/09 → 28/10 : « raise … by 1/4 percentage point to » devient
   « maintain … at », vote 12–0 devenu 10–2. Écran au style éditorial (pas de mode terminal
   propre). Visiteurs : lecture permise. Pas d’outil MCP pour l’instant.
-- 268 tests verts (13 nouveaux), typecheck propre, build OK. **Pas poussé, pas déployé.**
+- 268 tests verts (13 nouveaux), typecheck propre, build OK. **Poussé et déployé le 27/11 à la demande de MOH (Worker `856c5ea7`).** Vérifié en ligne sans session : page 200, écran présent dans le front, API 401 (session requise) ; pas testé connecté en ligne (phrase de passe de MOH).
 
 ### 27/11/2026 — Quota d'écriture de D1 épuisé ; séries : n'écrire que ce qui change (local)
 
