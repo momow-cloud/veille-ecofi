@@ -49,6 +49,11 @@ export function Communiques() {
     <>
       <EnTete titre="Communiqués" sousTitre="Ce qui a changé d’un communiqué de politique monétaire au suivant" />
       <div className="pb-8">
+        <p className="mb-4 max-w-2xl text-[0.88rem] leading-relaxed text-encre-2">
+          D’une réunion à l’autre, une banque centrale reprend presque tout son communiqué : le signal est dans ce qui change. Ici, le dernier texte
+          avec les passages retirés barrés et les ajouts soulignés, pour voir en quelques secondes un mot qui durcit, une phrase qui disparaît ou un
+          vote qui bouge.
+        </p>
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <div role="group" aria-label="Banque centrale" className="inline-flex rounded-lg bg-surface-2 p-0.5">
             {BANQUES_COMMUNIQUES.map((b) => (
