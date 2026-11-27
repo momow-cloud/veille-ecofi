@@ -20,6 +20,7 @@ import { Autres, PublicationPage } from '@/pages/Autres';
 import { Comptes } from '@/pages/Comptes';
 import { Calendrier } from '@/pages/Calendrier';
 import { Chiffres } from '@/pages/Chiffres';
+import { Communiques } from '@/pages/Communiques';
 import './styles.css';
 
 
@@ -113,6 +114,7 @@ function App() {
         <Route path="/catalogue" component={Catalogue} />
         <Route path="/calendrier" component={Calendrier} />
         <Route path="/chiffres" component={Chiffres} />
+        <Route path="/communiques" component={Communiques} />
         <Route path="/grands-dossiers" component={GrandsDossiers} />
         <Route path="/grands-dossiers/:id/:onglet?">{(p) => <GrandDossier id={p.id} onglet={p.onglet} />}</Route>
         <Route path="/sources">

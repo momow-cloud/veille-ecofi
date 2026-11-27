@@ -10,3 +10,4 @@ export * from './courbes.ts';
 export * from './banques.ts';
 export * from './mouvements.ts';
 export * from './cftc.ts';
+export * from './communiques.ts';

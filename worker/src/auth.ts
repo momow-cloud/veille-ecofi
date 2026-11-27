@@ -111,6 +111,7 @@ export const exigerSession: MiddlewareHandler<Contexte> = async (c, suite) => {
  */
 const PERMIS_VISITEUR: [string, RegExp][] = [
   ['GET', /^\/(articles|articles\/par-ids|jalons\/comptes|hebdo|sources|series|courbes|banques-centrales|positions|mouvements\/[a-z0-9-]+\/articles|volumes|etat|briefings|briefings\/[^/]+)$/],
+  ['GET', /^\/communiques\/(bce|fed)(\/textes)?$/],
   ['GET', /^\/sujets\/[^/]+(\/precedents)?$/],
   ['GET', /^\/fronts\/[^/]+\/(jalons|page)$/],
   ['POST', /^\/(catalogue\/comptes|traductions|hebdo)$/],

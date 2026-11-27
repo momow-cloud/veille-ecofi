@@ -94,4 +94,4 @@ clavier.
 3. **Panneau « Mouvements »** + **« Pourquoi ça a bougé »** : relier les chiffres au fil.
 4. **Positionnement CFTC** : un signal faible hebdomadaire.
 5. **CAC 40 / DAX** : Boursorama **écarté le 26/11** (CGU, voir le tableau). Euronext : copie unique, usage personnel et non commercial, données d’indices vendues sous licence. Banque de France (Webstat) : la série quotidienne du CAC 40 est **arrêtée depuis le 05/07/2024**, et l’API exige un compte. Seule voie légitime trouvée : les **indices boursiers mensuels de l’OCDE** (API SDMX sans clé, `DF_FINMARK`, base 2015 = 100 ; France, Allemagne, zone euro, Italie, Royaume-Uni, dernier point oct. 2026), des moyennes mensuelles et pas des clôtures. À choisir avec MOH.
-6. **Comparaison de communiqués** de banque centrale.
+6. **Comparaison de communiqués** de banque centrale : **fait le 27/11** (écran « Communiqués », BCE et Fed, textes lus à la demande, rien dans D1).

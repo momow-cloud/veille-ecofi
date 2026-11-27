@@ -2,6 +2,29 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 26/11/2026 (3) — Panneau « Positionnement » (CFTC) (déployé)
+
+MOH : « continue avec la CFTC ». API publique Socrata de la CFTC (`publicreporting.cftc.gov`, jeu
+`6dca-aqww`, rapport Legacy, futures seuls), sans clé ; `robots.txt` permet `/resource/` (délai
+d'une seconde : un seul appel par passage). **21 codes de contrat vérifiés par appel réel** (rapport
+du 17/11) : six devises, Treasuries 2, 10, 30 ans, E-mini S&P 500, Nasdaq, Dow, VIX, WTI, Brent
+(NYMEX), gaz, or, argent, cuivre, bitcoin, ether. `shared/src/cftc.ts` : `MARCHES_CFTC`,
+`SERIES_CFTC` (source `cftc`, nouvelle fréquence `hebdomadaire`, famille `cftc`, hors liste des
+chiffres, dans `TOUTES_LES_SERIES`), `urlCftc` (tous les marchés d'un appel), `lireJsonCftc`
+(position nette des non-commerciaux = achats − ventes), `lirePosition` (variation sur la semaine,
+indice 0–100 sur 156 semaines, au moins 52), `estExtreme` (≤ 10 ou ≥ 90), `blocPositions`
+(briefing). `series.ts` : `nomSource`, `sigleSource`, `libellePrecedente` passent par des tables.
+Collecte : `releverCftc` (huit semaines ; dix ans en historique : 1,7 Mo, 1,3 s) ; **les séries
+partent par lots de 40** (`main.ts`) : avec la CFTC, un passage dépassait la limite de 60 séries
+par envoi du Worker. Worker : `lirePositions`, route `/api/positions` (visiteurs compris), bloc dans
+le contexte du briefing et consigne (signal faible seulement si un article touche le marché, « position
+encombrée », pas de prédiction), `positions` dans `lire_indicateurs`. Écran : onglet
+« Positionnement » (dernier) en mode terminal, avec jauge 0–100 ; section sur téléphone sous les
+banques centrales ; filtre Tous / Extrêmes. Données réelles (historique chargé en local) : cinq
+extrêmes au 17/11, euro (4), dollar australien (0), gaz (3), WTI (9), franc suisse (90). Vérifié :
+1440 px sombre, 375 px clair et sombre ; aucune erreur console après démarrage du serveur.
+253 tests verts, typecheck propre. **Poussé et déployé à la demande de MOH** : Worker `1ff4dd3c` (le push a d’abord échoué : DNS de github.com en panne passagère) ; accueil et `/chiffres` 200, `/api/positions` sans session 401, le panneau est dans le bundle en ligne. Workflow Historique des séries lancé ensuite : 112 séries, 48 648 observations, aucun échec (CFTC : 522 semaines depuis 2016, bitcoin depuis 2018, ether depuis 2021) ; `lire_indicateurs` en ligne rend les 21 marchés et les cinq mêmes extrêmes qu’en local. Pas regardé en ligne connecté.
+
 ### 26/11/2026 (2) — Panneau « Mouvements » et « Ce que le fil en dit » (déployé)
 
 Troisième piste du rapport, reprise sur « continue ». `shared/src/mouvements.ts` : `lireMouvement`

@@ -1,5 +1,5 @@
 /** Structure de l'app : menu latéral dépliant sur téléphone (MenuMobile), colonne latérale sur grand écran. */
-import { Activity, CalendarDays, CalendarRange, ChartLine, Crosshair, FileText, FolderKanban, Hourglass, House, KeyRound, LogOut, Newspaper, PenLine, Users } from 'lucide-react';
+import { Activity, CalendarDays, CalendarRange, ChartLine, Crosshair, FileDiff, FileText, FolderKanban, Hourglass, House, KeyRound, LogOut, Newspaper, PenLine, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useDroits, useSession, type Role } from '@/stores';
@@ -78,6 +78,13 @@ const ONGLETS: Onglet[] = [
     icone: ChartLine,
     groupe: 'reperes',
     actif: (p) => p === '/chiffres',
+  },
+  {
+    href: '/communiques',
+    libelle: 'Communiqués',
+    icone: FileDiff,
+    groupe: 'reperes',
+    actif: (p) => p === '/communiques',
   },
   {
     href: '/catalogue',

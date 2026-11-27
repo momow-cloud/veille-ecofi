@@ -3,6 +3,7 @@
  */
 import type { LectureBanque, SyntheseBanques } from '@ecofi/shared/banques';
 import type { LecturePosition } from '@ecofi/shared/cftc';
+import type { BanqueCommunique, Communique, EntreeCommunique, LangueCommunique } from '@ecofi/shared/communiques';
 import type { CourbeLue } from '@ecofi/shared/courbes';
 import type { Observation } from '@ecofi/shared/series';
 import type { ActionAtelier, AvisEntrant, DossierSaisi, JalonEntrant, NoteEntrante, PieceEntrante } from '@ecofi/shared';
@@ -181,6 +182,11 @@ export const api = {
   banquesCentrales: () => appel<{ banques: LectureBanque[]; synthese: SyntheseBanques; releveLe: string | null }>('/banques-centrales'),
   /** Positionnement des spéculateurs (CFTC) : position nette, variation, indice sur trois ans. */
   positions: () => appel<{ positions: LecturePosition[]; releveLe: string | null }>('/positions'),
+  /** Communiqués de politique monétaire d'une banque (BCE, Fed), du plus récent au plus ancien. */
+  communiques: (banque: BanqueCommunique) => appel<{ banque: BanqueCommunique; entrees: EntreeCommunique[] }>(`/communiques/${banque}`),
+  /** Deux communiqués lus sur le site de la banque, découpés en paragraphes, à comparer. */
+  textesCommuniques: (banque: BanqueCommunique, ancien: string, nouveau: string, langue: LangueCommunique) =>
+    appel<{ ancien: Communique; nouveau: Communique }>(`/communiques/${banque}/textes?${new URLSearchParams({ ancien, nouveau, langue })}`),
   /** « Pourquoi ça a bougé » : articles du fil autour du dernier mouvement d'une série. */
   articlesMouvement: (id: string, periode: string) => appel<PageArticles>(`/mouvements/${encodeURIComponent(id)}/articles?periode=${encodeURIComponent(periode)}`),
   /** Volume du fil par jour (UTC) et par thème, sur 7 à 400 jours. */

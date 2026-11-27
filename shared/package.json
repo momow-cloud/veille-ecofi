@@ -11,7 +11,8 @@
     "./courbes": "./src/courbes.ts",
     "./banques": "./src/banques.ts",
     "./mouvements": "./src/mouvements.ts",
-    "./cftc": "./src/cftc.ts"
+    "./cftc": "./src/cftc.ts",
+    "./communiques": "./src/communiques.ts"
   },
   "scripts": {
     "test": "vitest run",

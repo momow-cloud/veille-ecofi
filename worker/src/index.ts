@@ -19,7 +19,8 @@ app.use('*', async (c, suite) => {
   await suite();
   c.header('x-content-type-options', 'nosniff');
   c.header('referrer-policy', 'no-referrer');
-  if (c.req.path.startsWith('/api/')) c.header('cache-control', 'no-store');
+  // Une route peut poser son propre cache privé (textes des communiqués, qui ne changent plus).
+  if (c.req.path.startsWith('/api/') && !c.res.headers.get('cache-control')?.startsWith('private')) c.header('cache-control', 'no-store');
 });
 
 app.route('/api/ingest', ingest);

@@ -280,7 +280,7 @@ La phrase de passe tapée à la connexion décide du compte (pas de nom d'utilis
 
 - **Toi (administrateur)** : ta phrase est `APP_PASSPHRASE`. Tu vois tout, et la page **Comptes**.
 - **Membres** : leurs **propres** dossiers, notes, analyses, favoris et lecture de la semaine ; **Les autres** montre les analyses publiées des autres.
-- **Visiteurs** : accueil, fil, briefing (version sans tes dossiers), catalogue, calendrier, chiffres, semaine et grands dossiers, en lecture seule.
+- **Visiteurs** : accueil, fil, briefing (version sans tes dossiers), catalogue, calendrier, chiffres, communiqués, semaine et grands dossiers, en lecture seule.
 
 ### L'accueil
 
@@ -331,6 +331,10 @@ Le panneau **Positionnement** (onglet à droite en mode terminal, section sous l
 La famille **Stress et financement** suit l'indice de stress financier de l'**OFR** (Office of Financial Research, Trésor américain : 33 marchés, au-dessus de 0 un stress supérieur à la moyenne, CSV public quotidien), le **SOFR** et le taux des réserves de la Fed (**IORB**) ; un SOFR au-dessus de l'IORB signale des tensions sur le marché du repo. Superposer les deux au graphique montre ces épisodes.
 
 La **courbe des taux** est en tête de l'écran sur téléphone, et dans l'onglet « Courbe des taux » à droite en mode terminal. Deux courbes : celle des **États-Unis** (Treasuries de 1 mois à 30 ans, FRED) et celle de la **zone euro** (emprunts d'État notés AAA, taux au comptant de 3 mois à 30 ans, portail de la BCE), à la dernière séance et, au choix, il y a une semaine, un mois et un an. Sous le graphique : le taux de chaque maturité et son écart en points de base, puis les pentes 10 ans − 2 ans et 10 ans − 3 mois. Les maturités sont dans `shared/src/courbes.ts` ; la collecte les relève comme les autres séries.
+
+### Les communiqués
+
+L'écran **Communiqués** montre ce qui a changé d'un communiqué de politique monétaire au suivant, pour la **BCE** et la **Fed** (FOMC) : deux communiqués au choix (par défaut les deux derniers), le texte du plus récent avec les passages **retirés barrés** et les passages **ajoutés soulignés**, le nombre de paragraphes et de mots qui ont changé, et l'option « Changements seuls ». BCE : l'anglais par défaut, parce que c'est la version qui fait foi, ou le français ; la Fed ne publie qu'en anglais. Les textes sont lus à la demande sur le site de la banque (rien n'est enregistré dans la base) et gardés quelque temps en mémoire et dans le navigateur. La BCE demande cinq secondes entre deux requêtes : la première lecture prend 10 à 15 secondes. Le code est dans `shared/src/communiques.ts` (lecture et comparaison) et `worker/src/communiques.ts` (appels aux sites).
 
 ### Les grands dossiers
 

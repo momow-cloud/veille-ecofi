@@ -1292,3 +1292,55 @@ describe('courbes des taux', () => {
     expect(contexte.indicateurs).toContain('Courbe États-Unis (Treasuries, rendements à maturité constante), pente 10 ans − 2 ans : +50 pb ; un an plus tôt −40 pb');
   });
 });
+
+describe('communiqués de politique monétaire', () => {
+  const FOMC = `<strong>Statement:</strong><br><a href="/newsevents/pressreleases/monetary20261028a.htm">HTML</a>
+    <strong>Statement:</strong><br><a href="/newsevents/pressreleases/monetary20260916a.htm">HTML</a>`;
+  const page = (texte: string) => `<div id="article"><div class="col-xs-12 col-sm-8 col-md-8"><p>${texte}</p><p>For media inquiries, call.</p></div></div>`;
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('liste et lit les textes sur le site de la banque, sans rien écrire dans D1, puis les garde en mémoire', async () => {
+    const { ESPACEMENT_MS, viderMemoireCommuniques } = await import('../src/communiques.ts');
+    viderMemoireCommuniques();
+    ESPACEMENT_MS.fed = 0;
+    const espion = vi.spyOn(globalThis, 'fetch').mockImplementation(async (entree) => {
+      const url = String(entree instanceof Request ? entree.url : entree);
+      if (url.endsWith('fomccalendars.htm')) return new Response(FOMC);
+      if (url.endsWith('monetary20261028a.htm')) return new Response(page('The Committee decided to maintain the range.'));
+      if (url.endsWith('monetary20260916a.htm')) return new Response(page('The Committee decided to raise the range.'));
+      return new Response('introuvable', { status: 404 });
+    });
+
+    const liste = await api('/communiques/fed');
+    expect(liste.statut).toBe(200);
+    expect(liste.corps.entrees).toEqual([
+      { id: '20261028', date: '2026-10-28' },
+      { id: '20260916', date: '2026-09-16' },
+    ]);
+    const textes = await api('/communiques/fed/textes?ancien=20260916&nouveau=20261028');
+    expect(textes.statut).toBe(200);
+    expect(textes.corps.ancien.paragraphes).toEqual([{ texte: 'The Committee decided to raise the range.' }]);
+    expect(textes.corps.nouveau).toMatchObject({ date: '2026-10-28', langue: 'en', url: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm' });
+
+    // Deuxième lecture : la mémoire du Worker sert, et le navigateur peut garder la réponse.
+    const brute = await requete('/api/communiques/fed/textes?ancien=20260916&nouveau=20261028', { headers: { cookie: await seConnecter() } });
+    expect(brute.headers.get('cache-control')).toBe('private, max-age=604800');
+    expect(espion).toHaveBeenCalledTimes(3);
+    // Les autres routes de l'API restent sans cache.
+    expect((await requete('/api/series', { headers: { cookie: await seConnecter() } })).headers.get('cache-control')).toBe('no-store');
+
+    expect((await api('/communiques/fed/textes?ancien=20260101&nouveau=20261028')).statut).toBe(502);
+    expect((await api('/communiques/fed/textes?ancien=../x&nouveau=20261028')).statut).toBe(400);
+    expect((await api('/communiques/fed/textes?ancien=20260916&nouveau=20261028&langue=fr')).statut).toBe(400);
+    expect((await api('/communiques/boj')).statut).toBe(404);
+  });
+
+  it('se lit en visiteur', async () => {
+    await api('/comptes', json('POST', { nom: 'Public', role: 'visiteur', phrase: 'phrase des visiteurs' }));
+    const c = await requete('/api/auth/connexion', json('POST', { phrase: 'phrase des visiteurs' }));
+    const cookie = (c.headers.get('set-cookie') ?? '').split(';')[0] as string;
+    expect((await requete('/api/communiques/xyz/textes', { headers: { cookie } })).status).toBe(403);
+    expect((await requete('/api/communiques/fed/textes?ancien=x&nouveau=y', { headers: { cookie } })).status).toBe(400);
+  });
+});

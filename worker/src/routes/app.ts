@@ -31,6 +31,9 @@ import {
   retirerSection,
   type ActionAtelier,
   type ArticleContexte,
+  banqueCommunique,
+  idCommuniqueValide,
+  type LangueCommunique,
 } from '@ecofi/shared';
 import { frontParId, frontsDe } from '@ecofi/shared/catalogue';
 import { connexion, deconnexion, etatSession, exigerDroits, exigerSession } from '../auth.ts';
@@ -51,6 +54,7 @@ import * as atelier from '../db/atelier.ts';
 import { datesBriefings, etatGeneral, exporter, lireBriefing, listerSources, volumesParTheme } from '../db/lecture.ts';
 import { lireBanquesCentrales, lireCourbes, lirePositions, lireSeries } from '../db/series.ts';
 import { secoursIa } from '../secours.ts';
+import { ErreurCommunique, lireCommunique, listerCommuniques } from '../communiques.ts';
 import * as jalons from '../db/jalons.ts';
 import * as hebdo from '../db/hebdo.ts';
 import * as avis from '../db/avis.ts';
@@ -671,6 +675,39 @@ app.get('/banques-centrales', async (c) => c.json(await lireBanquesCentrales(c.e
 
 // Positionnement des spéculateurs (CFTC) : lecture pour tous les comptes.
 app.get('/positions', async (c) => c.json(await lirePositions(c.env.DB)));
+
+// Communiqués de politique monétaire (BCE, Fed), lus à la demande sur le site de la banque :
+// la liste, puis deux textes à comparer (la comparaison se fait dans le navigateur). Rien dans D1.
+app.get('/communiques/:banque', async (c) => {
+  const banque = banqueCommunique(c.req.param('banque'));
+  if (!banque) return c.json({ erreur: 'banque inconnue' }, 404);
+  try {
+    const entrees = await listerCommuniques(banque.id);
+    c.header('cache-control', 'private, max-age=3600');
+    return c.json({ banque: banque.id, entrees });
+  } catch (e) {
+    return c.json({ erreur: e instanceof ErreurCommunique ? e.message : 'site de la banque injoignable' }, 502);
+  }
+});
+
+app.get('/communiques/:banque/textes', async (c) => {
+  const banque = banqueCommunique(c.req.param('banque'));
+  if (!banque) return c.json({ erreur: 'banque inconnue' }, 404);
+  const langue = (c.req.query('langue') ?? banque.langues[0]) as LangueCommunique;
+  if (!banque.langues.includes(langue)) return c.json({ erreur: 'langue non publiée' }, 400);
+  const ids = [c.req.query('ancien') ?? '', c.req.query('nouveau') ?? ''];
+  if (!ids.every((id) => idCommuniqueValide(banque.id, id))) return c.json({ erreur: 'identifiant de communiqué invalide' }, 400);
+  try {
+    // L'un après l'autre : les appels au même site sont de toute façon espacés.
+    const ancien = await lireCommunique(banque.id, ids[0]!, langue);
+    const nouveau = await lireCommunique(banque.id, ids[1]!, langue);
+    // Un texte publié ne change plus.
+    c.header('cache-control', 'private, max-age=604800');
+    return c.json({ ancien, nouveau });
+  } catch (e) {
+    return c.json({ erreur: e instanceof ErreurCommunique ? e.message : 'site de la banque injoignable' }, 502);
+  }
+});
 
 // « Pourquoi ça a bougé » : articles du fil qui citent la série autour de la période du mouvement
 // (mots-clés de MOTS_SERIES, fenêtre de fenetreArticles). Une ligne par sujet.

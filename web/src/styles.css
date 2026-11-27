@@ -419,6 +419,23 @@
     text-transform: uppercase;
     color: var(--encre-3);
   }
+
+  /* Comparaison de communiqués : retraits barrés, ajouts soulignés (pas seulement la couleur). */
+  .diff-ajout {
+    color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 12%, transparent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    border-radius: 2px;
+  }
+  .diff-retrait {
+    color: var(--panne);
+    background: color-mix(in srgb, var(--panne) 9%, transparent);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+    border-radius: 2px;
+  }
 }
 
 /* Respect des préférences de mouvement. */
