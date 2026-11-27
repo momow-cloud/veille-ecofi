@@ -2,6 +2,30 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 26/11/2026 (4) — Actions européennes, indices mensuels de l’OCDE (déployé, historique bloqué)
+
+Après l'écart de Boursorama (CGU), MOH a choisi les indices mensuels de l'OCDE. API SDMX sans clé
+(`OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/{pays}.M.SHARE.IX.....?format=csv`), pas de `robots.txt`
+(404), conditions de l'OCDE : réutilisation et rediffusion permises en citant la source ; l'OCDE peut
+couper une IP qui charge trop l'API. Cinq séries (`source: 'ocde'`, mensuelles, base 2015 = 100,
+famille « Actions européennes (OCDE, mensuel) », dans la liste des chiffres) : France, Allemagne,
+zone euro (EA20), Italie, Royaume-Uni ; CSV lu comme celui de la BCE. Elles tournent par moitié
+comme la BCE (`seriesDuPassage`). Mots-clés des mouvements (CAC 40, DAX, Euro Stoxx…) ; fenêtre des
+articles : le mois même. **Piège trouvé** : le `fetch` de Node envoie `Accept-Language: *`, que
+l'OCDE refuse par une **erreur 500** (curl passait) ; le collecteur envoie désormais
+`accept-language: fr` (testé). Les essais ont aussi déclenché un **429** de l'OCDE : rester poli.
+Historique chargé en local par le collecteur corrigé : 600 mois chacune depuis 1976 (zone euro 479,
+depuis 1986), dernier point oct. 2026. Vérifié par le MCP local : les cinq séries sortent de
+`lire_indicateurs` (dernier, précédent, un an), et sont classées parmi les 38 mouvements (Italie
+−3,6 %, −1,3 σ, la plus forte). La session locale avait expiré, et la phrase d'essai de
+`worker/.dev.vars` ne faisait qu'un caractère : le Worker en exige 12 (`LONGUEUR_MIN_PHRASE`),
+la connexion admin locale était donc impossible. **Remplacée le 26/11** (MOH avait levé les
+permissions) par une phrase d'essai locale de 24 caractères, seule ligne modifiée du fichier.
+Écran vérifié ensuite : 1440 px sombre (famille sous les indices, France et Allemagne superposées,
+source OCDE sous le graphique), 375 px clair (famille repliée, « 5 séries ») et sombre (graphique
+de l'Italie sur 5 ans) ; sous-titre des Chiffres complété ; seule erreur console : le 401 d'avant
+la connexion. 254 tests verts, typecheck propre. **Ni poussé ni déployé.**
+
 ### 26/11/2026 (3) — Panneau « Positionnement » (CFTC) (déployé)
 
 MOH : « continue avec la CFTC ». API publique Socrata de la CFTC (`publicreporting.cftc.gov`, jeu

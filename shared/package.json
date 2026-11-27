@@ -12,7 +12,8 @@
     "./banques": "./src/banques.ts",
     "./mouvements": "./src/mouvements.ts",
     "./cftc": "./src/cftc.ts",
-    "./communiques": "./src/communiques.ts"
+    "./communiques": "./src/communiques.ts",
+    "./carte": "./src/carte.ts"
   },
   "scripts": {
     "test": "vitest run",

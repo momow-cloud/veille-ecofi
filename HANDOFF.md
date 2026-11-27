@@ -6,12 +6,12 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Écran « Communiqués » (BCE, Fed) : en ligne le 27/11** (Worker `856c5ea7`). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Carte thermique (Chiffres) : faite le 27/11, local, pas déployée.** **Écran « Communiqués » (BCE, Fed) : en ligne le 27/11** (Worker `856c5ea7`). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
    SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **déployés le 26/11 (Worker `031274b5`), correctif du quota déployé (Worker `cf3431cf`) ; historique pas encore écrit : relancer après minuit UTC, voir Journal du 27/11**), comparaison de communiqués de
-   banque centrale (point 6, **fait le 27/11 : écran « Communiqués », en ligne (Worker `856c5ea7`), explication en haut de l’écran le 27/11 (Worker `1d0766d1`)** ; à contrôler connecté (MOH) : première lecture BCE en 10 à 15 s, voir Journal). Reste du rapport (sources CLI de l’OCDE, IPCH par pays, dette fédérale ; idées carte thermique, sélecteur de période, citations de l’atelier) : à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
+   banque centrale (point 6, **fait le 27/11 : écran « Communiqués », en ligne (Worker `856c5ea7`), explication en haut de l’écran le 27/11 (Worker `1d0766d1`)** ; à contrôler connecté (MOH) : première lecture BCE en 10 à 15 s, voir Journal). Reste du rapport (sources CLI de l’OCDE, IPCH par pays, dette fédérale ; idées sélecteur de période, citations de l’atelier) : à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
@@ -76,6 +76,26 @@
 
 ## Journal
 
+### 27/11/2026 (3) — Carte thermique des chiffres (local, pas déployé)
+
+Idée 4 du rapport quantleak, demandée par MOH. Dans **Chiffres** : onglet « Carte » en mode
+terminal (après Mouvements), section « Carte thermique » sur téléphone (après Mouvements). Une
+tuile par série, par famille, sur **1 J, 1 S, 1 M ou 1 A** ; les séries mensuelles (BCE, OCDE)
+seulement sur 1 M et 1 A ; taux directeur et CFTC exclus (leurs panneaux). Couleur **bleue
+pour une hausse, ambre pour une baisse** (jetons `--carte-hausse` / `--carte-baisse`, pas de
+vert ni de rouge : pas de jugement), plus soutenue selon l'ampleur **en écarts-types des
+variations de même horizon de la série** (pleine à 3 σ), écart-type pris autour de zéro pour que
+le signe reste celui de la variation. Tuile : sigle, flèche, écart (formaterEcart), score σ ;
+pâle si la série a plus de 7 jours de retard. En terminal, une tuile ouvre le graphique.
+
+- Calcul : `shared/src/carte.ts` (sans zod, `@ecofi/shared/carte`), 5 tests. Composant :
+  `web/src/components/CarteThermique.tsx`. Aucune nouvelle donnée, aucun appel réseau : les
+  séries déjà chargées par `/api/series`.
+- Vérifié dans le navigateur avec la base locale (instance de test sur 8789, phrase de passe de
+  test) : téléphone 375 px clair et sombre, terminal 1440 px clair et sombre, 1 J / 1 M / 1 A,
+  clic sur une tuile → graphique ; console propre, pas de défilement horizontal.
+- 273 tests verts, typecheck propre, build OK. **Pas poussé, pas déployé.**
+
 ### 27/11/2026 (2) — Écran « Communiqués » : ce qui a changé d’un communiqué au suivant (déployé)
 
 Point 6 du rapport quantleak, demandé par MOH. Nouvel écran **Communiqués** (onglet après
@@ -128,30 +148,6 @@ ajouté (worker). 255 tests verts, typecheck propre. Après déploiement, un rel
 n'écrira plus que les observations nouvelles (les ~3 000 mois de l'OCDE) ou révisées.
 
 **À faire dès minuit UTC (quota revenu)** : vérifier que la collecte de 0 h 47 UTC passe (et celle de la géopo), puis relancer le workflow Historique des séries (sur demande de MOH) pour écrire l’historique de l’OCDE.
-
-### 26/11/2026 (4) — Actions européennes, indices mensuels de l’OCDE (déployé, historique bloqué)
-
-Après l'écart de Boursorama (CGU), MOH a choisi les indices mensuels de l'OCDE. API SDMX sans clé
-(`OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/{pays}.M.SHARE.IX.....?format=csv`), pas de `robots.txt`
-(404), conditions de l'OCDE : réutilisation et rediffusion permises en citant la source ; l'OCDE peut
-couper une IP qui charge trop l'API. Cinq séries (`source: 'ocde'`, mensuelles, base 2015 = 100,
-famille « Actions européennes (OCDE, mensuel) », dans la liste des chiffres) : France, Allemagne,
-zone euro (EA20), Italie, Royaume-Uni ; CSV lu comme celui de la BCE. Elles tournent par moitié
-comme la BCE (`seriesDuPassage`). Mots-clés des mouvements (CAC 40, DAX, Euro Stoxx…) ; fenêtre des
-articles : le mois même. **Piège trouvé** : le `fetch` de Node envoie `Accept-Language: *`, que
-l'OCDE refuse par une **erreur 500** (curl passait) ; le collecteur envoie désormais
-`accept-language: fr` (testé). Les essais ont aussi déclenché un **429** de l'OCDE : rester poli.
-Historique chargé en local par le collecteur corrigé : 600 mois chacune depuis 1976 (zone euro 479,
-depuis 1986), dernier point oct. 2026. Vérifié par le MCP local : les cinq séries sortent de
-`lire_indicateurs` (dernier, précédent, un an), et sont classées parmi les 38 mouvements (Italie
-−3,6 %, −1,3 σ, la plus forte). La session locale avait expiré, et la phrase d'essai de
-`worker/.dev.vars` ne faisait qu'un caractère : le Worker en exige 12 (`LONGUEUR_MIN_PHRASE`),
-la connexion admin locale était donc impossible. **Remplacée le 26/11** (MOH avait levé les
-permissions) par une phrase d'essai locale de 24 caractères, seule ligne modifiée du fichier.
-Écran vérifié ensuite : 1440 px sombre (famille sous les indices, France et Allemagne superposées,
-source OCDE sous le graphique), 375 px clair (famille repliée, « 5 séries ») et sombre (graphique
-de l'Italie sur 5 ans) ; sous-titre des Chiffres complété ; seule erreur console : le 401 d'avant
-la connexion. 254 tests verts, typecheck propre. **Ni poussé ni déployé.**
 
 ## Décisions (et pourquoi)
 

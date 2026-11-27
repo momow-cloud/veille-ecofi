@@ -22,6 +22,9 @@
   --ok: #2f6b4f;
   --attention: #9a6212;
   --panne: #b3261e;
+  /* Carte thermique : hausse et baisse, sans jugement (pas de vert ni de rouge). */
+  --carte-hausse: #2f6fb5;
+  --carte-baisse: #c76a12;
   --ombre: 0 1px 2px rgb(28 26 23 / 0.06), 0 4px 16px rgb(28 26 23 / 0.06);
   color-scheme: light;
 }
@@ -41,6 +44,8 @@
     --ok: #7cc39f;
     --attention: #e0b060;
     --panne: #f08a80;
+  --carte-hausse: #5d9be0;
+  --carte-baisse: #e3923d;
     --ombre: 0 1px 2px rgb(0 0 0 / 0.4);
     color-scheme: dark;
   }
@@ -59,6 +64,8 @@
   --ok: #7cc39f;
   --attention: #e0b060;
   --panne: #f08a80;
+  --carte-hausse: #5d9be0;
+  --carte-baisse: #e3923d;
   --ombre: 0 1px 2px rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }

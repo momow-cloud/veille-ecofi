@@ -72,7 +72,7 @@ adresse à revoir.
    la BCE ou de la Fed, ajouts et suppressions surlignés. C'est un classique des desks de taux.
 3. **Plus fortes variations du jour** (TipRanks, Market Chameleon) : un panneau « Mouvements »
    qui classe nos séries par écart, en écarts-types plutôt qu'en pourcentage.
-4. **Carte thermique** (Finviz, Portfolio Charts) : les séries en tuiles colorées par variation
+4. **Carte thermique** (Finviz, Portfolio Charts), **faite le 27/11** (onglet « Carte » de Chiffres) : les séries en tuiles colorées par variation
    sur 1 jour / 1 semaine / 1 mois ; vue d'ensemble en un coup d'œil, en mode terminal.
 5. **Étiquette de valeur au bout de chaque courbe** (Macrotrends) : plus lisible que la
    légende quand on superpose des séries.
