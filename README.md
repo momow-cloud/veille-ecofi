@@ -304,6 +304,8 @@ Le classement est fait par mots-clés FR et EN. Les sigles ambigus (MES, SEC, BI
 
 Sur un écran de 1024 px ou plus, le fil devient un **terminal** en trois colonnes (dossiers, zones et thèmes à gauche ; une ligne par sujet au centre ; le sujet sélectionné à droite).
 
+En haut de l'écran, une **barre d'état** donne l'heure, l'état des sources, la dernière collecte, le briefing du jour, les derniers chiffres et la prochaine échéance. Les boutons **1J, 1S, 1M, 1A** choisissent la période des écarts affichés à côté des chiffres (le choix est gardé sur l'appareil) ; une série mensuelle n'a pas d'écart sur une séance : elle montre alors l'écart avec le mois précédent, et la bulle de chaque chiffre dit toujours ce qui est comparé.
+
 ### Le tri économique et financier
 
 À chaque collecte, Gemini (*flash-lite*) lit le titre et l'extrait des nouveaux articles des **médias** et écarte ce qui n'a pas de portée économique ou financière : faits divers, sport, culture, conseils d'épargne aux particuliers, publireportages, « trois actions à acheter ». Les institutions, revues et think tanks sont gardés d'office. Rien n'est supprimé : les articles écartés restent visibles dans **Écartés**.

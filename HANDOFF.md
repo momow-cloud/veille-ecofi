@@ -6,12 +6,12 @@
 
 ## Prochaine étape
 
-**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Carte thermique (Chiffres) : en ligne le 27/11** (Worker `44f4b927`). **Écran « Communiqués » (BCE, Fed) : en ligne le 27/11** (Worker `856c5ea7`). Reste : les dossiers.
+**En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Sélecteur de période de la barre d’état : fait le 27/11, local, pas déployé.** **Carte thermique (Chiffres) : en ligne le 27/11** (Worker `44f4b927`). **Écran « Communiqués » (BCE, Fed) : en ligne le 27/11** (Worker `856c5ea7`). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
    SOFR **(fait le 25/11)**, banques centrales BRI **(fait le 26/11)**, panneau « Mouvements » **(fait le 26/11)**, CFTC **(fait le 26/11)**, CAC/DAX (Boursorama **écarté le 26/11** par ses CGU ; remplacé par les indices mensuels de l’OCDE, **déployés le 26/11 (Worker `031274b5`), correctif du quota déployé (Worker `cf3431cf`) ; historique pas encore écrit : relancer après minuit UTC, voir Journal du 27/11**), comparaison de communiqués de
-   banque centrale (point 6, **fait le 27/11 : écran « Communiqués », en ligne (Worker `856c5ea7`), explication en haut de l’écran le 27/11 (Worker `1d0766d1`)** ; à contrôler connecté (MOH) : première lecture BCE en 10 à 15 s, voir Journal). Reste du rapport (sources CLI de l’OCDE, IPCH par pays, dette fédérale ; idées sélecteur de période, citations de l’atelier) : à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
+   banque centrale (point 6, **fait le 27/11 : écran « Communiqués », en ligne (Worker `856c5ea7`), explication en haut de l’écran le 27/11 (Worker `1d0766d1`)** ; à contrôler connecté (MOH) : première lecture BCE en 10 à 15 s, voir Journal). Reste du rapport (sources CLI de l’OCDE, IPCH par pays, dette fédérale ; idée citations de l’atelier) : à choisir avec MOH. SEC (contact dans l'en-tête) et BEA (clé)
    attendent sa décision.
 
 1. **Clé Gemini : posée par MOH le 22/11** (autre compte Google que la géopo), comme secret du
@@ -76,6 +76,22 @@
 
 ## Journal
 
+### 27/11/2026 (4) — Sélecteur de période dans la barre d'état (local, pas déployé)
+
+Idée 6 du rapport quantleak, demandée par MOH. Dans la barre d'état du terminal, avant les
+chiffres : quatre boutons **1J 1S 1M 1A** ; les écarts des chiffres suivent la période choisie,
+mémorisée sur l'appareil (`periodeBarre` dans `useMiseEnPage`, clé `veille.mise-en-page`).
+Même lecture que la carte thermique (`ecartSurPeriode`, `shared/src/carte.ts`, 3 tests) ;
+quand la période ne s'applique pas, l'écart le plus proche : série mensuelle sur 1J ou 1S →
+écart avec le mois précédent ; taux directeur → dernière décision, ou niveau un an plus tôt sur
+1A. La bulle de chaque chiffre dit toujours ce qui est comparé (« +7,4 % sur un an, depuis 6 705
+le 24/11/2025 »). Pas de raccourci clavier : des boutons. Téléphone : pas de barre d'état, rien
+ne change.
+
+- Vérifié dans le navigateur (instance de test sur 8789, base locale) à 1440 px : 1J puis 1A,
+  écarts et bulles corrects, choix gardé dans le stockage local.
+- 276 tests verts, typecheck propre, build OK. **Pas poussé, pas déployé.**
+
 ### 27/11/2026 (3) — Carte thermique des chiffres (déployé)
 
 Idée 4 du rapport quantleak, demandée par MOH. Dans **Chiffres** : onglet « Carte » en mode
@@ -125,29 +141,6 @@ Fed ne publie qu’en anglais.
   « maintain … at », vote 12–0 devenu 10–2. Écran au style éditorial (pas de mode terminal
   propre). Visiteurs : lecture permise. Pas d’outil MCP pour l’instant.
 - 268 tests verts (13 nouveaux), typecheck propre, build OK. **Poussé et déployé le 27/11 à la demande de MOH (Worker `856c5ea7`).** Vérifié en ligne sans session : page 200, écran présent dans le front, API 401 (session requise) ; pas testé connecté en ligne (phrase de passe de MOH).
-
-### 27/11/2026 — Quota d'écriture de D1 épuisé ; séries : n'écrire que ce qui change (local)
-
-**Incident.** Après le déploiement des actions européennes (Worker `031274b5`, poussé à la
-demande de MOH), le workflow Historique des séries a échoué (500 du Worker à l'envoi), deux fois.
-`wrangler tail` (lecture seule) a donné la cause : « Your account has exceeded D1's free tier
-daily row write limit » (100 000 lignes par jour, **pour tout le compte Cloudflare**). Les deux
-relevés historiques du 26/11 (banques centrales le matin, ~38 000 observations ; CFTC à 14 h 06,
-~48 600), qui **réécrivaient toutes les observations**, plus les collectes, l'ont épuisé.
-Conséquence : **les collectes de l'éco-fi échouent depuis 14 h 47 UTC et celles de la géopo depuis
-16 h 17 UTC** (même compte ; vu en lecture seule, rien touché côté géopo). Le quota revient à
-minuit UTC ; rien n'est perdu en base, les articles encore dans les flux seront repris.
-
-**Correctif (poussé, Tests verts, déployé le 26/11 à 23 h 04 UTC : Worker `cf3431cf`).** `enregistrerSeries` : l'upsert ne réécrit plus une
-observation inchangée (`WHERE series_observations.valeur IS NOT excluded.valeur`) ; mesuré en
-local : un envoi identique écrit 0 ligne (contre 2 lignes par observation avant : la ligne et
-l'index de clé primaire). L'heure du relevé (« Relevé le ») passe par une seule ligne de `meta`
-(`series:releve`) ; `ecritures` rend les lignes réellement écrites. `historique.ts` : un envoi en
-échec est refait une fois après 5 s, puis nommé, et les autres séries partent quand même. Test
-ajouté (worker). 255 tests verts, typecheck propre. Après déploiement, un relevé historique
-n'écrira plus que les observations nouvelles (les ~3 000 mois de l'OCDE) ou révisées.
-
-**À faire dès minuit UTC (quota revenu)** : vérifier que la collecte de 0 h 47 UTC passe (et celle de la géopo), puis relancer le workflow Historique des séries (sur demande de MOH) pour écrire l’historique de l’OCDE.
 
 ## Décisions (et pourquoi)
 

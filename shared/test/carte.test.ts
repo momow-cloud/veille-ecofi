@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carteThermique, horizonApplicable, intensite, lireTuile, serieParId, type Observation } from '../src/index.ts';
+import { carteThermique, ecartSurPeriode, horizonApplicable, intensite, lireTuile, serieParId, type Observation } from '../src/index.ts';
 
 /** Séances quotidiennes (tous les jours) à partir du 01/01/2025. */
 const seances = (valeurs: number[], debut = Date.UTC(2025, 0, 1)): Observation[] =>
@@ -83,3 +83,30 @@ function moisAvant(periode: string): string {
   const [a, m] = periode.split('-');
   return `${Number(a) - 1}-${m}`;
 }
+
+describe('écart sur la période choisie (barre d’état)', () => {
+  const sp500 = serieParId('sp500')!;
+  const oat = serieParId('taux-10-france')!;
+  const depot = serieParId('bce-depot')!;
+
+  it('séries quotidiennes : la même lecture que la carte', () => {
+    const obs = seances(Array.from({ length: 120 }, (_, i) => 100 + i));
+    expect(ecartSurPeriode(sp500, obs, '1s')).toMatchObject({ de: { periode: '2025-04-23' }, libelle: 'sur une semaine' });
+  });
+
+  it('séries mensuelles sur une séance : le mois précédent, et le libellé le dit', () => {
+    const obs = mois([3, 3.1, 3.3]);
+    expect(ecartSurPeriode(oat, obs, '1j')).toMatchObject({ de: { valeur: 3.1 }, a: { valeur: 3.3 }, libelle: 'sur un mois' });
+  });
+
+  it('taux directeur : la dernière décision, ou le niveau un an plus tôt', () => {
+    const obs = [
+      { periode: '2024-06-12', valeur: 3.75 },
+      { periode: '2025-06-11', valeur: 2 },
+      { periode: '2026-10-29', valeur: 2.25 },
+    ];
+    expect(ecartSurPeriode(depot, obs, '1m')).toMatchObject({ de: { valeur: 2 }, libelle: 'à la dernière décision' });
+    expect(ecartSurPeriode(depot, obs, '1a')).toMatchObject({ de: { valeur: 2 }, libelle: 'sur un an' });
+    expect(ecartSurPeriode(depot, [obs[2]!], '1j')).toBeNull();
+  });
+});

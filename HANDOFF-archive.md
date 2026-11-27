@@ -2,6 +2,29 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 27/11/2026 — Quota d'écriture de D1 épuisé ; séries : n'écrire que ce qui change (local)
+
+**Incident.** Après le déploiement des actions européennes (Worker `031274b5`, poussé à la
+demande de MOH), le workflow Historique des séries a échoué (500 du Worker à l'envoi), deux fois.
+`wrangler tail` (lecture seule) a donné la cause : « Your account has exceeded D1's free tier
+daily row write limit » (100 000 lignes par jour, **pour tout le compte Cloudflare**). Les deux
+relevés historiques du 26/11 (banques centrales le matin, ~38 000 observations ; CFTC à 14 h 06,
+~48 600), qui **réécrivaient toutes les observations**, plus les collectes, l'ont épuisé.
+Conséquence : **les collectes de l'éco-fi échouent depuis 14 h 47 UTC et celles de la géopo depuis
+16 h 17 UTC** (même compte ; vu en lecture seule, rien touché côté géopo). Le quota revient à
+minuit UTC ; rien n'est perdu en base, les articles encore dans les flux seront repris.
+
+**Correctif (poussé, Tests verts, déployé le 26/11 à 23 h 04 UTC : Worker `cf3431cf`).** `enregistrerSeries` : l'upsert ne réécrit plus une
+observation inchangée (`WHERE series_observations.valeur IS NOT excluded.valeur`) ; mesuré en
+local : un envoi identique écrit 0 ligne (contre 2 lignes par observation avant : la ligne et
+l'index de clé primaire). L'heure du relevé (« Relevé le ») passe par une seule ligne de `meta`
+(`series:releve`) ; `ecritures` rend les lignes réellement écrites. `historique.ts` : un envoi en
+échec est refait une fois après 5 s, puis nommé, et les autres séries partent quand même. Test
+ajouté (worker). 255 tests verts, typecheck propre. Après déploiement, un relevé historique
+n'écrira plus que les observations nouvelles (les ~3 000 mois de l'OCDE) ou révisées.
+
+**À faire dès minuit UTC (quota revenu)** : vérifier que la collecte de 0 h 47 UTC passe (et celle de la géopo), puis relancer le workflow Historique des séries (sur demande de MOH) pour écrire l’historique de l’OCDE.
+
 ### 26/11/2026 (4) — Actions européennes, indices mensuels de l’OCDE (déployé, historique bloqué)
 
 Après l'écart de Boursorama (CGU), MOH a choisi les indices mensuels de l'OCDE. API SDMX sans clé

@@ -156,3 +156,26 @@ export function carteThermique(series: { id: string; observations: Observation[]
 
 /** Intensité de la couleur, de 0 à 1 (score borné à ECHELLE_CARTE). */
 export const intensite = (score: number | null): number => (score === null ? 0 : Math.min(Math.abs(score), ECHELLE_CARTE) / ECHELLE_CARTE);
+
+/**
+ * Écart d'une série sur la période choisie (barre d'état du terminal) : la même lecture que la
+ * carte quand la période s'applique ; sinon, ce que la série a de plus proche. Mensuelle sur une
+ * séance ou une semaine : l'écart avec le mois précédent. Taux directeur : la dernière décision,
+ * ou le niveau d'un an plus tôt sur un an. `libelle` dit toujours ce qui est comparé.
+ */
+export function ecartSurPeriode(s: Serie, obs: Observation[], h: Horizon): { de: Observation; a: Observation; libelle: string } | null {
+  const tuile = lireTuile(s, obs, h);
+  if (tuile) return { de: tuile.de, a: tuile.a, libelle: HORIZONS.find((x) => x.id === h)!.libelle };
+  const triees = [...obs].sort((x, y) => x.periode.localeCompare(y.periode));
+  const a = triees.at(-1);
+  if (!a) return null;
+  if (h === '1a') {
+    const anPasse = `${Number(a.periode.slice(0, 4)) - 1}${a.periode.slice(4)}`;
+    const de = s.frequence === 'mensuelle' ? triees.find((o) => o.periode === anPasse) : triees.findLast((o) => o.periode <= anPasse);
+    if (de) return { de, a, libelle: 'sur un an' };
+  }
+  const de = triees.at(-2);
+  if (!de) return null;
+  const libelle = s.frequence === 'mensuelle' ? 'sur un mois' : s.frequence === 'changements' ? 'à la dernière décision' : s.frequence === 'hebdomadaire' ? 'sur une semaine' : 'sur une séance';
+  return { de, a, libelle };
+}

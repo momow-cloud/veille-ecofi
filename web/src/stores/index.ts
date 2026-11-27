@@ -1,6 +1,7 @@
 /** État global de l'app (zustand). Les écrans ne connaissent que ces stores et services/api. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { Horizon } from '@ecofi/shared/carte';
 import type { Cible } from '@ecofi/shared/catalogue';
 import type { FiltresFil, VueFil } from '@/services/api';
 import type { Traduction } from '@/services/types';
@@ -168,6 +169,9 @@ interface EtatMiseEnPage {
   /** Montre le détail : déplié (clic) ou en grand (double-clic, Entrée). */
   montrerDetail: (grand?: boolean) => void;
   reduireDetail: () => void;
+  /** Période des écarts de la barre d'état (1 J, 1 S, 1 M, 1 A). */
+  periodeBarre: Horizon;
+  choisirPeriodeBarre: (h: Horizon) => void;
 }
 
 export const useMiseEnPage = create<EtatMiseEnPage>()(
@@ -182,10 +186,12 @@ export const useMiseEnPage = create<EtatMiseEnPage>()(
           detailAgrandi: grand || e.detailAgrandi,
         })),
       reduireDetail: () => set({ detailAgrandi: false }),
+      periodeBarre: '1j',
+      choisirPeriodeBarre: (periodeBarre) => set({ periodeBarre }),
     }),
     {
       name: 'veille.mise-en-page',
-      partialize: ({ detailReplie }) => ({ detailReplie }),
+      partialize: ({ detailReplie, periodeBarre }) => ({ detailReplie, periodeBarre }),
     },
   ),
 );

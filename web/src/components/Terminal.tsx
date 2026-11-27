@@ -1,11 +1,13 @@
 /** Barre d'état du mode terminal (grand écran). */
 import { decalerJour, echeancesEntre } from '@ecofi/shared/calendrier';
-import { formaterEcart, formaterValeur, libelleEcartPrecedent, libellePeriode, lireSerie, serieParId, type Lecture } from '@ecofi/shared/series';
+import { ecartSurPeriode, HORIZONS } from '@ecofi/shared/carte';
+import { formaterEcart, formaterValeur, libellePeriode, serieParId, type Observation, type Serie } from '@ecofi/shared/series';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'wouter';
 import { depuis } from '@/lib/dates';
 import { api, type EtatGeneral } from '@/services/api';
+import { useMiseEnPage } from '@/stores';
 import { Pastille } from './ui';
 
 /** Aujourd'hui à Paris, AAAA-MM-JJ. */
@@ -15,11 +17,12 @@ const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: '2-
 
 /**
  * Barre d'état en haut de l'écran (grand écran) : santé, fraîcheur, volume, derniers chiffres
- * de la BCE et prochaine échéance. État actualisé toutes les 5 min, séries toutes les 30 min.
+ * (écart sur la période choisie : 1 J, 1 S, 1 M, 1 A) et prochaine échéance. État actualisé
+ * toutes les 5 min, séries toutes les 30 min.
  */
 export function BarreEtat() {
   const [etat, setEtat] = useState<EtatGeneral | null>(null);
-  const [lectures, setLectures] = useState<Lecture[]>([]);
+  const [series, setSeries] = useState<{ serie: Serie; observations: Observation[] }[]>([]);
   const [, forcer] = useState(0);
 
   useEffect(() => {
@@ -27,11 +30,10 @@ export function BarreEtat() {
     const chargerSeries = () =>
       api.series().then(
         (r) =>
-          setLectures(
+          setSeries(
             r.series.flatMap(({ id, observations }) => {
-              const s = serieParId(id);
-              const l = s ? lireSerie(s, observations) : null;
-              return l ? [l] : [];
+              const serie = serieParId(id);
+              return serie && observations.length > 0 ? [{ serie, observations }] : [];
             }),
           ),
         () => {},
@@ -78,20 +80,44 @@ export function BarreEtat() {
           </Link>
         </>
       )}
-      <Chiffres lectures={lectures} />
+      {series.length > 0 && <Periode />}
+      <Chiffres series={series} />
       <ProchaineEcheance />
     </div>,
     document.body,
   );
 }
 
+/** Choix de la période des écarts (mémorisé sur l'appareil). Des boutons, pas de raccourci clavier. */
+function Periode() {
+  const { periodeBarre, choisirPeriodeBarre } = useMiseEnPage();
+  return (
+    <div role="group" aria-label="Période des écarts" className="flex shrink-0 items-center gap-px border-l border-trait pl-3">
+      {HORIZONS.map((h) => (
+        <button
+          key={h.id}
+          type="button"
+          aria-pressed={periodeBarre === h.id}
+          onClick={() => choisirPeriodeBarre(h.id)}
+          title={`Écarts ${h.libelle}`}
+          className="h-5 px-1.5 font-semibold text-encre-3 hover:text-encre aria-pressed:bg-accent aria-pressed:text-black"
+        >
+          {h.court.replace(' ', '')}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Derniers chiffres (marchés puis BCE), en ligne : ceux qui ne tiennent pas dans la largeur ne sont pas
- * montrés (la liste est rangée par importance). Écart avec la valeur précédente, sans couleur :
- * une hausse n'est ni bonne ni mauvaise en soi.
+ * montrés (la liste est rangée par importance). Écart sur la période choisie (`ecartSurPeriode` : une
+ * série mensuelle sur une séance donne l'écart avec le mois précédent, la bulle le dit), sans
+ * couleur : une hausse n'est ni bonne ni mauvaise en soi.
  */
-function Chiffres({ lectures }: { lectures: Lecture[] }) {
-  if (lectures.length === 0) return <span className="min-w-0 flex-1" />;
+function Chiffres({ series }: { series: { serie: Serie; observations: Observation[] }[] }) {
+  const periode = useMiseEnPage((e) => e.periodeBarre);
+  if (series.length === 0) return <span className="min-w-0 flex-1" />;
   return (
     <Link
       href="/chiffres"
@@ -99,10 +125,12 @@ function Chiffres({ lectures }: { lectures: Lecture[] }) {
       // Les chiffres qui ne tiennent pas entiers passent à la ligne, hors de la barre : jamais de chiffre coupé.
       className="flex h-8 min-w-0 flex-1 flex-wrap gap-x-3 overflow-hidden border-l border-trait pl-3"
     >
-      {lectures.map(({ serie: s, derniere, precedente }) => {
-        const ecart = precedente ? formaterEcart(s, precedente.valeur, derniere.valeur) : '';
+      {series.map(({ serie: s, observations }) => {
+        const derniere = observations.at(-1)!;
+        const e = ecartSurPeriode(s, observations, periode);
+        const ecart = e ? formaterEcart(s, e.de.valeur, e.a.valeur) : '';
         const quand = s.frequence === 'changements' ? `depuis le ${libellePeriode(derniere.periode)}` : libellePeriode(derniere.periode);
-        const titre = `${s.libelle} : ${formaterValeur(s, derniere.valeur)}, ${quand}${precedente ? ` (${ecart} ${libelleEcartPrecedent(s)})` : ''}`;
+        const titre = `${s.libelle} : ${formaterValeur(s, derniere.valeur)}, ${quand}${e ? ` (${ecart} ${e.libelle}, depuis ${formaterValeur(s, e.de.valeur)} le ${libellePeriode(e.de.periode)})` : ''}`;
         return (
           <span key={s.id} title={titre} className="flex shrink-0 items-baseline gap-1 leading-8 hover:text-encre">
             <span className="text-accent uppercase">{s.court}</span>

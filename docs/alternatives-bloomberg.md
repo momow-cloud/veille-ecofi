@@ -76,7 +76,7 @@ adresse à revoir.
    sur 1 jour / 1 semaine / 1 mois ; vue d'ensemble en un coup d'œil, en mode terminal.
 5. **Étiquette de valeur au bout de chaque courbe** (Macrotrends) : plus lisible que la
    légende quand on superpose des séries.
-6. **Sélecteur de période sur le bandeau des cours** (Morningstar, Cboe) : 1 J / 1 S / 1 M / 1 A
+6. **Sélecteur de période sur le bandeau des cours** (Morningstar, Cboe), **fait le 27/11** : 1 J / 1 S / 1 M / 1 A
    dans la barre d'état du terminal.
 7. **Fil d'événements à côté de l'IA, citations traçables** (Quartr) : pour l'atelier, chaque
    phrase de l'IA renvoie à son article.
