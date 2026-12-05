@@ -41,13 +41,17 @@ export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, main
   const instructions: D1PreparedStatement[] = [];
   /** Rang des instructions d'insertion dans le lot (pour compter leurs lignes écrites). */
   const insertions: number[] = [];
+  /** Séries à rogner, avec le rang de leurs insertions : on ne purge que celles qui ont changé. */
+  const aRogner: { id: string; max: number; rangs: number[] }[] = [];
   for (const s of d.series) {
     const serie = connues.get(s.id);
     if (!serie) continue;
     // Insertions groupées par 25 lignes : D1 accepte 100 paramètres par requête, et le relevé
     // historique envoie jusqu'à observationsMax(serie) observations par série.
+    const rangs: number[] = [];
     for (let i = 0; i < s.observations.length; i += 25) {
       const lot = s.observations.slice(i, i + 25);
+      rangs.push(instructions.length);
       insertions.push(instructions.length);
       instructions.push(
         db
@@ -59,19 +63,27 @@ export async function enregistrerSeries(db: D1Database, d: SeriesEntrantes, main
           .bind(...lot.flatMap((o) => [s.id, o.periode, o.valeur, maintenant])),
       );
     }
-    instructions.push(
-      db
-        .prepare(
-          `DELETE FROM series_observations WHERE serie_id = ? AND periode NOT IN
-             (SELECT periode FROM series_observations WHERE serie_id = ? ORDER BY periode DESC LIMIT ?)`,
-        )
-        .bind(s.id, s.id, observationsMax(serie)),
-    );
+    aRogner.push({ id: s.id, max: observationsMax(serie), rangs });
   }
   if (instructions.length === 0) return { ecritures: 0 };
   // Une seule ligne pour l'heure du relevé, au lieu de réécrire `collecte_le` partout.
   instructions.push(db.prepare('INSERT INTO meta (cle, valeur) VALUES (?1, ?2) ON CONFLICT (cle) DO UPDATE SET valeur = ?2').bind(CLE_RELEVE, maintenant));
   const resultats = await db.batch(instructions);
+  // Purge au-delà des observationsMax(serie) plus récentes, seulement pour les séries qui ont reçu
+  // du nouveau. L'ancienne purge (NOT IN, à chaque série et chaque relevé) lisait ~900 lignes par
+  // série : 3,3 M lignes en 3 jours début décembre, l'essentiel du quota D1 commun au compte.
+  // Celle-ci lit les observationsMax lignes de la série par l'index de la clé primaire.
+  const purges = aRogner
+    .filter((s) => s.rangs.some((i) => (resultats[i]?.meta.changes ?? 0) > 0))
+    .map((s) =>
+      db
+        .prepare(
+          `DELETE FROM series_observations WHERE serie_id = ?1 AND periode <
+             (SELECT periode FROM series_observations WHERE serie_id = ?1 ORDER BY periode DESC LIMIT 1 OFFSET ?2)`,
+        )
+        .bind(s.id, s.max - 1),
+    );
+  if (purges.length) await db.batch(purges);
   return { ecritures: insertions.reduce((n, i) => n + (resultats[i]?.meta.changes ?? 0), 0) };
 }
 
