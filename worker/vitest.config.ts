@@ -19,6 +19,8 @@ export default defineConfig(async () => {
             INGEST_TOKEN: 'jeton-ingestion-de-test',
             MCP_TOKEN: 'jeton-mcp-de-test-0123',
             GEMINI_API_KEY: 'cle-gemini-factice',
+            GMAIL_ADRESSE: 'veille@exemple.fr',
+            GMAIL_MOT_DE_PASSE: 'abcd efgh ijkl mnop',
           },
         },
       }),

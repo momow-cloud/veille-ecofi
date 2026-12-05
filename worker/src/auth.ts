@@ -115,6 +115,11 @@ const PERMIS_VISITEUR: [string, RegExp][] = [
   ['GET', /^\/sujets\/[^/]+(\/precedents)?$/],
   ['GET', /^\/fronts\/[^/]+\/(jalons|page)$/],
   ['POST', /^\/(catalogue\/comptes|traductions|hebdo)$/],
+  // Briefing par mail : s'inscrire, recevoir celui du jour. Pas de DELETE : le compte est partagé,
+  // un visiteur se désinscrit par le lien de ses mails.
+  ['GET', /^\/abonnement$/],
+  ['PUT', /^\/abonnement$/],
+  ['POST', /^\/abonnement\/envoi$/],
 ];
 
 /** Réservé à MOH : gestion des comptes, avis sur les sorties IA (ils règlent ses prompts). */

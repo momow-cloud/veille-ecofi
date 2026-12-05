@@ -230,6 +230,26 @@ cd worker && npx wrangler secret put GITHUB_DISPATCH_TOKEN
 
 3. Quand une collecte lancée par le Worker est apparue dans **Actions**, coupe le cron de GitHub : variable de dépôt `HORLOGE` = `worker`.
 
+### 3.7 Le briefing par mail (facultatif, par un Gmail dédié)
+
+Chacun peut recevoir le briefing chaque matin : bloc **Par mail** en bas de la page Briefing (téléphone et mode terminal), adresse confirmée par un lien, désinscription en un clic dans chaque mail. L'abonnement est **par adresse** : plusieurs personnes peuvent s'inscrire depuis le compte visiteur partagé, et aucune ne voit les adresses des autres (un visiteur ne voit que le formulaire, se désinscrit par le lien de ses mails). Une adresse inscrite depuis un compte visiteur reçoit la version sans tes dossiers ; depuis ton compte ou celui d'un membre, la version commune. La page **Comptes** donne le nombre d'abonnés par compte, jamais les adresses. Le Worker envoie dès que le collecteur dépose le briefing du jour, une seule fois par adresse et par jour, depuis l'adresse Gmail de la veille éco (serveur SMTP de Google). Sans configuration, le bloc n'apparaît pas.
+
+Le compte Gmail est **distinct de celui de la veille géopolitique** (choix du 05/12/2026) : expéditeur et limites d'envoi séparés.
+
+1. Crée le compte Google (par exemple « Veille éco ») ; dans **Sécurité**, active la **validation en deux étapes**.
+2. Puis [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) : crée un mot de passe d'application (nom : « Veille éco »). Google affiche 16 lettres, une seule fois.
+3. Pose l'adresse et ce mot de passe dans le Worker de la veille éco (colle chaque valeur quand on te la demande), puis déploie (la migration `0003_abonnements` part avec) :
+
+```bash
+cd worker && npx wrangler secret put GMAIL_ADRESSE
+npx wrangler secret put GMAIL_MOT_DE_PASSE
+cd .. && npm run deployer
+```
+
+Facultatif : le nom affiché de l'expéditeur, dans `vars` de `worker/wrangler.jsonc` (`"COURRIEL_NOM": "Veille économique et financière"`, valeur par défaut).
+
+Limites : environ 500 mails par jour chez Gmail, 100 envois par briefing côté Worker. Les abonnés voient l'adresse Gmail d'envoi. Si le mot de passe d'application est révoqué (ou le mot de passe Google changé), les envois échouent : refais-en un et repose `GMAIL_MOT_DE_PASSE`. Un envoi raté est dans les logs du Worker (« Briefing par mail non envoyé »).
+
 ---
 
 ## 4. Installer l'app sur téléphone et ordinateur

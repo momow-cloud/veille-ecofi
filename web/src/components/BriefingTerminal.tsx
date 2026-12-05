@@ -6,6 +6,7 @@
  */
 import { decalerJour, ECHEANCES } from '@ecofi/shared/calendrier';
 import { Link } from 'wouter';
+import { AbonnementCourriel } from '@/components/AbonnementCourriel';
 import { AvisIa, cleAvis } from '@/components/AvisIa';
 import { Markdown } from '@/components/ui';
 import { depuis } from '@/lib/dates';
@@ -68,6 +69,9 @@ export function BriefingTerminal({ briefing, dates }: { briefing: Briefing; date
           <p className="mt-8 max-w-[68ch] border-t border-trait pt-3 font-mono text-[0.66rem] tracking-wider text-encre-3 uppercase">
             Rédigé à partir de titres et chapôs · vérifier à la source avant de citer
           </p>
+          <div className="max-w-[68ch]">
+            <AbonnementCourriel />
+          </div>
         </article>
       </section>
 

@@ -6,3 +6,6 @@ INGEST_TOKEN="autre-longue-chaine-aleatoire"
 MCP_TOKEN="encore-une-autre-chaine-aleatoire"
 # Facultatif en local : active le tri, les sujets, le briefing et l’atelier. Clé du compte Google dédié à la veille éco-fi.
 # GEMINI_API_KEY="..."
+# Facultatif : briefing par mail (Gmail dédié à la veille éco, mot de passe d’application). Sans eux, le bloc « Par mail » n’apparaît pas.
+# GMAIL_ADRESSE="..."
+# GMAIL_MOT_DE_PASSE="..."

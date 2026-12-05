@@ -13,7 +13,8 @@
     "./mouvements": "./src/mouvements.ts",
     "./cftc": "./src/cftc.ts",
     "./communiques": "./src/communiques.ts",
-    "./carte": "./src/carte.ts"
+    "./carte": "./src/carte.ts",
+    "./markdown": "./src/markdown.ts"
   },
   "scripts": {
     "test": "vitest run",

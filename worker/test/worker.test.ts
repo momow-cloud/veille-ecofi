@@ -1,6 +1,7 @@
 import { env, exports } from 'cloudflare:workers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { idArticle, type Article, type Ingestion } from '@ecofi/shared';
+import { transport, type Courriel } from '../src/courriel.ts';
+import { dateParis, idArticle, type Article, type Ingestion } from '@ecofi/shared';
 
 const BASE = 'https://veille.test';
 const JETON_INGEST = 'jeton-ingestion-de-test';
@@ -140,6 +141,78 @@ describe('comptes', () => {
     expect(r.statut).toBe(201);
     return r.corps.compte as { id: string };
   }
+
+  it('briefing par mail : compte visiteur partagé, une adresse par personne, rien ne fuite', async () => {
+    // Pas de vrai Gmail : une session SMTP factice garde les mails.
+    const envoyes: Courriel[] = [];
+    vi.spyOn(transport, 'ouvrir').mockImplementation(async () => ({ envoyer: async (m) => void envoyes.push(m), fermer: async () => {} }));
+    const compte = await creer('Public', 'visiteur', 'phrase du compte partage');
+    // Deux personnes sur le même compte visiteur.
+    const alice = await connecter('phrase du compte partage');
+    const bob = await connecter('phrase du compte partage');
+    const vide = { disponible: true, partage: true, adresses: [] };
+    expect((await en(alice, '/abonnement')).corps).toEqual(vide);
+    expect((await en(alice, '/abonnement', json('PUT', { email: 'pas une adresse' }))).statut).toBe(400);
+
+    const confirmer = async (cookie: string, email: string) => {
+      const r = await en(cookie, '/abonnement', json('PUT', { email }));
+      expect(r.statut).toBe(200);
+      expect(r.corps.adresses).toEqual([]);
+      const mail = envoyes.at(-1)!;
+      expect(mail.a).toBe(email.trim().toLowerCase());
+      const lien = /href="https:\/\/veille\.test(\/api\/courriel\/confirmer\?j=[^"]+)"/.exec(mail.html)![1]!;
+      expect((await requete(lien)).status).toBe(200);
+    };
+    await confirmer(alice, ' Alice@Exemple.fr ');
+    await confirmer(bob, 'bob@exemple.fr');
+    expect(envoyes).toHaveLength(2);
+    // Bob ne voit pas Alice, et redemander une adresse déjà inscrite ne le lui dit pas (ni ne renvoie de mail).
+    expect((await en(bob, '/abonnement')).corps).toEqual(vide);
+    const redemande = await en(bob, '/abonnement', json('PUT', { email: 'alice@exemple.fr' }));
+    expect(redemande.statut).toBe(200);
+    expect(envoyes).toHaveLength(2);
+    // Un visiteur ne peut désinscrire personne depuis l'app.
+    expect((await en(bob, '/abonnement', json('DELETE', { email: 'alice@exemple.fr' }))).statut).toBe(403);
+    expect((await api('/comptes')).corps.comptes.find((c: any) => c.id === compte.id).abonnes).toBe(2);
+
+    // Le briefing du jour part une fois à chacun, dans la version publique ; un ancien ne part pas.
+    const ingest = (corps: unknown) => requete('/api/ingest/briefing', json('POST', corps, { authorization: `Bearer ${JETON_INGEST}` }));
+    const aujourdhui = dateParis();
+    const publique = { date: aujourdhui, modele: 'm', contenu: '## L’essentiel\n- Fait [Les Échos](https://lesechos.fr/a)[Reuters](https://reuters.com/b).', nbArticles: 3, public: true };
+    await ingest({ ...publique, public: false, contenu: '## Dossiers suivis\nUkraine' });
+    await ingest({ ...publique, date: '2026-01-01' });
+    expect(envoyes).toHaveLength(2);
+    const r = (await (await ingest(publique)).json()) as any;
+    expect(r.courriels).toEqual({ envoyes: 2, echecs: 0 });
+    expect(envoyes.slice(2).map((m) => m.a).sort()).toEqual(['alice@exemple.fr', 'bob@exemple.fr']);
+    const mailAlice = envoyes.find((m, i) => i >= 2 && m.a === 'alice@exemple.fr')!;
+    expect(mailAlice.html).toContain('<a href="https://lesechos.fr/a">Les Échos</a> · <a href="https://reuters.com/b">Reuters</a>');
+    expect(mailAlice.html).not.toContain('<button');
+    await ingest(publique);
+    expect(envoyes).toHaveLength(4);
+
+    // « Recevoir celui d'aujourd'hui » : une fois par adresse et par jour ; adresse inconnue, même réponse, rien ne part.
+    expect((await en(bob, '/abonnement/envoi', json('POST', { email: 'alice@exemple.fr' }))).statut).toBe(200);
+    expect(envoyes).toHaveLength(5);
+    expect(envoyes[4]!.html).not.toContain('Dossiers suivis');
+    const inconnue = await en(bob, '/abonnement/envoi', json('POST', { email: 'inconnu@exemple.fr' }));
+    expect(inconnue.corps.message).toBe((await en(bob, '/abonnement/envoi', json('POST', { email: 'alice@exemple.fr' }))).corps.message);
+    expect(envoyes).toHaveLength(5);
+
+    // Désinscription par le lien du mail : le GET n'agit pas, le POST (bouton ou un clic) oui. Bob reste inscrit.
+    const desinscription = mailAlice.desinscription!.replace('https://veille.test', '');
+    expect((await requete(desinscription)).status).toBe(200);
+    expect((await api('/comptes')).corps.comptes.find((c: any) => c.id === compte.id).abonnes).toBe(2);
+    expect((await requete(desinscription, { method: 'POST' })).status).toBe(200);
+    expect((await api('/comptes')).corps.comptes.find((c: any) => c.id === compte.id).abonnes).toBe(1);
+    expect((await requete('/api/courriel/confirmer?j=jeton-inconnu-0123456789')).status).toBe(404);
+
+    // Un compte personnel voit et gère ses propres adresses.
+    await api('/abonnement', json('PUT', { email: 'moh@exemple.fr' }));
+    const moi = await api('/abonnement');
+    expect(moi.corps).toEqual({ disponible: true, partage: false, adresses: [{ email: 'moh@exemple.fr', confirme: false }] });
+    expect((await api('/abonnement', json('DELETE', { email: 'moh@exemple.fr' }))).corps.adresses).toEqual([]);
+  });
 
   it('la phrase désigne le compte et son rôle', async () => {
     await creer('Inès', 'membre', 'phrase du membre ines');

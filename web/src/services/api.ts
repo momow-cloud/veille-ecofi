@@ -8,6 +8,7 @@ import type { CourbeLue } from '@ecofi/shared/courbes';
 import type { Observation } from '@ecofi/shared/series';
 import type { ActionAtelier, AvisEntrant, DossierSaisi, JalonEntrant, NoteEntrante, PieceEntrante } from '@ecofi/shared';
 import type {
+  Abonnement,
   Article,
   Avis,
   BilanAvis,
@@ -194,6 +195,10 @@ export const api = {
 
   datesBriefings: () => appel<{ dates: string[] }>('/briefings'),
   briefing: (date?: string) => appel<{ briefing: Briefing | null }>(date ? `/briefings/${date}` : '/briefings/dernier'),
+  abonnement: () => appel<Abonnement>('/abonnement'),
+  abonner: (email: string) => appel<Abonnement>('/abonnement', envoyer('PUT', { email })),
+  desabonner: (email: string) => appel<Abonnement>('/abonnement', envoyer('DELETE', { email })),
+  recevoirMaintenant: (email: string) => appel<{ ok: true; message: string }>('/abonnement/envoi', envoyer('POST', { email })),
 
   dossiers: () => appel<{ dossiers: Dossier[] }>('/dossiers'),
   dossier: (id: string) => appel<{ dossier: Dossier }>(`/dossiers/${id}`),
