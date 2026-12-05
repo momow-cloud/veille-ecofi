@@ -66,7 +66,7 @@ export function BriefingTerminal({ briefing, dates }: { briefing: Briefing; date
             <AvisIa type="briefing" cle={cleAvis('briefing', briefing.date, briefing.creeLe)} detail={briefing.date} modele={briefing.modele} contenu={briefing.contenu} />
           </div>
           <p className="mt-8 max-w-[68ch] border-t border-trait pt-3 font-mono text-[0.66rem] tracking-wider text-encre-3 uppercase">
-            Rédigé par {briefing.modele} à partir de titres et chapôs · vérifier à la source avant de citer
+            Rédigé à partir de titres et chapôs · vérifier à la source avant de citer
           </p>
         </article>
       </section>
