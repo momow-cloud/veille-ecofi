@@ -2,6 +2,26 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 27/11/2026 (3) — Carte thermique des chiffres (déployé)
+
+Idée 4 du rapport quantleak, demandée par MOH. Dans **Chiffres** : onglet « Carte » en mode
+terminal (après Mouvements), section « Carte thermique » sur téléphone (après Mouvements). Une
+tuile par série, par famille, sur **1 J, 1 S, 1 M ou 1 A** ; les séries mensuelles (BCE, OCDE)
+seulement sur 1 M et 1 A ; taux directeur et CFTC exclus (leurs panneaux). Couleur **bleue
+pour une hausse, ambre pour une baisse** (jetons `--carte-hausse` / `--carte-baisse`, pas de
+vert ni de rouge : pas de jugement), plus soutenue selon l'ampleur **en écarts-types des
+variations de même horizon de la série** (pleine à 3 σ), écart-type pris autour de zéro pour que
+le signe reste celui de la variation. Tuile : sigle, flèche, écart (formaterEcart), score σ ;
+pâle si la série a plus de 7 jours de retard. En terminal, une tuile ouvre le graphique.
+
+- Calcul : `shared/src/carte.ts` (sans zod, `@ecofi/shared/carte`), 5 tests. Composant :
+  `web/src/components/CarteThermique.tsx`. Aucune nouvelle donnée, aucun appel réseau : les
+  séries déjà chargées par `/api/series`.
+- Vérifié dans le navigateur avec la base locale (instance de test sur 8789, phrase de passe de
+  test) : téléphone 375 px clair et sombre, terminal 1440 px clair et sombre, 1 J / 1 M / 1 A,
+  clic sur une tuile → graphique ; console propre, pas de défilement horizontal.
+- 273 tests verts, typecheck propre, build OK. **Poussé et déployé le 27/11 à la demande de MOH (Worker `44f4b927`)** ; vérifié en ligne sans session : page 200, carte présente dans le front, API 401 ; pas testé connecté en ligne.
+
 ### 27/11/2026 (2) — Écran « Communiqués » : ce qui a changé d’un communiqué au suivant (déployé)
 
 Point 6 du rapport quantleak, demandé par MOH. Nouvel écran **Communiqués** (onglet après

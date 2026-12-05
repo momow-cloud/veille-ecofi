@@ -6,6 +6,12 @@
 
 ## Prochaine étape
 
+**Report de la géopo du 05/12 : fait et commité, pas déployé** (voir Journal, 05/12 (2)). À faire, dans l’ordre :
+
+- **Demander à MOH s’il veut déployer** (`npm run deployer` : migration `0003_abonnements` comprise, puis pousser `main`). Le Worker n’a besoin d’aucun secret de plus pour tout sauf le mail.
+- **Mail** : attendre le premier mail réel de la géopo par smtp.gmail.com (pas encore vu au 05/12) ; puis MOH crée le **second Gmail « Veille éco »** (décision du 05/12), son mot de passe d’application, et pose `GMAIL_ADRESSE` et `GMAIL_MOT_DE_PASSE` depuis `worker/` (README §3.7). Sans eux, le bloc « Par mail » reste caché.
+- **À juger par MOH** : doublons de sources en fin de puce dans le briefing (`sourcesEnFin`, « Reuters Reuters »), la compaction de la géopo n’y joue pas ; et lancer une fois le workflow **Chronologies** pour écrire tous les « fond » d’un coup, ou laisser la collecte les faire un par un.
+
 **Allègement D1 du 05/12 : en ligne** (Worker `81e1542b`), voir Journal. **En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Sélecteur de période de la barre d’état : en ligne le 27/11** (Worker `3c756a34`). **Carte thermique (Chiffres) : en ligne le 27/11** (Worker `44f4b927`). **Écran « Communiqués » (BCE, Fed) : en ligne le 27/11** (Worker `856c5ea7`). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
@@ -71,12 +77,42 @@
   sources, 1 échec passager), regroupement en sujets sans Gemini ; rendu contrôlé dans le
   navigateur sur grand écran (accueil, fil terminal, calendrier) et sur mobile 375 px (accueil,
   filtres, grand dossier), en clair et en sombre ; aucune erreur console.
-- **255 tests verts** (shared 105, collector 51, worker 62, web 37), typecheck propre (26/11).
+- **287 tests verts** (shared 130, collector 51, worker 66, web 40), typecheck propre (05/12).
 - Horloges décalées de la géopo : collecte `47 */2 * * *`, briefing `35 5 * * *` (UTC).
 
 ## Journal
 
-### 05/12/2026 — Quota D1 du compte : purge des séries ciblée (déployé, Worker `81e1542b`)
+### 05/12/2026 (2) — Report des 14 commits de la géopo (fait, commité, **pas déployé**)
+
+Suivi de `C:\Users\ouakl\agent géopo\A-REPORTER-VEILLE-ECO.md` (à relire pour le détail), dans l'ordre
+1 → 2 → 3 → 7 → 4 → 6 → 5, un commit par point :
+
+- **1. Recherche** (`9ea6aae`) : « exact » au lieu de « expression » dans l'aide du champ.
+- **2. Briefing** (`9d1a88e`) : `filtrerDesaccords` (une puce de « Désaccords » sans deux sources
+  distinctes saute) ; prompt (fidélité aux termes avec exemples éco, une puce par désaccord, santé et
+  vie privée des personnalités hors champ sauf décision ou succession) ; délai de 180 s par appel
+  Gemini (`delaiMs`). **Plafond 350 → 1 000** articles (et non 800 comme en géopo) : mesuré le 05/12,
+  2 108 articles sur 24 h à ~165 caractères chacun, soit ~165 000 caractères pour 1 000, loin des
+  400 000 du secours ; le Worker en renvoie 1 000.
+- **3. Citations compactées** (`2dab108`) : en place, mais l'éco affiche briefing (téléphone et
+  terminal) et grands dossiers en `sourcesEnFin` : la compaction n'y joue pas (doublons visibles en
+  fin de puce, « Reuters Reuters »). Elle sert la semaine, l'atelier, les précédents.
+- **7. Plus de Gemini ni d'IA à l'écran** (`e48ed64`) : `messageRedaction(e)` dans le Worker ;
+  `web/dist` contrôlé, zéro occurrence. Aucun écran de l'éco ne lit « quota » dans les erreurs.
+- **4. « Le fond » d'office** (`b149915`) : `POST /api/ingest/fond`, étape 4 de `npm run jalons`,
+  12 appels dans le workflow Chronologies ; délais 13 à 17 jours (9 grands dossiers).
+- **6. Briefing par mail** (`c28cd25`) : état final de la géopo, migration **`0003_abonnements`**
+  (appliquée en local seulement), `worker-mailer` 1.3.1, bloc « Par mail » en bas du briefing
+  (téléphone **et** terminal), « vers 6 h 45 », README §3.7.
+- **5. Synthèse des visiteurs** (`c4c2e23`) : `promptSynthese` éco, `HEBDO_PUBLIC = 'synthese'`.
+
+Vérifié : typecheck propre, **287 tests verts** (shared 130, collector 51, worker 66, web 40) ;
+rendu dans le navigateur (instance locale 8787) : briefing téléphone sombre et terminal clair (pied
+sans modèle, bloc « Par mail » avec de faux secrets Gmail locaux, retirés ensuite), semaine d'un
+visiteur téléphone sombre et terminal clair. Données d'essai locales supprimées. Rien de poussé, rien
+de déployé, aucun mail réel envoyé.
+
+### 05/12/2026 (1) — Quota D1 du compte : purge des séries ciblée (déployé, Worker `81e1542b`)
 
 Alertes Cloudflare à 76 % (01/12) puis 77 % (03/12) des 5 M lignes lues par jour, quota **commun** aux
 deux veilles. Diagnostic depuis la veille géopo (`npx wrangler d1 info <base>`, puis `npx wrangler d1
@@ -108,28 +144,12 @@ ne change.
   écarts et bulles corrects, choix gardé dans le stockage local.
 - 276 tests verts, typecheck propre, build OK. **Poussé et déployé le 27/11 à la demande de MOH (Worker `3c756a34`)** ; vérifié en ligne sans session : page 200, sélecteur présent dans le front ; pas testé connecté en ligne.
 
-### 27/11/2026 (3) — Carte thermique des chiffres (déployé)
-
-Idée 4 du rapport quantleak, demandée par MOH. Dans **Chiffres** : onglet « Carte » en mode
-terminal (après Mouvements), section « Carte thermique » sur téléphone (après Mouvements). Une
-tuile par série, par famille, sur **1 J, 1 S, 1 M ou 1 A** ; les séries mensuelles (BCE, OCDE)
-seulement sur 1 M et 1 A ; taux directeur et CFTC exclus (leurs panneaux). Couleur **bleue
-pour une hausse, ambre pour une baisse** (jetons `--carte-hausse` / `--carte-baisse`, pas de
-vert ni de rouge : pas de jugement), plus soutenue selon l'ampleur **en écarts-types des
-variations de même horizon de la série** (pleine à 3 σ), écart-type pris autour de zéro pour que
-le signe reste celui de la variation. Tuile : sigle, flèche, écart (formaterEcart), score σ ;
-pâle si la série a plus de 7 jours de retard. En terminal, une tuile ouvre le graphique.
-
-- Calcul : `shared/src/carte.ts` (sans zod, `@ecofi/shared/carte`), 5 tests. Composant :
-  `web/src/components/CarteThermique.tsx`. Aucune nouvelle donnée, aucun appel réseau : les
-  séries déjà chargées par `/api/series`.
-- Vérifié dans le navigateur avec la base locale (instance de test sur 8789, phrase de passe de
-  test) : téléphone 375 px clair et sombre, terminal 1440 px clair et sombre, 1 J / 1 M / 1 A,
-  clic sur une tuile → graphique ; console propre, pas de défilement horizontal.
-- 273 tests verts, typecheck propre, build OK. **Poussé et déployé le 27/11 à la demande de MOH (Worker `44f4b927`)** ; vérifié en ligne sans session : page 200, carte présente dans le front, API 401 ; pas testé connecté en ligne.
 
 ## Décisions (et pourquoi)
 
+- **Briefing par mail depuis un second Gmail « Veille éco »** (MOH, 05/12) : expéditeur et limites d’envoi séparés de la géopo. Abonnement par adresse, double opt-in, aucune adresse visible des autres visiteurs (repris tel quel de la géopo).
+- **Synthèse de la semaine des visiteurs : forme de la géopo, thèmes éco, « Bonnes nouvelles » gardées** (MOH, 05/12) ; pas de texte modèle nommé. Toujours sans conseil ni objectif de cours.
+- **Plus aucune mention de Gemini ni de l’IA à l’écran** (MOH, 05/12, comme la géopo) : le détail des erreurs va dans les journaux du Worker.
 - **Scraping autorisé (25/11, MOH : « tant que c'est gratuit »)** : fin de la règle « RSS
   seulement ». Restent : 0 €, pas de texte intégral dans D1, pas de temps réel, appel réel avant
   d'ajouter une source, respect de `robots.txt` et pas de contournement d'anti-robot. Pistes
