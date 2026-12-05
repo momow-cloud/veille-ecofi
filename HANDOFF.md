@@ -6,7 +6,7 @@
 
 ## Prochaine étape
 
-**Allègement D1 du 05/12 (commit `bbbb6ba`) : à déployer**, voir Journal. **En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Sélecteur de période de la barre d’état : en ligne le 27/11** (Worker `3c756a34`). **Carte thermique (Chiffres) : en ligne le 27/11** (Worker `44f4b927`). **Écran « Communiqués » (BCE, Fed) : en ligne le 27/11** (Worker `856c5ea7`). Reste : les dossiers.
+**Allègement D1 du 05/12 : en ligne** (Worker `81e1542b`), voir Journal. **En ligne depuis le 22/11 (accord de MOH).** **Écran « Chiffres » séparé du calendrier : en ligne (Worker `a1863086`).** **Cours de marché et crypto (FRED, 12 séries) : en ligne (Worker `8930eedf`), historique écrit.** Horloge du Worker en service depuis le 23/11 au soir (voir Journal). **Menu latéral sur téléphone (25/11) : en ligne** (Worker `7db2d7ff`). **Suivi des gros sujets (feuille « … ») : corrigé, en ligne** (Worker `3f4d23b5`). **Courbe des taux (25/11, soir) : en ligne** (Worker `5878dc1e`, voir Journal) ; historique écrit le 25/11 (courbes complètes en ligne). **Stress et financement (OFR, SOFR, IORB) : en ligne** (Worker `d70ecae4`, voir Journal) ; historique **pas lancé** (MOH, 25/11) : la collecte apporte les 25 dernières séances, les trois ans viendront avec le relevé historique du dimanche. **Banques centrales (BRI, 38 taux directeurs) : en ligne le 26/11** (Worker `fb0f189c`, voir Journal) ; historique lancé à la main le 26/11 (demande de MOH) : les 38 banques en ligne depuis 1999. **Panneau « Mouvements » et « Ce que le fil en dit » : en ligne le 26/11** (Worker `cc30f432`, voir Journal). **Positionnement CFTC (21 marchés) : en ligne le 26/11** (Worker `1ff4dd3c`, historique écrit, voir Journal). **Sélecteur de période de la barre d’état : en ligne le 27/11** (Worker `3c756a34`). **Carte thermique (Chiffres) : en ligne le 27/11** (Worker `44f4b927`). **Écran « Communiqués » (BCE, Fed) : en ligne le 27/11** (Worker `856c5ea7`). Reste : les dossiers.
 
 0. **Les 61 liens quantleak passés au crible le 25/11 : `docs/alternatives-bloomberg.md`**
    (sources vérifiées par appel réel, écartées, idées d'interface, ordre proposé : stress OFR +
@@ -76,7 +76,7 @@
 
 ## Journal
 
-### 05/12/2026 — Quota D1 du compte : purge des séries ciblée (commit `bbbb6ba`, pas encore déployé)
+### 05/12/2026 — Quota D1 du compte : purge des séries ciblée (déployé, Worker `81e1542b`)
 
 Alertes Cloudflare à 76 % (01/12) puis 77 % (03/12) des 5 M lignes lues par jour, quota **commun** aux
 deux veilles. Diagnostic depuis la veille géopo (`npx wrangler d1 info <base>`, puis `npx wrangler d1
@@ -88,7 +88,7 @@ veille géopo (correctifs du 02/12) : titres des sujets du regroupement cherché
 (`json_each`, ~25 000 lignes par appel avant) ; vue « du moment » en cache dans `meta` (clé
 `moment:<sha1 des filtres>`, 10 min, vidé par la collecte et par l'enregistrement des sujets) avec
 `+a.sujet_id` ; purge des sujets orphelins seulement si des articles sont purgés ou à 3 h UTC. Typecheck et
-tests (276) verts. **Déploiement à faire** (`npm run deployer`), puis le lendemain vérifier
+tests (276) verts. Déployé sur accord de MOH (« Oui, déploie et pousse »). Le lendemain, vérifier
 `npx wrangler d1 info veille-ecofi` (rows_read_24h, 2,75 M avant).
 
 
