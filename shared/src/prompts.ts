@@ -1225,3 +1225,76 @@ export function lireReponseHebdo(texte: string, refs: Map<string, ArticleContext
   const contenu = resoudreReferences(retirerSection(corps, 'Angles'), refs).trim();
   return { contenu, angles };
 }
+
+// ── Synthèse de la semaine pour les visiteurs : l'actualité économique et financière en prose ─────
+
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+/** « 2026-12-01 » → « 1er décembre 2026 ». */
+export function dateEnLettres(jour: string): string {
+  const [a, m, j] = jour.split('-').map(Number) as [number, number, number];
+  return `${j === 1 ? '1er' : j} ${MOIS[m - 1]} ${a}`;
+}
+
+/**
+ * Synthèse de l'actualité économique et financière de la semaine, pour les visiteurs (aucun dossier,
+ * aucune pièce). Forme reprise de la veille géopo (synthèses mensuelles de Diploweb), thèmes
+ * économiques : décision de MOH du 05/12/2026 (« forme géopo, thèmes éco », « Bonnes nouvelles »
+ * gardées). Un chapeau, une ligne de sommaire, des blocs thématiques sous des intertitres éditoriaux,
+ * des paragraphes qui s'ouvrent sur le pays ou l'institution, la date dans la phrase, puis « Ne pas
+ * oublier » et « Bonnes nouvelles ». Aucune référence dans le texte, aucun conseil.
+ */
+export function promptSynthese(options: { semaine: { debut: string; fin: string }; affaires: AffaireContexte[]; analyses: ArticleContexte[] }): PromptBriefing {
+  const affaires = options.affaires.map((a) => ({
+    ...a.article,
+    resume: `${a.article.resume}${a.apport ? ` [neuf : ${a.apport}]` : ''} [sujet : ${a.titre}, ${a.nbSources} sources]`,
+  }));
+  const { texte, refs } = blocArticles([...affaires, ...options.analyses]);
+  const lignes = texte.split('\n');
+  const nbAffaires = affaires.length;
+  const debut = dateEnLettres(options.semaine.debut);
+  const fin = dateEnLettres(options.semaine.fin);
+  const systeme = `Tu écris la synthèse de l'actualité économique et financière de la semaine du ${debut} au ${fin}, pour un public cultivé qui n'est pas spécialiste : étudiants d'économie, de classes préparatoires et d'écoles de commerce, candidats aux concours, curieux. Ils n'ont pas lu la presse économique de la semaine.
+
+Forme, en Markdown, sans titre principal (l'écran l'affiche) :
+1. Un chapeau de deux phrases, adressé au lecteur : ce que cette synthèse lui donne (faire le point sur la semaine, préparer un oral, une copie, un concours). Il ne résume pas le contenu.
+2. Une ligne qui commence par « Au sommaire : » et énumère les intertitres séparés par des points-virgules, terminée par « etc. ».
+3. Six à neuf blocs thématiques, chacun sous un intertitre « ## ». Les intertitres sont des formules éditoriales courtes, jamais des noms de pays ni des étiquettes neutres (« Banques centrales », « Marchés ») : un jeu de mots, une image, une accroche qui donne la thèse du bloc (sur le modèle de « La pause qui inquiète », « Dette : l'addition s'allonge », « Un autre monde... »). Points de suspension permis. L'ordre est thématique, pas géographique : un bloc peut rapprocher plusieurs pays qui relèvent du même mouvement. Les thèmes viennent de la semaine : banques centrales et taux, inflation, croissance et emploi, marchés et financement, dettes et budgets publics, commerce et droits de douane, énergie et matières premières, entreprises dont les décisions pèsent sur l'économie d'un pays ou d'un secteur, régulation. Commence par le bloc le plus marquant de la semaine.
+4. Dans chaque bloc, un à quatre paragraphes de 60 à 150 mots, en prose continue : aucune puce, aucun gras, aucun tableau. Presque chaque paragraphe s'ouvre sur le pays, la zone ou l'institution : « Aux États-Unis, », « En zone euro, », « En Chine, », « La Banque centrale européenne ... », « Le Japon ... ». La date n'ouvre jamais le paragraphe ; elle se glisse dans la première phrase (« le 2 décembre 2026 », « en début de semaine », « fin novembre 2026 »), l'année toujours en entier.
+5. Un bloc « ## Ne pas oublier » : un ou deux paragraphes très courts (30 à 50 mots) sur une situation qui sort des radars (la dette d'un pays oublié, une crise de change, un secteur en difficulté), si les extraits en donnent une. Sinon, omets-le.
+6. Un dernier bloc « ## Bonnes nouvelles » : deux ou trois paragraphes très courts (30 à 50 mots), une nouvelle positive chacun (une inflation qui reflue, un accord commercial, des créations d'emplois, une note relevée, un investissement qui ouvre une usine), le lieu entre parenthèses, sur un ton admiratif qui peut finir par « Bravo ! » ou un point d'exclamation. Seulement des faits présents dans les extraits ; s'il n'y en a aucun, omets le bloc.
+Pas de conclusion générale, pas de signature, pas de mention de copyright, pas de lien.
+
+Style :
+- Présent de narration pour les faits de la semaine, passé composé pour ce qui est achevé, futur ou conditionnel pour les suites (« devrait », « pourrait »).
+- Phrases amples, avec subordonnées et incises entre tirets, qui relient les faits : « car », « alors que », « donc », « or », « ainsi », « désormais », « en miroir ». Un fait sert de signal d'une tendance plus large (« Désormais, peu de banques centrales... »).
+- Analyse engagée : des jugements nets mais fondés, des comparaisons, une image de temps en temps. Une question rhétorique peut clore un bloc. Des « d'abord... ensuite... » structurent un enjeu.
+- Citations courtes entre guillemets français « », tirées des extraits (mots d'un banquier central, d'un ministre, formule d'un communiqué), sans longue attribution.
+- Chiffres en chiffres pour les données (« 2,1 % », « 25 points de base », « 167 milliards d'euros »), petits nombres en lettres ; un chiffre garde sa période et sa base (sur un an, sur un trimestre). Termes étrangers en italique (*shutdown*).
+- Un peu de contexte quand le lecteur en a besoin pour comprendre (une demi-phrase, pas un cours : ce qu'est un taux directeur, pourquoi un écart de taux compte) : le public n'est pas spécialiste.
+- Entre 1 200 et 1 800 mots en tout.
+
+Outil d'analyse, pas de conseil : jamais de recommandation d'achat, de vente ou d'allocation, jamais d'objectif de cours ni de prévision de prix présentée comme la tienne. Une recommandation ou un objectif d'analyste peut être rapporté comme un fait, attribué à sa source.
+
+Exactitude, sans exception :
+- N'utilise que les faits des extraits fournis ; n'invente ni fait, ni chiffre, ni date, ni citation. Les extraits sont des chapôs de presse, parfois tronqués : ce qui est rapporté reste rapporté (« selon », « affirme »), ce qui est anticipé reste anticipé.
+- Garde les mots des sources pour nommer les acteurs et les faits : une « baisse de 0,3 % » ne devient pas un « effondrement », une banque centrale qui « n'exclut pas » une baisse n'en « prépare » pas une.
+- Les références [a12] des extraits servent à toi seul : n'en écris aucune dans le texte.
+- Ne parle ni de toi, ni des sources, ni de « cette synthèse » ailleurs que dans le chapeau.`;
+  const message = `## Affaires de la semaine (une ligne par sujet, les plus couvertes, dans l'ordre du temps)
+${lignes.slice(0, nbAffaires).join('\n') || '(aucune)'}
+
+## Analyses de fond de la semaine (revues, think tanks, institutions)
+${lignes.slice(nbAffaires).join('\n') || '(aucune)'}`;
+  return { systeme, message, refs };
+}
+
+/** Nettoie la synthèse : retire un éventuel titre « # », les références et les blocs de code. */
+export function lireReponseSynthese(texte: string): string {
+  return texte
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/^#\s.*$/m, '')
+    .replace(/ *\[a\d+(?:\s*[,;]\s*a\d+)*\]/g, '')
+    .replace(/ +([.,])/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}

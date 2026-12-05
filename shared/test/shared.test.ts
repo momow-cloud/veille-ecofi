@@ -15,6 +15,9 @@ import {
   promptEssentiel,
   promptFond,
   promptHebdo,
+  promptSynthese,
+  lireReponseSynthese,
+  dateEnLettres,
   lireReponseHebdo,
   decrireCouverture,
   retirerSection,
@@ -1045,5 +1048,19 @@ describe('joursFraicheurFond', () => {
     } finally {
       FRONTS.splice(FRONTS.findIndex((f) => f.id.startsWith('f-bourrage-') || f.id === 'f-ajout-test'));
     }
+  });
+});
+
+describe('synthèse de la semaine des visiteurs', () => {
+  const art = (id: string, source: string) => ({ id, source, url: `https://${source.toLowerCase()}.fr/${id}`, titre: `Titre ${id}`, resume: 'Extrait', publieLe: '2026-11-12T08:00:00Z' });
+  it('forme géopo, thèmes éco, dates en lettres, aucune référence ni titre, aucun conseil', () => {
+    expect(dateEnLettres('2026-12-01')).toBe('1er décembre 2026');
+    expect(dateEnLettres('2026-11-29')).toBe('29 novembre 2026');
+    const p = promptSynthese({ semaine: { debut: '2026-11-29', fin: '2026-12-05' }, affaires: [], analyses: [art('x1', 'OFCE')] });
+    expect(p.systeme).toContain('actualité économique et financière de la semaine du 29 novembre 2026 au 5 décembre 2026');
+    for (const attendu of ['## Ne pas oublier', '## Bonnes nouvelles', 'Au sommaire', 'jamais de recommandation', 'objectif de cours']) expect(p.systeme).toContain(attendu);
+    expect(p.systeme).not.toMatch(/géopoliti|Diploweb/i);
+    expect(p.message).toContain('[a1] (OFCE');
+    expect(lireReponseSynthese('# Synthèse\nAux États-Unis, la Fed [a1][a2] , puis [a3, a4].\n\n\n## Bonnes nouvelles\nBravo !')).toBe('Aux États-Unis, la Fed, puis.\n\n## Bonnes nouvelles\nBravo !');
   });
 });

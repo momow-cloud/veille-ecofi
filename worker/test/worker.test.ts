@@ -214,6 +214,28 @@ describe('comptes', () => {
     expect((await api('/abonnement', json('DELETE', { email: 'moh@exemple.fr' }))).corps.adresses).toEqual([]);
   });
 
+  it('un visiteur reçoit la synthèse économique de la semaine, sans dossiers ni angles', async () => {
+    await creer('Public', 'visiteur', 'phrase des visiteurs');
+    const visiteur = await connecter('phrase des visiteurs');
+    await ingerer(await jeuDeDonnees());
+    await api('/dossiers', json('POST', { titre: 'Dette française', motsCles: ['dette'], these: 'La prime de risque reste contenue.' }));
+    const espion = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_e, init) => {
+      const corps = JSON.stringify(JSON.parse(String(init?.body)));
+      expect(corps).toContain('actualité économique et financière');
+      expect(corps).toContain('Bonnes nouvelles');
+      expect(corps).toContain('objectif de cours');
+      expect(corps).not.toContain('La prime de risque reste contenue.');
+      return Response.json({ candidates: [{ content: { parts: [{ text: '# Titre\nChapeau.\n\nAu sommaire : La pause qui inquiète ; etc.\n\n## La pause qui inquiète\nAux États-Unis, la Fed [a3][a2] temporise .\n\n```json\n{"angles":[]}\n```' }] } }] });
+    });
+    const ecrite = await en(visiteur, '/hebdo', json('POST', {}));
+    expect(ecrite.statut).toBe(200);
+    expect(ecrite.corps.lecture).toMatchObject({ angles: [], contenu: 'Chapeau.\n\nAu sommaire : La pause qui inquiète ; etc.\n\n## La pause qui inquiète\nAux États-Unis, la Fed temporise.' });
+    expect((await en(visiteur, '/hebdo')).corps.lecture.contenu).toBe(ecrite.corps.lecture.contenu);
+    expect((await en(visiteur, '/hebdo', json('POST', {}))).statut).toBe(409);
+    expect(espion).toHaveBeenCalledTimes(1);
+    expect((await api('/hebdo')).corps.lecture).toBeNull();
+  });
+
   it('la phrase désigne le compte et son rôle', async () => {
     await creer('Inès', 'membre', 'phrase du membre ines');
     await creer('Public', 'visiteur', 'phrase des visiteurs');

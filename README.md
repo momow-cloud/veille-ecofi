@@ -370,7 +370,7 @@ Des cibles prêtes, par famille : grands dossiers, zones, banques centrales, ins
 
 ### L'atelier
 
-L'IA éprouve ton analyse, elle ne la rédige pas : **Deux plans possibles**, **Avocat du diable**, **Angles peu traités**, **Angles morts**, **Qu'est-ce que j'oublie ?** (la grille, dimension par dimension), **Précédents historiques** (cycles, crises, chocs). **La semaine** relie les affaires des sept derniers jours et propose trois angles à écrire.
+L'IA éprouve ton analyse, elle ne la rédige pas : **Deux plans possibles**, **Avocat du diable**, **Angles peu traités**, **Angles morts**, **Qu'est-ce que j'oublie ?** (la grille, dimension par dimension), **Précédents historiques** (cycles, crises, chocs). **La semaine** relie les affaires des sept derniers jours et propose trois angles à écrire. Les visiteurs, eux, reçoivent une **synthèse rédigée** de l’actualité économique et financière de la semaine, pour un public non spécialiste : chapeau, sommaire, six à neuf blocs en prose sous des intertitres éditoriaux, « Ne pas oublier », « Bonnes nouvelles », sans référence dans le texte ni conseil d’investissement (`promptSynthese`, `shared/src/prompts.ts`). Le premier visiteur de la semaine l’écrit, les autres la lisent.
 
 ### Sources
 
