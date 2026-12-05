@@ -2,6 +2,36 @@
 
 > Notes du Journal sorties de HANDOFF.md, la plus récente en haut. Ne pas lire en entier : grep -n, puis sed -n.
 
+### 27/11/2026 (2) — Écran « Communiqués » : ce qui a changé d’un communiqué au suivant (déployé)
+
+Point 6 du rapport quantleak, demandé par MOH. Nouvel écran **Communiqués** (onglet après
+Chiffres) : BCE ou Fed, deux communiqués de politique monétaire au choix (par défaut les deux
+derniers), le texte du plus récent avec les **retraits barrés** et les **ajouts soulignés**,
+un bilan (paragraphes modifiés, ajoutés, retirés ; mots), « Changements seuls », liens vers
+les deux originaux. BCE : anglais par défaut (la version qui fait foi), français au choix ; la
+Fed ne publie qu’en anglais.
+
+- **Sources vérifiées par appel réel le 27/11.** Fed : liens « Statement » de
+  `fomccalendars.htm` (47 communiqués depuis 2021), page `monetaryAAAAMMJJa.htm` ; pas de
+  `robots.txt` (404). BCE : `press/govcdec/mopo/AAAA/html/index_include.en.html` (liens
+  `ecb.mpAAMMJJ~hash`), page en 24 langues ; `robots.txt` permet ces chemins, **Crawl-delay 5**.
+- **Rien dans D1.** Le Worker lit les pages à la demande (`worker/src/communiques.ts`), les
+  garde en mémoire (liste 6 h, textes une semaine) et pose `cache-control: private` (liste 1 h,
+  textes 7 jours) ; le middleware de `index.ts` ne remet plus `no-store` sur une réponse qui a
+  déjà un cache privé. `caches.default` ne marche pas sur workers.dev (doc Cloudflare), d’où la
+  mémoire. Appels au même site en file, **5 s d’écart pour la BCE**, 1 s pour la Fed : une
+  première lecture BCE prend 10 à 15 s (l’écran le dit).
+- **Comparaison dans le navigateur** (`shared/src/communiques.ts`) : paragraphes identiques
+  alignés, les autres appariés par ressemblance (seuil 0,4), puis mot à mot ; deux changements
+  séparés par un ou deux mots communs sont fondus en un bloc (sinon un paragraphe réécrit est
+  illisible).
+- Vérifié dans le navigateur (instance locale sur 8789 avec une phrase de passe de test, pas
+  celle de MOH) : BCE anglais et français, Fed, grand écran sombre, téléphone 375 px clair ;
+  console propre. Exemple Fed 16/09 → 28/10 : « raise … by 1/4 percentage point to » devient
+  « maintain … at », vote 12–0 devenu 10–2. Écran au style éditorial (pas de mode terminal
+  propre). Visiteurs : lecture permise. Pas d’outil MCP pour l’instant.
+- 268 tests verts (13 nouveaux), typecheck propre, build OK. **Poussé et déployé le 27/11 à la demande de MOH (Worker `856c5ea7`).** Vérifié en ligne sans session : page 200, écran présent dans le front, API 401 (session requise) ; pas testé connecté en ligne (phrase de passe de MOH).
+
 ### 27/11/2026 — Quota d'écriture de D1 épuisé ; séries : n'écrire que ce qui change (local)
 
 **Incident.** Après le déploiement des actions européennes (Worker `031274b5`, poussé à la
