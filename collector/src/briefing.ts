@@ -14,8 +14,10 @@ import {
   blocEcheances,
   dateParis,
   decalerJour,
+  DELAI_GEMINI_BRIEFING_MS,
   echeancesEntre,
   ErreurGemini,
+  filtrerDesaccords,
   lireModeles,
   promptBriefing,
   type ReponseGemini,
@@ -26,8 +28,13 @@ import {
 import { configDepuisEnv, envoyerBriefing, lireContexte, secoursParWorker, type ContexteBriefing } from './api.ts';
 import { decisionBriefing, estModeleSecours, type DecisionBriefing } from './creneau.ts';
 
-/** Au-delà, on garde les plus récents : le palier gratuit n'aime pas les très longs prompts. */
-const MAX_ARTICLES = 350;
+/**
+ * Au-delà, on garde les plus récents. 350 jusqu'au 05/12 : la fenêtre de 24 h comptait 2 108 articles
+ * le 05/12, à ~165 caractères en moyenne (titre, extrait, source et date). 1 000 articles font ~165 000
+ * caractères, sous les 400 000 qu'accepte le secours (/api/ingest/ia). C'est aussi ce que le Worker
+ * renvoie au plus. Si les extraits s'allongent, baisser pour rester sous 400 000.
+ */
+const MAX_ARTICLES = 1000;
 
 const config = configDepuisEnv();
 const cle = process.env.GEMINI_API_KEY;
@@ -65,10 +72,10 @@ const date = dateParis();
 // Échéances du calendrier tenu à la main (shared/src/calendrier.ts), aujourd'hui compris.
 const echeances = echeancesEntre(date, decalerJour(date, 7));
 console.log(`Briefing du ${date} : ${articles.length} articles, ${contexte.dossiers.length} dossiers, ${echeances.length} échéances à 7 jours.`);
-// Mesure : combien d'articles le plafond écarte, et la taille du prompt (le Worker en renvoie 600 au plus).
+// Mesure : combien d'articles le plafond écarte, et la taille du prompt (le Worker en renvoie 1 000 au plus).
 const ecartes = contexte.articles.length - articles.length;
 if (ecartes > 0) {
-  const total = contexte.articles.length >= 600 ? '600 ou plus' : String(contexte.articles.length);
+  const total = contexte.articles.length >= 1000 ? '1 000 ou plus' : String(contexte.articles.length);
   const coupure = articles.at(-1)?.publieLe ?? '?';
   console.log(`Fenêtre de 24 h : ${total} articles, ${ecartes} écartés (gardés : publiés après ${coupure}).`);
 }
@@ -91,7 +98,7 @@ async function generer(
     indicateurs: contexte.indicateurs || undefined,
   });
   console.log(`Prompt : ${(prompt.systeme.length + prompt.message.length).toLocaleString('fr-FR')} caractères.`);
-  const base = { cle: cle as string, modeles: lireModeles(process.env.GEMINI_MODELS), systeme: prompt.systeme, message: prompt.message, temperature: 0.3 };
+  const base = { cle: cle as string, modeles: lireModeles(process.env.GEMINI_MODELS), systeme: prompt.systeme, message: prompt.message, temperature: 0.3, delaiMs: DELAI_GEMINI_BRIEFING_MS };
   let reponse: ReponseGemini;
   if (mode === 'ameliorer') {
     // Une seule passe, sans secours ni pause : la collecte suivante retentera dans deux heures.
@@ -109,7 +116,7 @@ async function generer(
   const { texte, modele, jetons, echecs } = reponse;
   for (const e of echecs ?? []) console.warn(`Modèle écarté : ${e}`);
   if (jetons) console.log(`Tokens Gemini : ${jetons.entree} en entrée, ${jetons.sortie} en sortie.`);
-  const brut = resoudreReferences(texte, prompt.refs);
+  const brut = filtrerDesaccords(resoudreReferences(texte, prompt.refs));
   // Garde-fou : sans dossier, le modèle a déjà inventé une section « Dossiers suivis ».
   return {
     contenu: dossiers.length > 0 ? brut : retirerSection(brut, 'Dossiers suivis'),

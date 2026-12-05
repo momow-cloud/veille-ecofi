@@ -33,7 +33,7 @@ Règles absolues :
 - Outil d'analyse, pas de conseil : jamais de recommandation d'achat, de vente, de conservation ou d'allocation, jamais d'objectif de cours ni de prévision de prix présentée comme la tienne. Tu analyses des mécanismes, des acteurs, des risques. Un objectif de cours ou une recommandation d'analyste peut être rapporté comme un fait, attribué à sa source.
 - Chaque fait est rattaché à sa source avec la référence fournie, sous la forme [a12]. Plusieurs sources : [a12][a31]. N'invente jamais de référence, de fait, de chiffre ni de consensus absent des extraits.
 - Un chiffre garde son unité, sa période et sa base (sur un an, sur un trimestre, en rythme annualisé, en variation ou en niveau). Ne compare pas des chiffres de bases différentes.
-- Reprends le vocabulaire des sources : ne requalifie pas un fait (une baisse n'est pas un krach, un recul n'est pas une récession, un écart de taux qui s'élargit n'est pas une crise). Pas de surenchère : l'ampleur dite doit être celle que les extraits établissent.
+- Garde les mots des sources pour nommer les acteurs et les faits : ne requalifie pas un fait (une « baisse de 0,3 % » ne devient pas un « effondrement », un recul n'est pas une récession, un écart de taux qui s'élargit n'est pas une crise ; une banque centrale qui « n'exclut pas » une baisse n'en « prépare » pas une). Aucune qualification plus forte que ce que disent les extraits.
 - Les extraits sont des chapôs de presse, parfois tronqués : distingue ce qui est établi (chiffre publié, décision) de ce qui est rapporté, anticipé ou supposé.
 - Français précis et dense. Phrases courtes. Pas de remplissage, pas d'emphase.`;
 
@@ -110,11 +110,11 @@ Taux et crédit, change, banques et stabilité financière, opérations (fusions
 ${sectionDossiers}## Signaux faibles
 2 à 5 faits mineurs, isolés ou périphériques, qui pourraient compter. Dis pourquoi en une demi-phrase et marque l'incertitude.
 ## Désaccords entre sources
-Seulement quand au moins DEUX sources distinctes (deux références de deux médias ou institutions différents) rapportent le même fait, le même chiffre ou la même décision autrement, ou en tirent des lectures opposées : qui dit quoi, une ligne chacune, chaque ligne avec sa référence. Deux responsables qui s'opposent dans un même article ne sont pas un désaccord entre sources. Sans désaccord réel, omets la section entière.
+Seulement quand au moins DEUX sources distinctes (deux médias ou institutions différents) racontent le même fait autrement (chiffre, attribution, lecture) : une puce par désaccord, qui dit quoi, avec la référence de chaque source dans la même puce. Deux responsables qui s'opposent dans un même article ne sont pas un désaccord entre sources. Sans désaccord réel, omets la section entière.
 ## Angles possibles
 2 à 4 questions ou hypothèses à tester qui pourraient nourrir une analyse publiée. Formule-les comme des pistes, pas comme des thèses.
 
-Hors champ, à ignorer même en signal faible : faits divers, sport, culture, santé d'une personnalité, politique intérieure sans conséquence économique ou financière, conseils d'épargne et de placement aux particuliers.${
+Hors champ, à ignorer même en signal faible : faits divers, sport, culture, santé et vie privée des personnalités quand elles ne pèsent sur aucune décision de politique économique ni sur aucune succession (la santé d'un gouverneur de banque centrale compte, la vie privée d'un patron non), politique intérieure sans conséquence économique ou financière, conseils d'épargne et de placement aux particuliers.${
     options.echeances
       ? `
 
@@ -249,6 +249,32 @@ export function retirerSection(texte: string, titre: string): string {
   let fin = lignes.findIndex((l, i) => i > debut && /^##\s/.test(l));
   if (fin === -1) fin = lignes.length;
   return [...lignes.slice(0, debut), ...lignes.slice(fin)].join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * Garde-fou de la section « Désaccords entre sources » (texte déjà relié) : une puce n'y reste que
+ * si elle cite au moins deux sources distinctes. Repris de la veille géopo, où la seule puce d'un
+ * briefing citait deux fois le même article (deux responsables qui s'opposent, pas deux sources).
+ * Sans puce valable, la section est retirée.
+ */
+export function filtrerDesaccords(texte: string): string {
+  const titre = '## désaccords entre sources';
+  const lignes = texte.split('\n');
+  const debut = lignes.findIndex((l) => l.trim().toLowerCase() === titre);
+  if (debut === -1) return texte;
+  let fin = lignes.findIndex((l, i) => i > debut && /^##\s/.test(l));
+  if (fin === -1) fin = lignes.length;
+  // Une puce de premier niveau et ses lignes de suite (sous-puces, retours à la ligne).
+  const blocs: string[][] = [];
+  for (const l of lignes.slice(debut + 1, fin)) {
+    if (!l.trim()) continue;
+    if (/^[-*+]\s|^\d+[.)]\s/.test(l) || !blocs.length) blocs.push([l]);
+    else blocs.at(-1)!.push(l);
+  }
+  const sources = (bloc: string[]) => new Set([...bloc.join('\n').matchAll(/\[([^\]]+)\]\(https?:[^)]+\)/g)].map((m) => m[1]!.trim()));
+  const gardes = blocs.filter((b) => sources(b).size >= 2);
+  if (!gardes.length) return retirerSection(texte, 'Désaccords entre sources');
+  return [...lignes.slice(0, debut + 1), ...gardes.flat(), '', ...lignes.slice(fin)].join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 export function resoudreReferences(texte: string, refs: Map<string, ArticleContexte>): string {

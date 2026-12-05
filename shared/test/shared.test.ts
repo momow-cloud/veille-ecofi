@@ -18,6 +18,7 @@ import {
   lireReponseHebdo,
   decrireCouverture,
   retirerSection,
+  filtrerDesaccords,
   requeteFts,
   resoudreReferences,
   sansLiens,
@@ -261,7 +262,38 @@ describe('appelerGeminiExigeant', () => {
   });
 });
 
+describe('filtrerDesaccords', () => {
+  const essentiel = "## L'essentiel\n- Fait [Les Échos](https://a.fr/1).";
+  const debut = `${essentiel}\n\n## Désaccords entre sources\n`;
+  const fin = '\n\n## Angles possibles\n- Piste.';
+  it('retire une puce qui ne cite qu’une seule source, même deux fois', () => {
+    const texte = `${debut}- Lagarde contre Schnabel [Reuters](https://r.com/1) ; Schnabel nuance [Reuters](https://r.com/1).${fin}`;
+    const r = filtrerDesaccords(texte);
+    expect(r).not.toContain('Désaccords');
+    expect(r).toContain('## Angles possibles');
+  });
+  it('garde une puce qui oppose deux sources, sous-puces comprises', () => {
+    const bonne = '- Inflation de novembre :\n  - 2,1 % selon [Reuters](https://r.com/1)\n  - 2,3 % selon [Les Échos](https://e.fr/1)';
+    const r = filtrerDesaccords(`${debut}${bonne}\n- Seul [FT](https://ft.com/1) le dit.${fin}`);
+    expect(r).toContain(bonne);
+    expect(r).not.toContain('Seul');
+    expect(r).toContain('## Angles possibles');
+  });
+  it('ne touche pas un texte sans la section', () => {
+    expect(filtrerDesaccords(essentiel)).toBe(essentiel);
+  });
+});
+
 describe('appelerGemini', () => {
+  it('écarte un modèle qui dépasse le délai et passe au suivant', async () => {
+    const faux: typeof fetch = async (url, init) => {
+      if (String(url).includes('lent'))
+        return new Promise<Response>((_, refuser) => init?.signal?.addEventListener('abort', () => refuser(init.signal!.reason)));
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] }));
+    };
+    const r = await appelerGemini({ cle: 'k', modeles: ['lent', 'vif'], systeme: 's', message: 'm', fetch: faux, delaiMs: 20 });
+    expect(r).toEqual({ texte: 'ok', modele: 'vif', echecs: ['lent : délai dépassé (0 s)'] });
+  });
   it('passe au modèle suivant en cas de quota épuisé', async () => {
     const appels: string[] = [];
     const faux: typeof fetch = async (url) => {
