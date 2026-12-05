@@ -6,9 +6,9 @@
 
 ## Prochaine étape
 
-**Report de la géopo du 05/12 : fait et commité, pas déployé** (voir Journal, 05/12 (2)). À faire, dans l’ordre :
+**Report de la géopo du 05/12 : en ligne** (Worker `a6b8e18b`, voir Journal, 05/12 (2)). Reste :
 
-- **Demander à MOH s’il veut déployer** (`npm run deployer` : migration `0003_abonnements` comprise, puis pousser `main`). Le Worker n’a besoin d’aucun secret de plus pour tout sauf le mail.
+- **Contrôler à la collecte suivante** : la ligne « Fond de … écrit » dans le journal du job (étape `npm run jalons`), et le briefing du 06/12 (plafond de 1 000 articles, taille du prompt, « Désaccords »).
 - **Mail** : attendre le premier mail réel de la géopo par smtp.gmail.com (pas encore vu au 05/12) ; puis MOH crée le **second Gmail « Veille éco »** (décision du 05/12), son mot de passe d’application, et pose `GMAIL_ADRESSE` et `GMAIL_MOT_DE_PASSE` depuis `worker/` (README §3.7). Sans eux, le bloc « Par mail » reste caché.
 - **À juger par MOH** : doublons de sources en fin de puce dans le briefing (`sourcesEnFin`, « Reuters Reuters »), la compaction de la géopo n’y joue pas ; et lancer une fois le workflow **Chronologies** pour écrire tous les « fond » d’un coup, ou laisser la collecte les faire un par un.
 
@@ -56,9 +56,9 @@
 ## État (22/11/2026)
 
 - **En ligne : https://veille-ecofi.moh-geopo.workers.dev** (même compte Cloudflare que la géopo,
-  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `cf3431cf` (26/11, 23 h 04 UTC, séries : n’écrire que ce qui change), cron `47 */2 * * *`
+  sous-domaine `moh-geopo`). Worker `veille-ecofi`, version `a6b8e18b` (05/12 au soir, report de la géopo), cron `47 */2 * * *`
   et `35 5 * * *`. D1 `veille-ecofi` (WEUR, id `371452f1-…` dans `worker/wrangler.jsonc`),
-  migration `0001_init` appliquée (29 tables) et `0002_series` (23/11). Secrets du Worker : `APP_PASSPHRASE`,
+  migration `0001_init` appliquée (29 tables), `0002_series` (23/11) et `0003_abonnements` (05/12). Secrets du Worker : `APP_PASSPHRASE`,
   `SESSION_SECRET`, `INGEST_TOKEN`, `MCP_TOKEN`, générés par Claude sans affichage, et
   `GEMINI_API_KEY` et `GITHUB_DISPATCH_TOKEN` posés par MOH. Variable de dépôt
   `HORLOGE=worker` (le cron de GitHub ne sert plus que de secours). Vérifié par appels
@@ -82,7 +82,7 @@
 
 ## Journal
 
-### 05/12/2026 (2) — Report des 14 commits de la géopo (fait, commité, **pas déployé**)
+### 05/12/2026 (2) — Report des 14 commits de la géopo (déployé, Worker `a6b8e18b`)
 
 Suivi de `C:\Users\ouakl\agent géopo\A-REPORTER-VEILLE-ECO.md` (à relire pour le détail), dans l'ordre
 1 → 2 → 3 → 7 → 4 → 6 → 5, un commit par point :
@@ -109,8 +109,13 @@ Suivi de `C:\Users\ouakl\agent géopo\A-REPORTER-VEILLE-ECO.md` (à relire pour 
 Vérifié : typecheck propre, **287 tests verts** (shared 130, collector 51, worker 66, web 40) ;
 rendu dans le navigateur (instance locale 8787) : briefing téléphone sombre et terminal clair (pied
 sans modèle, bloc « Par mail » avec de faux secrets Gmail locaux, retirés ensuite), semaine d'un
-visiteur téléphone sombre et terminal clair. Données d'essai locales supprimées. Rien de poussé, rien
-de déployé, aucun mail réel envoyé.
+visiteur téléphone sombre et terminal clair. Données d'essai locales supprimées. Aucun mail réel envoyé.
+
+**Déployé le 05/12 au soir sur accord de MOH** (« Oui, déploie ») : Worker `a6b8e18b`, migration
+`0003_abonnements` appliquée à la D1 distante (tables et index présents), `main` poussée (`57ee9a6`).
+Vérifié en ligne sans session : accueil 200, `/api/abonnement` 401, lien de confirmation inconnu 404,
+`/api/ingest/fond` sans jeton 401 ; le front en ligne contient « Par mail », `cites-plus`, « Écrire la
+synthèse », et aucune mention de Gemini ni de l’IA. Pas testé connecté en ligne.
 
 ### 05/12/2026 (1) — Quota D1 du compte : purge des séries ciblée (déployé, Worker `81e1542b`)
 
