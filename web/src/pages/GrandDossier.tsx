@@ -12,7 +12,7 @@
  * Ces deux dernières origines restent « à vérifier » tant qu'il ne les a pas validées.
  */
 import type { JalonEntrant } from '@ecofi/shared';
-import { frontParId } from '@ecofi/shared/catalogue';
+import { frontParId, joursFraicheurFond } from '@ecofi/shared/catalogue';
 import { lienArchive } from '@ecofi/shared/constantes';
 import { Bookmark, Check, ChevronDown, Compass, Crosshair, Flame, History, Landmark, Library, Lock, Pencil, Plus, RotateCw, Sparkles, Star, Trash2 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -43,8 +43,6 @@ const versEntrant = (j: Jalon): JalonEntrant => ({
 });
 /** Au-delà, la fiche « L'essentiel » est signalée comme à refaire. */
 const JOURS_FRAICHEUR = 3;
-/** « Le fond » bouge lentement : à refaire au bout d'un mois. */
-const JOURS_FRAICHEUR_FOND = 30;
 
 const VUES = ['situation', 'chronologie', 'presse', 'fond'] as const;
 type Vue = (typeof VUES)[number];
@@ -387,7 +385,7 @@ export function GrandDossier({ id, onglet }: { id: string; onglet?: string | und
                   <span>
                     D’après {fond.nbArticles} articles et des repères de mémoire (« mémoire » : à vérifier) · {depuis(fond.creeLe)}
                   </span>
-                  {joursDepuis(fond.creeLe) >= JOURS_FRAICHEUR_FOND && <span className="font-semibold text-attention">à refaire</span>}
+                  {joursDepuis(fond.creeLe) >= joursFraicheurFond(id) && <span className="font-semibold text-attention">à refaire</span>}
                   {droits.ecrire && (
                     <button className="flex items-center gap-1 hover:text-encre" onClick={faireLeFond} title="Refaire la fiche de fond">
                       <RotateCw size={11} /> Refaire
@@ -399,7 +397,7 @@ export function GrandDossier({ id, onglet }: { id: string; onglet?: string | und
             ) : page.chargement ? (
               <Squelettes nombre={1} />
             ) : !droits.ecrire ? (
-              <p className="text-[0.9rem] text-encre-3">Pas encore de fiche de fond sur ce dossier.</p>
+              <p className="text-[0.9rem] text-encre-3">Pas encore de fiche de fond : elle s’écrit d’office, un grand dossier à chaque collecte.</p>
             ) : (
               <button
                 onClick={faireLeFond}

@@ -1,10 +1,11 @@
 /** Routes du collecteur GitHub Actions (jeton INGEST_TOKEN). */
 import { Hono } from 'hono';
 import { blocBanques, blocCourbes, blocMouvements, blocPositions, blocSeries, classerMouvements, briefingEntrantSchema, histoireEntranteSchema, ingestionSchema, jalonsEntrantSchema, rattrapageEntrantSchema, seriesEntrantesSchema, sujetsEntrantSchema } from '@ecofi/shared';
-import { FRONTS } from '@ecofi/shared/catalogue';
+import { FRONTS, joursFraicheurFond } from '@ecofi/shared/catalogue';
 import { exigerJetonIngestion } from '../auth.ts';
 import { contexteBriefing, contexteSujets, enregistrerBriefing, enregistrerSujets, ingerer } from '../db/ingestion.ts';
-import { contexteJalons, enregistrerHistoire, enregistrerJalons, enregistrerRattrapage } from '../db/jalons.ts';
+import { contexteJalons, enregistrerHistoire, enregistrerJalons, enregistrerRattrapage, fondsAFaire } from '../db/jalons.ts';
+import { construireFond } from './app.ts';
 import { enregistrerSeries, lecturesSeries, lireBanquesCentrales, lireCourbes, lirePositions, lireSeries } from '../db/series.ts';
 import type { Contexte } from '../env.ts';
 import { demanderSecours } from '../secours.ts';
@@ -82,6 +83,22 @@ ingest.post('/jalons/rattrapage', async (c) => {
   if (!r.success) return c.json({ erreur: 'données invalides', details: r.error.issues.slice(0, 10) }, 400);
   if (!FRONTS.some((f) => f.id === r.data.front)) return c.json({ erreur: 'grand dossier inconnu' }, 404);
   return c.json(await enregistrerRattrapage(c.env.DB, r.data.front, r.data.jalons));
+});
+
+// « Le fond » des grands dossiers, fait d'office : un dossier par appel (le collecteur appelle à
+// chaque passage), d'abord ceux qui n'en ont pas, puis ceux dont le fond a dépassé son délai
+// (`joursFraicheurFond` : 13 à 17 jours selon le dossier, étalés). Un dossier sans aucun article
+// est sauté (le suivant est tenté) ; toute autre erreur (rédaction indisponible) arrête le passage.
+ingest.post('/fond', async (c) => {
+  const aFaire = await fondsAFaire(c.env.DB, FRONTS.filter((f) => f.mots).map((f) => f.id), joursFraicheurFond);
+  const sautes: string[] = [];
+  for (const front of aFaire) {
+    const r = await construireFond(c.env, front);
+    if ('fond' in r) return c.json({ front, fait: true, reste: aFaire.length - 1 - sautes.length, sautes });
+    if (r.statut !== 409) return c.json({ front, fait: false, erreur: r.erreur, reste: aFaire.length, sautes }, r.statut);
+    sautes.push(front);
+  }
+  return c.json({ front: null, fait: false, reste: aFaire.length, sautes });
 });
 
 // Secours de Gemini pour le collecteur : Workers AI, par la liaison du Worker (aucun secret en plus).

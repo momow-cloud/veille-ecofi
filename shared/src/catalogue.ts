@@ -161,3 +161,14 @@ export function frontsDe(titres: string[], resumes: string[] = [], fronts: Cible
 }
 
 export const frontParId = (id: string): Cible | undefined => FRONTS.find((f) => f.id === id);
+
+/**
+ * Âge (jours) au-delà duquel « Le fond » d'un grand dossier est refait d'office. Étalé pour que les
+ * fiches ne se refassent pas toutes le même jour : 13 jours pour les deux premiers grands dossiers,
+ * 14 pour les deux suivants… 18 pour les 11ᵉ et 12ᵉ, puis la boucle reprend à 13 (ordre de FRONTS).
+ * Avec les 9 grands dossiers du 05/12/2026 : de 13 (cycle de taux) à 17 jours (Fed).
+ */
+export function joursFraicheurFond(id: string): number {
+  const rang = Math.max(FRONTS.findIndex((f) => f.id === id), 0);
+  return 13 + Math.floor((rang % 12) / 2);
+}

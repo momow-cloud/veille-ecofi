@@ -342,7 +342,7 @@ L'écran **Communiqués** montre ce qui a changé d'un communiqué de politique 
 
 ### Les grands dossiers
 
-Chaque grand dossier a sa page en quatre onglets : **Situation** (« L'essentiel » et les grands moments), **Chronologie**, **Presse**, **Fond** (acteurs avec objectif, fonction de réaction, leviers et contraintes ; mécanismes ; N.B. historiques ; lectures qui s'opposent). Les jalons viennent de la veille (deux fois par jour), de toi, de la mémoire de Gemini (à vérifier) ou de la presse pour la période fin 2024 – octobre 2026 (recherches Google News datées, requêtes dans `collector/src/rattrapage.ts`).
+Chaque grand dossier a sa page en quatre onglets : **Situation** (« L'essentiel » et les grands moments), **Chronologie**, **Presse**, **Fond** (acteurs avec objectif, fonction de réaction, leviers et contraintes ; mécanismes ; N.B. historiques ; lectures qui s'opposent). Les jalons viennent de la veille (deux fois par jour), de toi, de la mémoire de Gemini (à vérifier) ou de la presse pour la période fin 2024 – octobre 2026 (recherches Google News datées, requêtes dans `collector/src/rattrapage.ts`). L’onglet **Fond** s’écrit **d’office** : à chaque collecte, le Worker en rédige un pour un grand dossier qui n’en a pas, ou dont le fond a dépassé son délai (13 jours pour le cycle de taux et la dette française, 14 pour les deux suivants, et ainsi de suite jusqu’à 17 pour la Fed ; `joursFraicheurFond`, `shared/src/catalogue.ts`), pour que les fiches ne se refassent pas toutes le même jour. La page la signale « à refaire » au même délai ; « Refaire » en demande une nouvelle sans attendre. Le workflow **Chronologies**, lancé à la main, les fait toutes d’un coup (historiques, rattrapage, puis fonds).
 
 ### Le catalogue
 

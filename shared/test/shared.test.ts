@@ -1030,3 +1030,20 @@ describe('banques centrales (BRI)', () => {
     expect(formaterMouvement(-50)).toBe('−50 pb');
   });
 });
+
+describe('joursFraicheurFond', () => {
+  it('étale le délai du fond : deux grands dossiers par jour, à partir de 13, puis en boucle', async () => {
+    const { FRONTS, joursFraicheurFond } = await import('../src/catalogue.ts');
+    const delais = FRONTS.map((f) => joursFraicheurFond(f.id));
+    expect(delais.slice(0, 4)).toEqual([13, 13, 14, 14]);
+    expect(delais.every((d) => d >= 13 && d <= 18)).toBe(true);
+    // Rangs 12 et plus (grands dossiers ajoutés) : la boucle reprend à 13.
+    const ajout = { ...FRONTS[0]!, id: 'f-ajout-test' };
+    FRONTS.push(...Array.from({ length: 12 - FRONTS.length }, (_, i) => ({ ...ajout, id: `f-bourrage-${i}` })), ajout);
+    try {
+      expect(joursFraicheurFond('f-ajout-test')).toBe(13);
+    } finally {
+      FRONTS.splice(FRONTS.findIndex((f) => f.id.startsWith('f-bourrage-') || f.id === 'f-ajout-test'));
+    }
+  });
+});
