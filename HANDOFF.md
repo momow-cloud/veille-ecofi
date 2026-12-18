@@ -82,6 +82,12 @@
 
 ## Journal
 
+### 18/12/2026 — Dépôt passé en public, délai de la collecte à 20 min
+
+Quota GitHub Actions du compte momow-cloud (2 000 min, partagé avec la géopo) épuisé le 18/12 : collectes en échec
+depuis 4 h. Les deux dépôts sont passés en public (minutes illimitées ; historique vérifié sans secret). Collecte de
+rattrapage passée, briefing rattrapé, mais « jalons » coupé par `timeout-minutes: 10` : porté à 20 comme en géopo.
+
 ### 05/12/2026 (2) — Report des 14 commits de la géopo (déployé, Worker `a6b8e18b`)
 
 Suivi de `C:\Users\ouakl\agent géopo\A-REPORTER-VEILLE-ECO.md` (à relire pour le détail), dans l'ordre
